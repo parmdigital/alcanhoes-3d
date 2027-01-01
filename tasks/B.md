@@ -31,26 +31,34 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S23 | Keep right on roads of any width | `src/play/lane.ts`, `src/play/side.ts`, `tests/play/lane.test.ts`, `tests/play/side.test.ts` | `npx vitest run tests/play/lane.test.ts tests/play/side.test.ts` | Sonnet | done |
 | S24 | Does the whole car fit along a route | `src/play/clear-route.ts`, `tests/play/clear-route.test.ts` | `npx vitest run tests/play/clear-route.test.ts` | Sonnet | done |
 | S25 | Speed of a car in traffic | `src/play/pace.ts`, `tests/play/pace.test.ts` | `npx vitest run tests/play/pace.test.ts` | Sonnet | done |
+| S26 | Where people can walk | `src/play/pavement.ts`, `tests/play/pavement.test.ts` | `npx vitest run tests/play/pavement.test.ts` | Sonnet | todo |
+| S27 | How a person walks up and down | `src/play/stroll.ts`, `tests/play/stroll.test.ts` | `npx vitest run tests/play/stroll.test.ts` | Sonnet | todo |
+| S28 | Clothes for the people | `src/play/clothes.ts`, `tests/play/clothes.test.ts` | `npx vitest run tests/play/clothes.test.ts` | Sonnet | todo |
 
 One task at a time, in this order. Only the files in the table, no new library, no change to `src/main.ts`, `index.html` or `src/contracts/`. Account A connects them later.
 
-### S24: does the whole car fit along a route
-- Goal: a pure function that follows a route with `createFollower`, and returns the places where the car touches a wall, with its place and heading. An empty list means that the route is clear. This answers your notes in S23 about the length of the car and the walls.
-- Use `CAR`, `createNearby` and `pushOut` from `src/play/car-body.ts`, which already know the length, the width and the walls. Do not edit that file. `createNearby` is made once, not for each route.
-- Look at least every 50 cm along the route, and at both ends. Places that follow each other count as one, with the worst or the first of them: say which.
-- Only walls, trees and the edge of the village count. The edge of the road does not: on a bend, passing it a little with the front or the back is fine if nothing is hit.
-- Done when: tests cover a clear straight road, a wall across it, a wall that only the front or the back touches in a bend, and a route with one point. One more test uses the real village, loaded as `tests/play/car-village.test.ts` does, with routes from `keepInLane` that go along each road once in each direction. All routes between all road ends would take too long. It fixes the places that are not clear now, so that a change shows up. Each test takes less than 1 second.
-- Say in the handoff how many routes you looked at, and where the car does not fit. Do not correct roads or walls: Account A decides.
-- Used by B4.3, to choose only routes that are clear.
+All three are for B4.3b, people walking. The cars of B4.3a are in the game: `src/play/traffic.ts`.
 
-### S25: speed of a car in traffic
-- Goal: a pure function or small object that gives the new speed of a car on a route for one frame. It receives the speed now, the seconds of the frame, a list of the bends ahead (how far each one is and how sharp), how far it is to the end, and the free metres to whatever is in front, if anything.
-- On a clear straight road it goes up gradually to 30 km/h. Before a bend it slows in time, down to about 10 km/h in a right angle. It looks at all the bends in the list, not only the next one: in the village, a sharper bend often follows less than 12 m after another, and 12 m is what it takes to slow from 30 to 10 km/h. It stops at the end of the route.
-- Behind something, it stops at least 2 m before it, and starts again when the way is free. It never goes backwards.
-- Comfortable: it gains at most 1.5 m/s each second and loses at most 2.5. Only when something appears too near may it brake harder, up to 8. The numbers are invented: keep them together at the top with a comment that says so.
-- The result is almost the same at 20 and at 60 frames per second. A very long frame, such as after a hidden tab, never makes it pass what is in front.
-- Done when: tests cover each of these, a gentle bend with a sharp one 5 m after it, where it brakes comfortably for both, and a line of three cars in which the first one stops: none touches another.
-- Not done here: finding what is in front, and two cars that meet on a narrow road. Used by B4.3.
+### S26: where people can walk
+- Goal: a pure function that receives the roads, the colliders and the bounds, and returns lines on the calçada where a person can walk up and down. Roads of 5 m or more have a strip of 60 cm on each side (`src/world/roads.ts`). The line is 30 cm inside the edge, one for each side: `keepRight` gives both, with the road and the road turned round.
+- Stay 6 m inside the edge of the village. Leave out the parts where `PERSON` (`src/play/walk.ts`) touches a house, a wall or a tree, and the parts on the asphalt of another road, such as at a junction. Cut the line there, and leave out pieces shorter than 15 m.
+- Use `isFree` from `src/play/collide.ts` for the colliders, and count every collider as solid at any height. Do not edit other files.
+- Done when: tests cover a straight road, a narrow road with no line, a tree that cuts a line in two, a side road that cuts it, and the edge of the village. One more test uses the real village, loaded as `tests/play/clear-route.test.ts` does, and fixes how many lines there are and their total length. Each test takes less than 1 second.
+- Also measure and say in the handoff: how near a car from `createTraffic` comes to a person on these lines. By calculation, a car in its lane overlaps a person by about 20 cm on a road of 5 m and 8 cm on one of 5.5 m, and would stop for them. Do not solve it: Account A decides.
+
+### S27: how a person walks up and down
+- Goal: a small object that moves one person along a line (`readonly Point[]`) for each frame, and returns the place, the heading and the metres walked, which move the legs. It uses `createFollower`.
+- It walks at a calm speed of its own, between 1 and 1.5 m/s, goes to the end, stops for a few seconds, turns round and comes back. It turns gradually, never in one frame.
+- It receives the free metres ahead, and stops before something that is nearer than 1 m. After a few seconds of waiting, it turns round and goes back. It never goes through what is in front, also in a very long frame.
+- All that is chance comes from a whole number as seed: the same seed gives the same walk. The numbers are invented: keep them together at the top with a comment that says so.
+- Done when: tests cover each of these, 20 and 60 frames per second with almost the same walk, a line with one point, and two seeds that differ.
+- Not done here: finding what is in front, the height of the ground and the drawing.
+
+### S28: clothes for the people
+- Goal: a pure function that takes a whole number and returns how a person looks: the colours of the shirt, the trousers, the skin and the hair or cap, and a height between 1.5 and 1.85 m. The same number always gives the same person.
+- The first eight are easy to tell apart, and none has the clothes of the player (`src/play/character.ts`). Everyday colours, not bright ones. They can be seen against the calçada and the walls.
+- Nobody is a copy of a real person, and nothing says who they are: no names, jobs or jokes about age or looks.
+- Done when: tests cover the same number twice, the first eight all different with a least difference between shirts that the test states, the limits of the height, and large and negative numbers.
 
 ## Handoff (newest first, keep the last 3)
 
