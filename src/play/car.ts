@@ -1,4 +1,4 @@
-import type { World } from "../contracts/world";
+import type { Collider, World } from "../contracts/world";
 import { CAR, createNearby, fromCar, type Placed, pushOut } from "./car-body";
 import type { WalkIntent } from "./walk";
 
@@ -67,7 +67,12 @@ export function driveIntent({ forward, right }: WalkIntent, brake: boolean): Dri
   return { forward, right: right * Math.abs(right), brake };
 }
 
-export function createCar(world: World, start: Placed): Car {
+/** `moving` gives what is solid and not always in the same place, such as the other cars. */
+export function createCar(
+  world: World,
+  start: Placed,
+  moving: () => readonly Collider[] = () => [],
+): Car {
   const nearby = createNearby(world.colliders);
   const parkedAt = ({ x, z, heading }: Placed): CarState => {
     const place = { x, z, heading };
@@ -106,7 +111,7 @@ export function createCar(world: World, start: Placed): Car {
 
     // A car that stands still must not creep away by rounding.
     const result =
-      speed === 0 ? { place: car, touched: false } : pushOut(wanted, nearby(car), world.bounds);
+      speed === 0 ? { place: car, touched: false } : pushOut(wanted, [...nearby(car), ...moving()], world.bounds);
     const place = result?.place ?? car;
     // Against a wall, only the speed along it is left.
     const metres = forwardMetres(car, place);
@@ -172,7 +177,10 @@ function nextSteer(steer: number, right: number, speed: number): number {
 }
 
 /** The height of the ground, and how it slopes below the four wheels. */
-function onGround(world: World, car: Placed): Pick<CarState, "y" | "pitch" | "roll"> {
+export function onGround(
+  world: Pick<World, "heightAt">,
+  car: Placed,
+): Pick<CarState, "y" | "pitch" | "roll"> {
   const at = (front: number, right: number): number => {
     const p = fromCar(car, (front * CAR.wheelbase) / 2, (right * CAR.track) / 2);
     return world.heightAt(p.x, p.z);

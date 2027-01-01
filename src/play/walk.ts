@@ -1,4 +1,4 @@
-import type { Point, World } from "../contracts/world";
+import type { Collider, Point, World } from "../contracts/world";
 import { type Body, moveAround } from "./collide";
 
 export const WALK_SPEED = 1.5;
@@ -33,7 +33,12 @@ export interface Walker {
   placeAt(place: Point & { heading: number }): void;
 }
 
-export function createWalker(world: World, start: Point & { heading: number }): Walker {
+/** `moving` gives what is solid and not always in the same place, such as the other cars. */
+export function createWalker(
+  world: World,
+  start: Point & { heading: number },
+  moving: () => readonly Collider[] = () => [],
+): Walker {
   let current: WalkState = {
     x: start.x,
     y: world.heightAt(start.x, start.z),
@@ -50,7 +55,7 @@ export function createWalker(world: World, start: Point & { heading: number }): 
       waiting += Math.min(seconds, MAX_FRAME);
       while (waiting >= STEP) {
         previous = current;
-        current = step(world, current, intent, viewHeading);
+        current = step(world, moving(), current, intent, viewHeading);
         waiting -= STEP;
       }
       return between(world, previous, current, waiting / STEP);
@@ -61,7 +66,13 @@ export function createWalker(world: World, start: Point & { heading: number }): 
   };
 }
 
-function step(world: World, state: WalkState, intent: WalkIntent, viewHeading: number): WalkState {
+function step(
+  world: World,
+  moving: readonly Collider[],
+  state: WalkState,
+  intent: WalkIntent,
+  viewHeading: number,
+): WalkState {
   const size = Math.hypot(intent.forward, intent.right);
   if (size === 0) return state;
 
@@ -73,7 +84,7 @@ function step(world: World, state: WalkState, intent: WalkIntent, viewHeading: n
     x: clamp(state.x + Math.sin(direction) * distance, minX + PERSON.radius, maxX - PERSON.radius),
     z: clamp(state.z - Math.cos(direction) * distance, minZ + PERSON.radius, maxZ - PERSON.radius),
   };
-  const { x, z } = moveAround(state, target, state.y, PERSON, world.colliders);
+  const { x, z } = moveAround(state, target, state.y, PERSON, [...world.colliders, ...moving]);
 
   const turn = shortestTurn(state.heading, direction);
   return {

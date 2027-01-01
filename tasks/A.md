@@ -36,7 +36,8 @@ Details of each task: `docs/en/02_PLAN.md`.
 | B3.3 | Quality settings | B2.3, B3.1b | Opus | done |
 | B4.1 | Mission system | G3 | Opus | todo |
 | B4.2 | Four missions | B4.1 | Sonnet | todo |
-| B4.3 | People and traffic | G3 | Sonnet | todo |
+| B4.3a | Cars in the streets | The human allowed it before G3 | Opus | done |
+| B4.3b | People walking | B4.3a, and the human for G3 | Sonnet | todo |
 | B5.1 | Phone and browser tests | A5.1 | Sonnet | todo |
 | B5.2 | Credits and privacy check | B5.1 | Opus | todo |
 
@@ -50,6 +51,11 @@ From the review of S23, S24 and S25. Details of each function: the handoff in `t
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, B4.3a
+- Done: four cars drive round on two loops (`src/play/loop.ts`, `src/play/traffic.ts`). They stop for the player, the car of the player and each other, and are solid. A simulated driver makes each loop when the game loads, because no car can follow the sharp corners of the lanes. Of all 114 ways round, these two fit and never meet, so nothing has to handle two cars that meet. A car that waits 20 s goes on somewhere else, if the player is over 120 m from both places. The body of a car is one shape now (6 draw calls, not 18). `?traffic=off` leaves the cars out. S25 was reviewed: fine.
+- Not done: no real phone has been tried. No lights at night, no engine sound of the other cars, and they are not on the minimap.
+- Next step: the human looks at the frame rate on the phone. Then B4.3b: eight people on the calçada of the streets of 5 m or more. 30 cm inside the edge, nobody touches a wall, in 2900 m measured.
+
 ### 2027-01-01, B3.3
 - Done: three levels, chosen by the game (`src/play/detail.ts`, with the chooser of S7). They change the sharpness (2, 1.5 or 1) and the shadows (full, simple or off). Everyone starts on high, except devices with fewer than 4 cores or at most 2 GB. The last level is kept for a week. `?quality=low`, `medium` or `high` keeps one level, and the meter shows it. The human listened to the sounds of B3.2, and they were fine.
 - Not done: no real slow phone has been tried, only a slowed-down Chrome. Hiding far doors, windows and trees saves only about 5% of the triangles, so no level does it. If low is still too slow, simplify the ground (127,000 triangles).
@@ -59,11 +65,6 @@ From the review of S23, S24 and S25. Details of each function: the handoff in `t
 - Done: footsteps, the engine of the car, birds by day, crickets at night and a bell at each hour from 7 to 22 (`src/play/sound.ts`, `ambience.ts`, `made-sounds.ts`). All are made from numbers. The button (or M) turns everything off, and the game remembers it. The human saw the frame rate with the shadows of B3.1b on the phone, and it was fine.
 - Not done: no person has listened to it yet, only measured. All sounds are provisional: the human may record real ones, and they can take the place of the buffers in `createSound`. The bell is invented and is the same everywhere, until the church is a landmark (A4.1).
 - Next step: the human listens on the phone. Then B3.3 (quality) or A4.1 (first landmark, needs G3 and H4).
-
-### 2027-01-01, B3.1b
-- Done: houses, eaves, garden walls and trees give shadows up to 80 m around the player (`src/play/shadows.ts`). They are drawn again only after 8 m or when the sun has turned 0.15 degrees, about every 0.6 s. The person and the car have a soft spot on the ground (`src/play/blob.ts`). `?shadows=off` leaves the shadows of the sun out. The human saw the sunset, the night and the frame rate of B3.1a on the phone, and all were fine.
-- Not done: shadows in the view from above (too many triangles), of the person, the car and hills. The worst place in the village has 464,000 triangles while the shadows are drawn, so there is little room left. The frame rate on a real phone is not known yet.
-- Next step: the human compares the phone with and without `?shadows=off`. Then B3.2 (sound) or B3.3 (quality, which can turn the shadows off on slow phones).
 
 ### YYYY-MM-DD, task ID
 - Done:

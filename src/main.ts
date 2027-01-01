@@ -17,8 +17,10 @@ import { listenToPinch } from "./play/pinch";
 import type { Quality } from "./play/quality";
 import { canEnter, placeToLeave } from "./play/ride";
 import { createShadows } from "./play/shadows";
+import { findLoop, LOOPS } from "./play/loop";
 import { createSound } from "./play/sound";
 import { createFootsteps } from "./play/steps";
+import { createTraffic } from "./play/traffic";
 import { createWalker } from "./play/walk";
 import { createCarButton } from "./ui/car-button";
 import { createHomeButton } from "./ui/home-button";
@@ -35,6 +37,7 @@ import { loadVillage } from "./world/village";
 // ?world=mock opens the small invented world. ?perf shows the meter, for phones without a P key.
 // ?quality=low, medium or high keeps one level. Without it, the game chooses.
 // ?shadows=off leaves the shadows of the sun out, to compare the frame rate.
+// ?traffic=off leaves the other cars out.
 const options = new URLSearchParams(location.search);
 const isMock = options.get("world") === "mock";
 const world = await (isMock ? loadMockWorld() : loadVillage()).catch((error: unknown) => {
@@ -54,12 +57,19 @@ function startingPoint(kind: SpawnPoint["kind"]): SpawnPoint {
   return place;
 }
 
-const car = createCar(world, carHome);
+const hasTraffic = !isMock && options.get("traffic") !== "off";
+const loops = hasTraffic ? LOOPS.flatMap((through) => findLoop(world, through) ?? []) : [];
+const traffic = createTraffic(world, loops);
+const PAINTS = [0xe4e1d8, 0x3f6079, 0x4d6650, 0xb59a6a];
+const trafficModels = traffic.colliders.map((_, i) => createCarModel(PAINTS[i % PAINTS.length]));
+const movingCars = () => traffic.colliders;
+
+const car = createCar(world, carHome, movingCars);
 const carModel = createCarModel();
 let carState = car.update(0, PARKED);
 /** For a person on foot, the car is as solid as a building. */
 const onFoot = { ...world, colliders: [...world.colliders, carCollider(carState)] };
-const walker = createWalker(onFoot, home);
+const walker = createWalker(onFoot, home, movingCars);
 const character = createCharacter(world.heightAt);
 const keyboard = listenToKeyboard();
 
@@ -69,7 +79,7 @@ const daylight = createDaylight();
 scene.fog = daylight.fog;
 const hereArrow = createHereArrow();
 scene.add(world.object, character.object, carModel.object, hereArrow.object);
-scene.add(daylight.object);
+scene.add(daylight.object, ...trafficModels.map((model) => model.object));
 const shadows = options.get("shadows") === "off" ? undefined : createShadows(daylight.sun);
 
 const camera = new THREE.PerspectiveCamera(60);
@@ -127,11 +137,16 @@ function enterOrLeave(): void {
     driving = canEnter(carState, person);
     return;
   }
-  const place = placeToLeave(world, carState);
+  const place = findDoor();
   if (!place) return;
   driving = false;
   onFoot.colliders = [...world.colliders, carCollider(carState)];
   walker.placeAt({ ...place, heading: carState.heading });
+}
+
+/** Where the player can stand after getting out, also with other cars around. */
+function findDoor() {
+  return placeToLeave({ ...world, colliders: [...world.colliders, ...traffic.colliders] }, carState);
 }
 
 /** For a player who is lost: back to where the game started, with the car as it was then. */
@@ -200,7 +215,7 @@ function setRange(near: number, far: number): void {
 }
 
 function showCarButton(): void {
-  const canLeave = driving && placeToLeave(world, carState) !== undefined;
+  const canLeave = driving && findDoor() !== undefined;
   const action = canLeave ? "leave" : !driving && canEnter(carState, person) ? "enter" : undefined;
   carButton.show(fromAbove ? undefined : action);
 }
@@ -232,6 +247,13 @@ renderer.setAnimationLoop((timeMs) => {
     person = walker.update(seconds, isActive ? intent : STILL, look.heading);
     character.show(person);
   }
+  const others = traffic.update({
+    seconds,
+    car: carState,
+    seesAll: fromAbove,
+    ...(!driving && { person }),
+  });
+  for (const [i, other] of others.entries()) trafficModels[i]!.show(other);
   sound.frame({
     seconds,
     hour: clock.hour,
