@@ -15,6 +15,7 @@
     "types": "tsc --noEmit",
     "map": "node tools/convert-map.ts",
     "terrain": "node tools/convert-terrain.ts",
+    "missing": "node tools/convert-missing.ts",
     "buildings": "node tools/convert-buildings.ts",
     "check": "npm run types && npm test && npm run build"
   },

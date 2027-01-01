@@ -2,8 +2,8 @@ import type { Bounds, Surface } from "../contracts/world";
 import type { HeightGrid } from "./height-grid";
 
 /**
- * The files in public/data/, and data/outlines.json. Do not edit them by hand: they are written by
- * `npm run map`, `npm run terrain` and `npm run buildings`.
+ * The files in public/data/, data/outlines.json and data/missing.json. Do not edit them by hand: they are written by
+ * `npm run map`, `npm run terrain`, `npm run missing` and `npm run buildings`.
  */
 
 /** The part of the village that is in the game: 500 by 500 metres around the centre. */
@@ -42,6 +42,24 @@ export interface OutlinesFile {
   readonly credit: string;
   readonly licence: string;
   readonly buildings: readonly OutlineData[];
+}
+
+/** data/missing.json: roofs that the LiDAR found and that are not on the map. */
+export interface MissingFile {
+  readonly credit: string;
+  readonly licence: string;
+  readonly roofs: readonly MissingRoof[];
+}
+
+export interface MissingRoof extends OutlineData {
+  /**
+   * `added`: seen on the aerial photo, and in the game. `doubtful`: the photo is not clear.
+   * `small`: under 30 square metres, and not looked at one by one.
+   */
+  readonly status: "added" | "doubtful" | "small";
+  readonly squareMetres: number;
+  /** Above the ground, in metres. */
+  readonly height: number;
 }
 
 export interface BuildingsFile {
