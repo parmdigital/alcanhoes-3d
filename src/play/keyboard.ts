@@ -16,8 +16,13 @@ export function intentFromKeys(pressed: ReadonlySet<string>): WalkIntent {
   };
 }
 
-/** Starts listening to the keyboard and returns a function that reads it. */
-export function listenToKeyboard(): () => WalkIntent {
+export interface Keyboard {
+  walk(): WalkIntent;
+  isHeld(code: string): boolean;
+}
+
+/** Starts listening to the keyboard. */
+export function listenToKeyboard(): Keyboard {
   const pressed = new Set<string>();
   window.addEventListener("keydown", (event) => {
     // Leave shortcuts such as Ctrl+S to the browser.
@@ -28,5 +33,5 @@ export function listenToKeyboard(): () => WalkIntent {
   window.addEventListener("keyup", (event) => pressed.delete(event.code));
   // The browser does not report keys released in another window.
   window.addEventListener("blur", () => pressed.clear());
-  return () => intentFromKeys(pressed);
+  return { walk: () => intentFromKeys(pressed), isHeld: (code) => pressed.has(code) };
 }

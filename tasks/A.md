@@ -24,7 +24,7 @@ Details of each task: `docs/en/02_PLAN.md`.
 | B1.1 | Walking character on the mock world | G0 | Sonnet | done |
 | B1.2 | Third-person camera | B1.1 | Sonnet | done |
 | B1.3 | Touch controls | B1.1 | Sonnet | done |
-| B2.1 | Car | G1, A2.4 | Opus | todo |
+| B2.1 | Car | G1, A2.4 | Opus | done |
 | B2.2 | Minimap | G1 | Sonnet | todo |
 | B2.3 | Performance meter | G1 | Sonnet | todo |
 | B2.4 | View from above, asked by the human | G1 | Opus | done |
@@ -39,6 +39,11 @@ Details of each task: `docs/en/02_PLAN.md`.
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, B2.1
+- Done: one car, parked near the start. E or a button gets in and out, the walking keys and the stick drive it, and the space bar brakes. Everything about how it feels is in `DRIVING` in `src/play/car.ts`. In the tests a driver goes along every street in both directions, and through every corner, except Beco do Forno.
+- Not done: no sound, no traffic, no driver to be seen in the car. People on foot are never in its way, because there are none yet. Nobody has felt it on a real phone.
+- Next step: B2.2 and B2.3 put the minimap, the meter and the view button on the page. The car button is at the bottom right (`.car-button` in `index.html`), so the view button needs another place. `createButton` in `src/ui/button.ts` is shared by both.
+
 ### 2027-01-01, A2.4
 - Done: all 23 roads have a measured centre line and width, in `data/road-corrections.json`. `npm run map` applies them, and stops if the map has changed. `npm run buildings` cuts away the parts of outlines that are on a road (`tools/trim.ts`), because many outlines on the map reach over the street. 594 buildings now.
 - Not done: the car park and the squares are still grass. Each road has one width, so it can be narrower or wider in places. Two roads meet 3 m outside the area, so the game joins them on its edge, at -90, -249.9.
@@ -48,11 +53,6 @@ Details of each task: `docs/en/02_PLAN.md`.
 - Done: V opens and closes a view from above. Drag turns it, the wheel zooms, and the walking keys move it while the person stands still.
 - Not done: no button for phones, and nothing on the screen tells the player about the key.
 - Next step: B2.2 can add the button next to the minimap.
-
-### 2027-01-01, A2.3
-- Done: `npm run missing` lists the roofs of the LiDAR that are not on the map, in `data/missing.json`. 40 were checked on the aerial photo and are in the game, so it now has 601 buildings. Decisions by people are in `tools/decisions.ts`.
-- Not done: the human left out `m-35,151` and `m45,129`. 62 roofs under 30 square metres are only on the list.
-- Next step: correct the roads with the aerial photo before B2.1. Some are drawn a few metres off, so 8 added buildings touch the edge of a road. The closest is `m28,113`, 0.69 m from the centre line of Rua Franscisco Pepino Tomás do Coito. A car could already not reach about 186 m of road, mostly there and around Beco do Forno, and `w154734631` is not joined to the others.
 
 ### YYYY-MM-DD, task ID
 - Done:
