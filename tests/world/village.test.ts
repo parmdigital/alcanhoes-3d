@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { afterEach, expect, test, vi } from "vitest";
 import type { Point, Road } from "../../src/contracts/world";
-import type { BuildingsFile, RoadsFile, WallsFile } from "../../src/world/map-file";
+import type { BuildingsFile, RoadsFile, TreesFile, WallsFile } from "../../src/world/map-file";
 import { drawRoads, surfaceOn } from "../../src/world/roads";
 import { roofHeight } from "../../src/world/roofs";
 import { createTerrain, readTerrain } from "../../src/world/terrain";
@@ -10,13 +10,15 @@ import { createVillage, loadVillage } from "../../src/world/village";
 
 const read = (name: string) => new Uint8Array(readFileSync(`public/data/${name}`));
 const json = (name: string): unknown => JSON.parse(new TextDecoder().decode(read(name)));
-const village = createVillage(
-  json("roads.json") as RoadsFile,
-  json("buildings.json") as BuildingsFile,
-  json("walls.json") as WallsFile,
-  readTerrain(read("terrain.bin").buffer),
-);
+const village = createVillage({
+  roads: json("roads.json") as RoadsFile,
+  buildings: json("buildings.json") as BuildingsFile,
+  walls: json("walls.json") as WallsFile,
+  trees: json("trees.json") as TreesFile,
+}, readTerrain(read("terrain.bin").buffer));
 village.object.updateMatrixWorld(true);
+// Walls and trees come after the houses. They have their own tests.
+const houses = village.colliders.slice(0, (json("buildings.json") as BuildingsFile).buildings.length);
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -42,7 +44,7 @@ function lookDown(object: THREE.Object3D): (x: number, z: number) => Seen | unde
   const squares = new Map<string, { name: string; corners: THREE.Vector3[] }[]>();
   const square = (value: number): number => Math.floor(value / 10);
   object.traverse((mesh) => {
-    if (!(mesh instanceof THREE.Mesh) || mesh.name === "eaves") return; // see eaves.test.ts
+    if (!(mesh instanceof THREE.Mesh) || ["eaves", "trees"].includes(mesh.name)) return; // they have their own tests
     const original = mesh.geometry as THREE.BufferGeometry;
     const geometry = original.index ? original.toNonIndexed() : original;
     const position = geometry.getAttribute("position");
@@ -84,7 +86,7 @@ test("the village that is drawn is the village in the data, and lies on the grou
     // Spread evenly over the area, without a pattern that follows the squares of the ground.
     const x = (((i * 0.7548776662) % 1) - 0.5) * 499;
     const z = (((i * 0.5698402909) % 1) - 0.5) * 499;
-    const building = village.colliders.some((c) => isInside({ x, z }, c.footprint));
+    const building = houses.some((c) => isInside({ x, z }, c.footprint));
     const surface = village.surfaceAt(x, z);
     const expected = building ? "buildings" : surface === "grass" ? "ground" : `roads-${surface}`;
     const seen = seenFromAbove(x, z);
@@ -126,8 +128,6 @@ test.each([
   expect(Math.abs(village.heightAt(x, z) - altitude)).toBeLessThan(0.5);
 });
 
-// The garden walls come after the houses. They have their own tests.
-const houses = village.colliders.slice(0, (json("buildings.json") as BuildingsFile).buildings.length);
 const roofs = new Map((json("buildings.json") as BuildingsFile).buildings.map((b) => [b.id, b.roof]));
 
 test("no wall ends above the ground, and no ground comes through a roof", () => {
@@ -232,7 +232,7 @@ test("the village is light to draw", () => {
   let meshes = 0;
   village.object.traverse((o) => (meshes += o instanceof THREE.Mesh ? 1 : 0));
   // Most are squares of doors and windows, and only those in view are drawn. The limit for the game is 200.
-  expect(meshes).toBeLessThanOrEqual(30);
+  expect(meshes).toBeLessThanOrEqual(80);
 });
 
 test("a place on a road has the surface of that road", () => {

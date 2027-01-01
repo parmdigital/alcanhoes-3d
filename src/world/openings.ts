@@ -20,14 +20,14 @@ export interface Opening {
 
 export interface Surroundings {
   readonly finder: Finder;
-  /** Is there a garden wall at this place? */
+  /** Is there a garden wall or a tree at this place? */
   readonly isWalled: (p: Point) => boolean;
   readonly heightAt: (x: number, z: number) => number;
 }
 
 const DOOR = { width: 1, height: 2.15, lowest: 1.8 };
 const GATE = { width: 2.5, height: 2.5, lowest: 2 };
-/** No garden wall may be this close in front of a door, unless a street is in between. */
+/** No garden wall or tree may be this close in front of a door, unless a street is in between. */
 const DOOR_ROOM = 2.5;
 const DOOR_METRES = 9;
 const WINDOW_WIDTH = 0.95;

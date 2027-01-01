@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { expect, test } from "vitest";
 import { drawFacades } from "../../src/world/facades";
-import type { BuildingsFile, RoadsFile, WallsFile } from "../../src/world/map-file";
+import type { BuildingsFile, RoadsFile, TreesFile, WallsFile } from "../../src/world/map-file";
 import { type Opening, planOpenings } from "../../src/world/openings";
 import { roofHeight } from "../../src/world/roofs";
 import { chooseStyles, createRandom, differences } from "../../src/world/styles";
@@ -13,9 +13,14 @@ import { createFinder, isInside, placeOn, wallsOf } from "../../src/world/walls"
 const read = (name: string) => new Uint8Array(readFileSync(`public/data/${name}`));
 const json = (name: string): unknown => JSON.parse(new TextDecoder().decode(read(name)));
 const file = json("buildings.json") as BuildingsFile;
-const village = createVillage(json("roads.json") as RoadsFile, file, json("walls.json") as WallsFile, readTerrain(read("terrain.bin").buffer));
+const village = createVillage({
+  roads: json("roads.json") as RoadsFile,
+  buildings: file,
+  walls: json("walls.json") as WallsFile,
+  trees: json("trees.json") as TreesFile,
+}, readTerrain(read("terrain.bin").buffer));
 const { roads, heightAt } = village;
-const colliders = village.colliders.slice(0, file.buildings.length); // the garden walls come after the houses
+const colliders = village.colliders.slice(0, file.buildings.length); // walls and trees come after the houses
 
 const finder = createFinder(colliders, roads);
 const isWalled = createFinder(village.colliders.slice(file.buildings.length), []).isBuilt;

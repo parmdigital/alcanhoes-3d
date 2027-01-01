@@ -3,7 +3,8 @@ import type { HeightGrid } from "./height-grid";
 
 /**
  * The files in public/data/, data/outlines.json and data/missing.json. Do not edit them by hand: they are written by
- * `npm run map`, `npm run terrain`, `npm run missing`, `npm run buildings` and `npm run walls`.
+ * `npm run map`, `npm run terrain`, `npm run missing`, `npm run buildings`, `npm run walls`
+ * and `npm run trees`.
  */
 
 /** The part of the village that is in the game: 500 by 500 metres around the centre. */
@@ -113,3 +114,25 @@ export interface WallData {
   /** Above the ground, in metres. */
   readonly height: number;
 }
+
+/** data/tree-places.json: where trees were found. The game does not load it. */
+export interface TreePlacesFile {
+  readonly credit: string;
+  readonly licence: string;
+  readonly about: string;
+  readonly places: readonly (readonly [x: number, z: number, radius: number])[];
+}
+
+export interface TreesFile {
+  readonly credit: string;
+  readonly licence: string;
+  readonly trees: readonly TreeData[];
+}
+
+/** The middle of the trunk, the height of the top above the ground, and the radius of the leaves. In metres. */
+export type TreeData = readonly [x: number, z: number, height: number, radius: number];
+
+/** In all shapes the leaves begin at this part of the height. */
+export const LEAVES_START = 0.4;
+/** The trunk is this much thinner than the leaves. */
+export const TRUNK_PART = 0.08;
