@@ -38,8 +38,8 @@ Details of each task: `docs/en/02_PLAN.md`.
 ## Handoff (newest first, keep the last 3)
 
 ### 2027-01-01, A2.3
-- Done: `npm run missing` lists the roofs of the LiDAR that are not on the map, in `data/missing.json`. 38 were checked on the aerial photo and are in the game, so it now has 599 buildings. Decisions by people are in `tools/decisions.ts`.
-- Not done: 4 roofs are doubtful and wait for the human: `m-41,-34`, `m-35,151`, `m-146,-201`, `m45,129`. 62 roofs under 30 square metres are only on the list.
+- Done: `npm run missing` lists the roofs of the LiDAR that are not on the map, in `data/missing.json`. 40 were checked on the aerial photo and are in the game, so it now has 601 buildings. Decisions by people are in `tools/decisions.ts`.
+- Not done: the human left out `m-35,151` and `m45,129`. 62 roofs under 30 square metres are only on the list.
 - Next step: correct the roads with the aerial photo before B2.1. Some are drawn a few metres off, so 8 added buildings touch the edge of a road. The closest is `m28,113`, 0.69 m from the centre line of Rua Franscisco Pepino Tomás do Coito. A car could already not reach about 186 m of road, mostly there and around Beco do Forno, and `w154734631` is not joined to the others.
 
 ### 2027-01-01, A2.2
