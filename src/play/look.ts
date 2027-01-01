@@ -1,6 +1,5 @@
 const RADIANS_PER_PIXEL = 0.005;
-const MIN_PITCH = -0.1;
-const MAX_PITCH = 1.2;
+const WALKING_PITCH: PitchLimits = { min: -0.1, max: 1.2 };
 
 /** Where the player looks. */
 export interface Look {
@@ -10,16 +9,25 @@ export interface Look {
   readonly pitch: number;
 }
 
+/** In radians, as in Look. */
+export interface PitchLimits {
+  readonly min: number;
+  readonly max: number;
+}
+
 /**
  * Dragging on the element turns the view. The returned object always holds the latest direction.
- * `ignore` says which touches belong to something else, such as the walking stick.
+ * The caller may also turn it. `ignore` says which touches belong to something else, such as the
+ * walking stick.
  */
 export function listenToDrag(
   element: HTMLElement,
   heading: number,
   ignore: (event: PointerEvent) => boolean,
-): Look {
-  const look = { heading, pitch: 0.3 };
+  pitch = 0.3,
+  limits = WALKING_PITCH,
+): { heading: number; pitch: number } {
+  const look = { heading, pitch };
   // One finger at a time, or two fingers would turn the view twice as fast.
   let drag: { id: number; x: number; y: number } | undefined;
 
@@ -32,7 +40,7 @@ export function listenToDrag(
     if (event.pointerId !== drag?.id) return;
     look.heading += (event.clientX - drag.x) * RADIANS_PER_PIXEL;
     const pitch = look.pitch + (event.clientY - drag.y) * RADIANS_PER_PIXEL;
-    look.pitch = Math.min(MAX_PITCH, Math.max(MIN_PITCH, pitch));
+    look.pitch = Math.min(limits.max, Math.max(limits.min, pitch));
     drag = { id: drag.id, x: event.clientX, y: event.clientY };
   });
   const release = (event: PointerEvent): void => {
