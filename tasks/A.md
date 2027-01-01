@@ -10,7 +10,7 @@ Details of each task: `docs/en/02_PLAN.md`.
 | A1.1 | Streets and buildings converter | G0, H1 | Sonnet | done |
 | A1.2 | Roads and plain buildings | A1.1 | Sonnet | done |
 | A1.3 | Collision shapes | A1.2 | Sonnet | done |
-| A2.1 | Real terrain from LiDAR | G1, H2 | Opus | todo |
+| A2.1 | Real terrain from LiDAR | G1, H2 | Opus | done |
 | A2.2 | Building heights and roofs | A2.1 | Sonnet | todo |
 | A2.3 | Missing buildings report | A2.2 | Sonnet | todo |
 | A3.1 | Facade materials | G2, H3 | Sonnet | todo |
@@ -37,6 +37,11 @@ Details of each task: `docs/en/02_PLAN.md`.
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, A2.1
+- Done: `npm run terrain` writes one ground height every 2 m. Ground, roads, buildings and feet all follow it. The DGT credit is on screen.
+- Not done: buildings are still 4 m high, now from the highest ground around them. Past the 500 m area the ground is invented.
+- Next step: A2.2, with the MDS files. 27 outlines have a median height under 1.5 m: compare them with the aerial photo and ask the human before removing any.
+
 ### 2027-01-01, G1 swap
 - Done: the human said that the village is right, so it opens by default. `?world=mock` opens the invented world.
 - Not done: G1 is not marked in `tasks/GATES.md`. That is up to the human.
@@ -46,11 +51,6 @@ Details of each task: `docs/en/02_PLAN.md`.
 - Done: the real village opens with `?world=real`: 23 roads, 291 plain buildings with collisions, and the map credits on screen.
 - Not done: the ground is flat and every building is 4 m high until A2.1. There are no landmarks and no starting point for a car yet.
 - Next step: G1, the human walks to their own house. Before B2.1, use the aerial photo to free the roads that buildings cover: a car cannot reach about 186 m of them, mostly around Beco do Forno.
-
-### 2027-01-01, A1.1
-- Done: `npm run map` writes 23 roads and 291 buildings to `public/data/`. The types and the area are in `src/world/map-file.ts`.
-- Not done: nothing is drawn yet. No source gives building heights or road widths, so all widths are estimates (see `estimated`).
-- Next step: A1.2. First decide what to do with the 13 buildings on the centre line of a road, which `npm run map` lists. 80 touch a road of the estimated width.
 
 ### YYYY-MM-DD, task ID
 - Done:

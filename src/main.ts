@@ -8,7 +8,7 @@ import { createStickView, isForStick, listenToStick } from "./ui/touch";
 import { loadMockWorld } from "./world/mock";
 import { loadVillage } from "./world/village";
 
-// ?world=mock opens the invented world. It has a slope, and the village is flat until A2.1.
+// ?world=mock opens the small invented world.
 const isMock = new URLSearchParams(location.search).get("world") === "mock";
 const world = await (isMock ? loadMockWorld() : loadVillage()).catch((error: unknown) => {
   document.querySelector("#message")!.textContent =

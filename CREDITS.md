@@ -6,5 +6,5 @@ Add a row in the same pull request that adds the data or asset. No row, no merge
 |---|---|---|---|---|
 | Streets (`public/data/roads.json`) | OpenStreetMap, downloaded 2027-01-01 | ODbL | © OpenStreetMap contributors | A1.1 |
 | Building outlines (`public/data/buildings.json`) | Microsoft Global ML Building Footprints, release 2026-02-03 | CDLA Permissive 2.0 | Microsoft Building Footprints | A1.1 |
-| Terrain and heights | DGT LiDAR | Check at download and write it here | | |
-| Aerial photos | DGT | Check at download and write it here | | |
+| Ground heights (`public/data/terrain.bin`) | DGT LiDAR, MDT 50 cm, sheets 154259 and 154260, June 2024, downloaded 2027-01-01. Changed: joined, reduced to one height every 2 m, rounded to 1 cm. [Licence](https://snig.dgterritorio.gov.pt/rndg/srv/api/records/077a8c94-8b46-4a8a-8796-0d7fc4662f0c/formatters/xml) | CC BY 4.0. Name the source and say what was changed | Fonte: Direção-Geral do Território (DGT), CC BY 4.0, adaptado | A2.1 |
+| Aerial photos (not in the game yet) | DGT, Ortofotos 25 cm 2025, downloaded 2027-01-01. [Licence](https://snig.dgterritorio.gov.pt/rndg/srv/api/records/96d83932-f957-40d6-a2ea-3a25751c4b2d) | CC BY 4.0. Name the source and say what was changed | | |

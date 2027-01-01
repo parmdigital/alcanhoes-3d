@@ -14,6 +14,7 @@
     "test": "vitest run",
     "types": "tsc --noEmit",
     "map": "node tools/convert-map.ts",
+    "terrain": "node tools/convert-terrain.ts",
     "check": "npm run types && npm test && npm run build"
   },
   "dependencies": {

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { Point, Road, Surface } from "../contracts/world";
+import { cutAlongGround, type Terrain } from "./terrain";
 
 const COLORS: Record<Surface, number> = {
   road: 0x6b6c70,
@@ -29,23 +30,34 @@ export function distanceToSegment(p: Point, a: Point, b: Point): number {
   return Math.hypot(p.x - a.x - t * dx, p.z - a.z - t * dz);
 }
 
-/** One mesh for each surface. Every road is a strip with round ends, so that bends have no gaps. */
-export function drawRoads(roads: readonly Road[], ground: number): THREE.Mesh[] {
-  const corners = new Map<Surface, number[]>();
+/**
+ * One mesh for each surface, laid on the ground. Every road is a strip with round ends, so that
+ * bends have no gaps.
+ */
+export function drawRoads(roads: readonly Road[], terrain: Terrain): THREE.Mesh[] {
+  const drawn = new Map<Surface, { positions: number[]; normals: number[] }>();
   for (const road of roads) {
-    const positions = corners.get(road.surface) ?? [];
-    corners.set(road.surface, positions);
-    const add = (...points: Point[]): void => {
-      for (const p of points) positions.push(p.x, ground + LIFT, p.z);
+    const { positions, normals } = drawn.get(road.surface) ?? { positions: [], normals: [] };
+    drawn.set(road.surface, { positions, normals });
+    const add = (shape: readonly Point[]): void => {
+      for (const piece of cutAlongGround(shape, terrain)) {
+        for (let i = 2; i < piece.length; i++) {
+          for (const p of [piece[0]!, piece[i - 1]!, piece[i]!]) {
+            positions.push(p.x, terrain.heightAt(p.x, p.z) + LIFT, p.z);
+            normals.push(...upFrom(p, terrain));
+          }
+        }
+      }
     };
     const half = road.width / 2;
 
     for (const [i, b] of road.points.entries()) {
-      const around = (corner: number): Point => {
-        const angle = (corner / CORNERS_OF_CIRCLE) * 2 * Math.PI;
-        return { x: b.x + half * Math.sin(angle), z: b.z + half * Math.cos(angle) };
-      };
-      for (let c = 0; c < CORNERS_OF_CIRCLE; c++) add(b, around(c), around(c + 1));
+      add(
+        Array.from({ length: CORNERS_OF_CIRCLE }, (_, corner) => {
+          const angle = (corner / CORNERS_OF_CIRCLE) * 2 * Math.PI;
+          return { x: b.x + half * Math.sin(angle), z: b.z + half * Math.cos(angle) };
+        }),
+      );
 
       const a = road.points[i - 1];
       if (!a) continue;
@@ -53,18 +65,19 @@ export function drawRoads(roads: readonly Road[], ground: number): THREE.Mesh[] 
       // From the centre line to the right side, looking from a to b.
       const x = (-(b.z - a.z) / length) * half;
       const z = ((b.x - a.x) / length) * half;
-      const leftA = { x: a.x - x, z: a.z - z };
-      const rightA = { x: a.x + x, z: a.z + z };
-      const leftB = { x: b.x - x, z: b.z - z };
-      const rightB = { x: b.x + x, z: b.z + z };
-      add(leftA, rightA, rightB, leftA, rightB, leftB);
+      add([
+        { x: a.x - x, z: a.z - z },
+        { x: a.x + x, z: a.z + z },
+        { x: b.x + x, z: b.z + z },
+        { x: b.x - x, z: b.z - z },
+      ]);
     }
   }
 
-  return [...corners].map(([surface, positions]) => {
+  return [...drawn].map(([surface, { positions, normals }]) => {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    geometry.computeVertexNormals();
+    geometry.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
     // The offset keeps far roads from flickering through the ground.
     const material = new THREE.MeshStandardMaterial({
       color: COLORS[surface],
@@ -76,4 +89,15 @@ export function drawRoads(roads: readonly Road[], ground: number): THREE.Mesh[] 
     mesh.name = `roads-${surface}`;
     return mesh;
   });
+}
+
+/** The direction straight out of the ground, smoothed so that the light shows no triangles. */
+function upFrom({ x, z }: Point, { grid, heightAt }: Terrain): [number, number, number] {
+  const d = grid.spacing;
+  const up = new THREE.Vector3(
+    heightAt(x - d, z) - heightAt(x + d, z),
+    2 * d,
+    heightAt(x, z - d) - heightAt(x, z + d),
+  );
+  return up.normalize().toArray();
 }
