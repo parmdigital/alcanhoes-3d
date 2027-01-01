@@ -32,7 +32,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S24 | Does the whole car fit along a route | `src/play/clear-route.ts`, `tests/play/clear-route.test.ts` | `npx vitest run tests/play/clear-route.test.ts` | Sonnet | done |
 | S25 | Speed of a car in traffic | `src/play/pace.ts`, `tests/play/pace.test.ts` | `npx vitest run tests/play/pace.test.ts` | Sonnet | done |
 | S26 | Where people can walk | `src/play/pavement.ts`, `tests/play/pavement.test.ts` | `npx vitest run tests/play/pavement.test.ts` | Sonnet | done |
-| S29 | Photos without GPS | `tools/photo.ts`, `tools/clean-photos.ts`, `tests/world/photo.test.ts` | `npx vitest run tests/world/photo.test.ts` | Sonnet | todo |
+| S29 | Photos without GPS | `tools/photo.ts`, `tools/clean-photos.ts`, `tests/world/photo.test.ts` | `npx vitest run tests/world/photo.test.ts` | Sonnet | done |
 | S30 | Size and credits | `tools/publish-check.ts`, `tests/world/publish-check.test.ts` | `npx vitest run tests/world/publish-check.test.ts` | Sonnet | todo |
 | S31 | How loud the other cars are | `src/play/car-noise.ts`, `tests/play/car-noise.test.ts` | `npx vitest run tests/play/car-noise.test.ts` | Sonnet | todo |
 
@@ -68,6 +68,11 @@ S27 (how a person walks) and S28 (clothes) were withdrawn: Account A had already
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, S29
+- Done: `node tools/clean-photos.ts` copies the JPEG photos of `data/private/`, also from folders inside it, to `data/reference/` without hidden data. I ran it on made-up pictures outside the repo: the picture was the same, point by point, and the right side was up.
+- Not done: no real phone photo has been tried, and I did not open `data/private/`. Faces and number plates stay: the human blurs them.
+- Account A needs to know: (1) Each run copies all the originals again, with new numbers. So before a second run, move the photos that are done out of `data/private/`. Otherwise, copies that are not blurred appear next to the blurred ones. (2) The colour profile stays whole. It can name who made the phone or the screen, but not the place or the day of the photo. (3) Only a check of the whole compressed picture could find data hidden inside it. This tool does not do that.
+
 ### 2027-01-01, S26
 - Done: `pavementLines(roads, colliders, bounds)` in `src/play/pavement.ts`. In the real village it gives 36 lines, 2713 m in total. It takes about 0.2 seconds on this computer, so call it once, while the game loads.
 - Not done: cars and people do not avoid each other. Lines are also cut in bends so sharp that the middle line leaves the calçada.
@@ -77,11 +82,6 @@ S27 (how a person walks) and S28 (clothes) were withdrawn: Account A had already
 - Done: `nextSpeed(speed, seconds, { bends, end, free })` in `src/play/pace.ts`. Then move the car by the new speed times the seconds.
 - Not done: it is not in the game yet, and nobody has seen a car drive like this.
 - Account A needs to know: (1) Give all the bends in the next 15 m or more, and keep a bend in the list, with 0 or less metres, until the car is round it. Otherwise it speeds up in the middle. (2) `free` is from the front of the car to what is in front, not from its middle. (3) If there is no room to stop even at 8 m/s each second, the car stops dead at the last moment instead of going through.
-
-### 2027-01-01, S24
-- Done: `touchedPlaces(route, nearby, bounds)` in `src/play/clear-route.ts`. It looks every 25 cm. Places that follow each other count as one: the first of them.
-- Not done: roads and walls are not corrected.
-- Account A needs to know: (1) I looked at each of the 23 roads in both directions, and at 1560 different routes between the road ends, with `keepInLane`. Inside the village the car does not fit at two places, each in one direction only, and touches the corner of a house: Rua de Santa Marta at x = -42, z = -23 (house b-43,-33/2), and Rua Primeiro de Dezembro at x = -147, z = -147 (house b-151,-152). Each lasts about half a metre. (2) Many roads end at the edge of the village, where part of the car is outside. Start and end the routes some metres inside. Of the 1560 routes, 720 are clear. (3) One route takes about 10 ms on this computer, so choose the routes while the game loads.
 
 ### YYYY-MM-DD, task ID
 - Done:
