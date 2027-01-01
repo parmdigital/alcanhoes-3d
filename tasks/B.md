@@ -25,7 +25,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S17 | Button for the view from above | `src/ui/view-button.ts`, `tests/play/view-button.test.ts` | `npx vitest run tests/play/view-button.test.ts` | Sonnet | done |
 | S18 | Lighter tests | `tests/play/step-sound.test.ts`, `tests/play/routes.test.ts` | `npx vitest run tests/play/step-sound.test.ts tests/play/routes.test.ts` | Sonnet | done |
 | S19 | Zoom with two fingers | `src/play/pinch.ts`, `tests/play/pinch.test.ts` | `npx vitest run tests/play/pinch.test.ts` | Sonnet | done |
-| S20 | Keep to the right of the road | `src/play/side.ts`, `tests/play/side.test.ts` | `npx vitest run tests/play/side.test.ts` | Sonnet | todo |
+| S20 | Keep to the right of the road | `src/play/side.ts`, `tests/play/side.test.ts` | `npx vitest run tests/play/side.test.ts` | Sonnet | done |
 
 One task at a time, in this order. Only the files in the table, no new library, no change to `src/main.ts`, `index.html` or `src/contracts/`. Account A connects them later.
 
@@ -52,6 +52,11 @@ One task at a time, in this order. Only the files in the table, no new library, 
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, S20
+- Done: `keepRight(route, metres)` in `src/play/side.ts`. The result works with `createFollower`.
+- Not done: it is not in the game yet, and nobody has seen a car follow it.
+- Account A needs to know: (1) The roads are 2 to 6 m wide and the car is 1.6 m, so one distance does not fit all of them. On a road of 4 m, the most common width, more than 1.2 m puts the car over the edge. (2) In a turn of more than 120 degrees the route goes across the road with two points, so the result can have more points than the input. Points less than 1 cm apart are joined.
+
 ### 2027-01-01, S19
 - Done: `listenToPinch(element, isActive, zoom)` in `src/play/pinch.ts`. Connect it like `listenToWheel`. The function it returns says whether two fingers are zooming now.
 - Not done: it is not in the game yet. With a real pinch over the game in Edge, at 360 x 640, the zoom was right, but the view also turned, because nothing stops it yet.
@@ -61,12 +66,6 @@ One task at a time, in this order. Only the files in the table, no new library, 
 - Done: the test of the high sound is 5 times faster, and the one on the real roads 4 times. Times and mistakes made on purpose are in the pull request.
 - Not done: other slow tests, which are not in this task.
 - Account A needs to know: the test on the real roads now checks each pair of road ends once, half of them in each direction, instead of every pair in both. Almost all of its time was the search itself.
-
-### 2027-01-01, S17
-- Done: `createViewButton(parent, press)` in `src/ui/view-button.ts` returns `{ element, setOpen(open) }`.
-- Not done: it is not in the game yet. Account A chooses its place.
-- What I saw, over the real village in Edge, at 360 x 640 and 1100 x 620: a white button of 120 x 44 CSS pixels, easy to read on the road, roofs and grass, with a clear ring when reached with Tab. I did not see it on the sky, but its background is almost opaque. With real presses by touch, mouse and keyboard, right over the walking stick, the stick and the view did not react. After a press, the space bar and Enter did nothing.
-- Account A needs to know: the button does not change its own text. Call `setOpen` each time the view opens or closes, also with the V key. Do not put it over the resting stick: the stick is drawn on top of it.
 
 ### YYYY-MM-DD, task ID
 - Done:
