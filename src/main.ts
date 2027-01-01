@@ -1,12 +1,15 @@
 import * as THREE from "three";
-import { createScene } from "./scene";
+import { loadMockWorld } from "./world/mock";
 
-const { scene, cube } = createScene();
+const world = await loadMockWorld();
 
-const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 500);
-camera.position.set(4, 3, 6);
-camera.lookAt(cube.position);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xbfdcf0);
+const sun = new THREE.DirectionalLight(0xffffff, 2.5);
+sun.position.set(60, 100, 40);
+scene.add(world.object, sun, new THREE.HemisphereLight(0xffffff, 0x8a9a5b, 1));
 
+const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 1000);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 document.body.append(renderer.domElement);
 
@@ -20,7 +23,10 @@ function resize(): void {
 window.addEventListener("resize", resize);
 resize();
 
+// Circle around the village until task B1.2 brings a real camera.
 renderer.setAnimationLoop((timeMs) => {
-  cube.rotation.y = timeMs / 2000;
+  const angle = timeMs / 10000;
+  camera.position.set(Math.sin(angle) * 110, 60, -20 + Math.cos(angle) * 110);
+  camera.lookAt(0, 0, -20);
   renderer.render(scene, camera);
 });

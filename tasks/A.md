@@ -6,7 +6,7 @@ Details of each task: `docs/en/02_PLAN.md`.
 | ID | Task | Needs | Model | Status |
 |---|---|---|---|---|
 | A0.1 | Repo skeleton, scripts, CI | - | Sonnet | done |
-| A0.2 | World contract and mock world | A0.1 | Opus | todo |
+| A0.2 | World contract and mock world | A0.1 | Opus | done |
 | A1.1 | Streets and buildings converter | G0, H1 | Sonnet | todo |
 | A1.2 | Roads and plain buildings | A1.1 | Sonnet | todo |
 | A1.3 | Collision shapes | A1.2 | Sonnet | todo |

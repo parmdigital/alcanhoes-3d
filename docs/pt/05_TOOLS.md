@@ -10,7 +10,7 @@
 | `proj4`, `geotiff` | Converter coordenadas, ler ficheiros LiDAR | A |
 | glTF Transform | Comprimir modelos | A |
 | Blender (gratuito) | Marcos | H, A |
-| Uma biblioteca de física, por exemplo Rapier | Carro e colisões. Decide-se na A0.2 | A |
+| Sem biblioteca de física | Andar e conduzir usam `heightAt` e os contornos dos edifícios. Só se volta a pensar nisto se o carro da B2.1 ficar mau | A |
 
 Só se acrescenta uma biblioteca quando a tarefa precisa. Perguntar primeiro.
 
