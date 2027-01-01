@@ -20,7 +20,7 @@ Details of each task: `docs/en/02_PLAN.md`.
 | A4.2 | Remaining landmarks | A4.1 | Sonnet | todo |
 | A5.1 | Compress models and textures | G4 | Sonnet | todo |
 | B0.1 | Review the world contract | A0.2 pull request open | Opus | done |
-| B1.1 | Walking character on the mock world | G0 | Sonnet | todo |
+| B1.1 | Walking character on the mock world | G0 | Sonnet | done |
 | B1.2 | Third-person camera | B1.1 | Sonnet | todo |
 | B1.3 | Touch controls | B1.1 | Sonnet | todo |
 | B2.1 | Car | G1 | Opus | todo |
@@ -36,6 +36,11 @@ Details of each task: `docs/en/02_PLAN.md`.
 | B5.2 | Credits and privacy check | B5.1 | Opus | todo |
 
 ## Handoff (newest first, keep the last 3)
+
+### 2027-01-01, B1.1
+- Done: walking and running with the keyboard, collisions with building outlines, a stand-in figure.
+- Not done: the camera in `src/main.ts` is temporary and can go through walls (B1.2). The figure is made of basic shapes.
+- Next step: B1.2 or B1.3. Touch controls only need to produce a `WalkIntent`.
 
 ### 2027-01-01, A0.2 and B0.1
 - Done: contract, origin and mock world. The review asked for clearer promises on loading, junctions, altitude, colliders and landmarks; all are in the contract.
