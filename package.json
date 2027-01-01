@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.18"
   },
   "scripts": {
     "dev": "vite",
@@ -13,12 +13,14 @@
     "preview": "vite preview",
     "test": "vitest run",
     "types": "tsc --noEmit",
+    "map": "node tools/convert-map.ts",
     "check": "npm run types && npm test && npm run build"
   },
   "dependencies": {
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
     "@types/three": "^0.188.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
