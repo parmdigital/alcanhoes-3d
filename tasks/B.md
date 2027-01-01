@@ -23,40 +23,32 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S15 | Minimap on the page | `src/ui/minimap.ts`, `tests/play/minimap.test.ts` | `npx vitest run tests/play/minimap.test.ts` | Sonnet | done |
 | S16 | Performance meter on the page | `src/ui/perf-panel.ts`, `tests/play/perf-panel.test.ts` | `npx vitest run tests/play/perf-panel.test.ts` | Sonnet | done |
 | S17 | Button for the view from above | `src/ui/view-button.ts`, `tests/play/view-button.test.ts` | `npx vitest run tests/play/view-button.test.ts` | Sonnet | done |
+| S18 | Lighter tests | `tests/play/step-sound.test.ts`, `tests/play/routes.test.ts` | `npx vitest run tests/play/step-sound.test.ts tests/play/routes.test.ts` | Sonnet | todo |
+| S19 | Zoom with two fingers | `src/play/pinch.ts`, `tests/play/pinch.test.ts` | `npx vitest run tests/play/pinch.test.ts` | Sonnet | todo |
+| S20 | Keep to the right of the road | `src/play/side.ts`, `tests/play/side.test.ts` | `npx vitest run tests/play/side.test.ts` | Sonnet | todo |
 
 One task at a time, in this order. Only the files in the table, no new library, no change to `src/main.ts`, `index.html` or `src/contracts/`. Account A connects them later.
 
-For all three:
-- The function receives the parent element, adds its own element to it and returns what is needed to update it, as `createStickView` in `src/ui/touch.ts` does.
-- Set the look in the same file. Account A decides where on the screen it goes, so do not set a position, but return the element.
-- Text that the player sees is in European Portuguese.
-- Test with small stand-ins for the page, as in `tests/play/touch.test.ts`. Also look at it in a browser, wide and as narrow as a phone, with a temporary page that you do not commit. Say in the handoff what you saw.
+### S18: lighter tests
+- Goal: the test of the high sound in `step-sound.test.ts` and the test on the real roads in `routes.test.ts` each take 1.5 to 2 seconds or more. Make them at least 4 times faster, because CI is slower than our computers and stops a test after 5 seconds.
+- They must still check the same things: all four surfaces, both sample rates and several seeds, and every pair of road ends. Do not raise the time limit, and do not change `src/`.
+- Done when: the pull request gives the times before and after, and shows that each test still fails with a mistake made on purpose: grass as bright as road, and a route that skips a point. Undo the mistakes afterwards.
 
-### S15: minimap on the page
-- Goal: a round map with the name of the street below it. It is made once from the roads and landmarks of the `World`, and updated once per frame with the place and heading of the player.
-- Use `drawMinimap` and `createStreetNames`. Do not write them again. Without a name, the line stays empty and nothing else moves.
-- About 120 CSS pixels wide, showing 150 m. Sharp on phone screens: the canvas has its CSS size times the pixel ratio, at most 2, also when the ratio changes later.
-- Draw at most 10 times per second, and not at all if the player has not moved or turned. Change the text only when the name changes.
-- It lets touches through, so that the player can still turn the view there. A small N marks north.
-- Done when: tests cover the size of the canvas at ratios 1, 2 and 3, a change of ratio, the limit of 10 per second, standing still, and a change of street name.
-- Used by B2.2.
+### S19: zoom with two fingers
+- Goal: a function that listens to touches on an element and calls `zoom(pixels)` when two fingers move apart or together, as `listenToWheel` in `src/play/bird.ts` does for the mouse wheel. Positive moves away, so fingers that come together give positive numbers.
+- When the distance between the fingers doubles, the distance of the camera halves, at any size of screen. `createBirdCamera` multiplies the distance by `exp(pixels * 0.001)`: write the number with a comment that says where it comes from. Do not edit that file.
+- It receives `isActive`, as `listenToWheel` does. It also says whether two fingers are down, so that Account A can stop the view from turning meanwhile.
+- A third finger is ignored. Lifting one finger and putting it down elsewhere gives no jump. A cancelled touch, a lost capture or leaving the window ends it. The mouse does nothing.
+- Done when: tests cover apart, together, double the distance, one finger, a third finger, a finger that is lifted and comes back, a cancelled touch, and not active.
+- Used by the view from above, which has no zoom on phones.
 
-### S16: performance meter on the page
-- Goal: one small line of text with the result of `createPerfMeter`. It is updated once per frame with the time of that frame in milliseconds, as `setAnimationLoop` gives it, the draw calls and the triangles.
-- It works out the duration of the frame itself. The first frame has none.
-- Hidden at first. It has a way to show and hide it. While hidden it does not touch the page, but it goes on measuring.
-- Change the text at most 4 times per second. The numbers must not make the line jump in width. It lets touches through.
-- Done when: tests cover the first frame, the limit of 4 per second, hiding and showing, and a long pause that is not hidden or shortened.
-- Used by B2.3.
-
-### S17: button for the view from above
-- Goal: a button that calls a function when it is pressed. It receives whether the view from above is open, and its text says what pressing it does: `Ver de cima` or `Voltar à rua`.
-- At least 44 by 44 CSS pixels. Readable on grass, on roofs and on the sky. The focus is visible when it is reached with the keyboard.
-- After a click it gives the focus back to the page. Otherwise, the space bar or Enter would press it again while the player walks.
-- Pressing it must not turn the view or start the walking stick under it.
-- It does not listen to the V key and does not change the camera: `src/main.ts` does that.
-- Done when: tests cover the press, both texts, the focus after a click, and that the press does not reach what is under the button.
-- Used by B2.2.
+### S20: keep to the right of the road
+- Goal: a pure function that takes a route (`readonly Point[]`, as `createRoutes` returns it) and a distance in metres, and returns a route that far to the right of the direction of travel. In Portugal, traffic keeps to the right.
+- Straight parts stay parallel to the road. In a bend the lines meet in one corner. A sharp corner or a turn right back must not give a point further than twice the distance from the original corner.
+- The start and the end are also moved to the side. Distance 0 gives the same points. Repeated points never give `NaN`, and a route with fewer than two different points comes back as it is.
+- Do not change the input. It does not know the width of the road or the walls: Account A chooses a distance that fits.
+- Done when: tests cover the four directions, a right and a left bend, a route and its way back on opposite sides, a sharp corner, a turn right back, repeated points, one point, and real routes from `public/data/roads.json` in which every point is at most twice the distance from the original route.
+- Used by B4.3.
 
 ## Handoff (newest first, keep the last 3)
 
