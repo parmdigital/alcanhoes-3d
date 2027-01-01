@@ -22,7 +22,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S14 | Moving along a route | `src/play/follow.ts`, `tests/play/follow.test.ts` | `npx vitest run tests/play/follow.test.ts` | Sonnet | done |
 | S15 | Minimap on the page | `src/ui/minimap.ts`, `tests/play/minimap.test.ts` | `npx vitest run tests/play/minimap.test.ts` | Sonnet | done |
 | S16 | Performance meter on the page | `src/ui/perf-panel.ts`, `tests/play/perf-panel.test.ts` | `npx vitest run tests/play/perf-panel.test.ts` | Sonnet | done |
-| S17 | Button for the view from above | `src/ui/view-button.ts`, `tests/play/view-button.test.ts` | `npx vitest run tests/play/view-button.test.ts` | Sonnet | todo |
+| S17 | Button for the view from above | `src/ui/view-button.ts`, `tests/play/view-button.test.ts` | `npx vitest run tests/play/view-button.test.ts` | Sonnet | done |
 
 One task at a time, in this order. Only the files in the table, no new library, no change to `src/main.ts`, `index.html` or `src/contracts/`. Account A connects them later.
 
@@ -60,6 +60,12 @@ For all three:
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, S17
+- Done: `createViewButton(parent, press)` in `src/ui/view-button.ts` returns `{ element, setOpen(open) }`.
+- Not done: it is not in the game yet. Account A chooses its place.
+- What I saw, over the real village in Edge, at 360 x 640 and 1100 x 620: a white button of 120 x 44 CSS pixels, easy to read on the road, roofs and grass, with a clear ring when reached with Tab. I did not see it on the sky, but its background is almost opaque. With real presses by touch, mouse and keyboard, right over the walking stick, the stick and the view did not react. After a press, the space bar and Enter did nothing.
+- Account A needs to know: the button does not change its own text. Call `setOpen` each time the view opens or closes, also with the V key. Do not put it over the resting stick: the stick is drawn on top of it.
+
 ### 2027-01-01, S16
 - Done: `createPerfPanel(parent)` in `src/ui/perf-panel.ts` returns `{ element, setVisible(visible), update(timeMs, drawCalls, triangles) }`. It is hidden at first.
 - Not done: it is not in the game yet. Account A chooses its place and the key that shows it.
@@ -71,11 +77,6 @@ For all three:
 - Not done: it is not in the game yet. Account A chooses its place.
 - What I saw, over the real village in Edge, at 360 x 640 (ratio 3) and 1100 x 620 (ratio 1): a sharp round map with a white edge, the N on top, and the name in white with a dark shadow, easy to read on walls and grass. Without a name nothing moves. A touch on the map reaches the game.
 - Account A needs to know: the element is 120 x 176 CSS pixels, with room for three lines, because two street names need them. On a narrow phone the credits take two lines at the top, about 37 pixels: put the map below them. Far landmarks are moved to the edge of the circle here, because `drawMinimap` keeps them in a square.
-
-### 2027-01-01, S14
-- Done: `createFollower(route)` in `src/play/follow.ts` gives `metres` and `at(travelled)`, which returns `{ x, z, heading }`.
-- Not done: nobody moves in the game yet; that is B4.3.
-- Account A needs to know: `heading` goes from 0 up to 2 PI, so it can go from almost 2 PI to 0 between two frames. That is fine for turning a model, but mix two headings only the short way round. The place follows the centre line of the road: keeping to one side is for B4.3. A route with one point has heading 0.
 
 ### YYYY-MM-DD, task ID
 - Done:
