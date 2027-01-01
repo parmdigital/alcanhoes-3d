@@ -57,6 +57,22 @@ export function metresFromCar(car: Placed, p: Point): number {
   );
 }
 
+/** True if two cars are closer than this to each other, without the round corners. */
+export function carsTouch(a: Placed, b: Placed, margin: number): boolean {
+  return !isBeside(a, b, margin) && !isBeside(b, a, margin);
+}
+
+/** True if all of the other car is on one side of this one, at least this far away. */
+function isBeside(car: Placed, other: Placed, margin: number): boolean {
+  const corners = [-1, 1].flatMap((front) =>
+    [-1, 1].map((right) => toCar(car, fromCar(other, (front * CAR.length) / 2, (right * CAR.width) / 2))),
+  );
+  const isOut = (along: (corner: Local) => number, half: number): boolean =>
+    corners.every((corner) => along(corner) > half + margin) ||
+    corners.every((corner) => along(corner) < -half - margin);
+  return isOut(({ front }) => front, CAR.length / 2) || isOut(({ right }) => right, CAR.width / 2);
+}
+
 /** The car as something solid, for a person on foot. */
 export function carCollider(car: Placed & { readonly y: number }): Collider {
   const front = CAR.length / 2;

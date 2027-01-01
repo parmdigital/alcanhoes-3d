@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { CarState } from "./car";
 import { createBlob, receiveShadows } from "./blob";
 import { CAR } from "./car-body";
@@ -11,40 +12,44 @@ const BODY_WIDTH = CAR.width - 0.06;
 const BODY_LENGTH = CAR.length - 0.1;
 const CORNER = 0.28;
 
-/** An invented car made of basic shapes, facing north. */
-export function createCarModel(): { object: THREE.Object3D; show(state: CarState): void } {
-  const paint = new THREE.MeshStandardMaterial({ color: 0xb5452f, roughness: 0.5 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0x25303a, roughness: 0.3 });
-  const rubber = new THREE.MeshStandardMaterial({ color: 0x222226 });
-  const metal = new THREE.MeshStandardMaterial({ color: 0xc8c8c8 });
-  const front = new THREE.MeshStandardMaterial({ color: 0xfff6d8 });
-  const back = new THREE.MeshStandardMaterial({ color: 0x8c1d18 });
+const RED = 0xb5452f;
+const GLASS = 0x25303a;
+const RUBBER = 0x222226;
+const METAL = 0xc8c8c8;
+const FRONT_LIGHT = 0xfff6d8;
+const BACK_LIGHT = 0x8c1d18;
 
+/**
+ * An invented car made of basic shapes, facing north. The colours are in the shapes, so that the
+ * graphics card draws the whole body at once.
+ */
+export function createCarModel(paint = RED): { object: THREE.Object3D; show(state: CarState): void } {
+  const end = BODY_LENGTH / 2;
+  const box = (
+    color: number,
+    size: [number, number, number],
+    place: [number, number, number],
+  ): THREE.BufferGeometry => colored(new THREE.BoxGeometry(...size).translate(...place), color);
+  const body = mergeGeometries([
+    colored(bodywork(), paint),
+    colored(cabin(0.72, 0, 0.96), GLASS),
+    colored(cabin(0.74, 0.93, 1), paint),
+    ...[-1, 1].flatMap((side) => [
+      box(FRONT_LIGHT, [0.28, 0.13, 0.04], [side * 0.36, 0.64, -end]),
+      box(BACK_LIGHT, [0.24, 0.13, 0.04], [side * 0.36, 0.66, end]),
+    ]),
+    box(METAL, [1, 0.1, 0.05], [0, 0.38, -end]),
+    box(METAL, [1, 0.1, 0.05], [0, 0.38, end]),
+  ]);
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 });
   const object = new THREE.Group();
   object.rotation.order = "YXZ"; // first the direction, then the slope
-  const box = (
-    material: THREE.Material,
-    [width, height, length]: [number, number, number],
-    [x, y, z]: [number, number, number],
-  ): void => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, length), material);
-    mesh.position.set(x, y, z);
-    object.add(mesh);
-  };
+  object.add(new THREE.Mesh(body, material));
 
-  object.add(new THREE.Mesh(bodywork(), paint), new THREE.Mesh(cabin(0.72, 0, 0.96), glass));
-  object.add(new THREE.Mesh(cabin(0.74, 0.93, 1), paint));
-  const end = BODY_LENGTH / 2;
-  for (const side of [-1, 1]) {
-    box(front, [0.28, 0.13, 0.04], [side * 0.36, 0.64, -end]);
-    box(back, [0.24, 0.13, 0.04], [side * 0.36, 0.66, end]);
-  }
-  box(metal, [1, 0.1, 0.05], [0, 0.38, -end]);
-  box(metal, [1, 0.1, 0.05], [0, 0.38, end]);
-
+  const wheelShape = createWheel();
   const wheels = [-1, 1].flatMap((side) =>
     [-1, 1].map((end) => {
-      const wheel = createWheel(rubber, metal);
+      const wheel = new THREE.Mesh(wheelShape, material);
       wheel.position.set(side * (CAR.width / 2 - 0.1), WHEEL, (end * CAR.wheelbase) / 2);
       wheel.rotation.order = "YXZ";
       object.add(wheel);
@@ -109,11 +114,19 @@ function cabin(halfWidth: number, from: number, to: number): THREE.BufferGeometr
   return geometry;
 }
 
-function createWheel(rubber: THREE.Material, metal: THREE.Material): THREE.Object3D {
-  const wheel = new THREE.Group();
+function createWheel(): THREE.BufferGeometry {
   const tyre = new THREE.CylinderGeometry(WHEEL, WHEEL, 0.18, 20).rotateZ(Math.PI / 2);
   // Not round, so that you can see it turn.
   const hub = new THREE.BoxGeometry(0.19, 0.26, 0.26);
-  wheel.add(new THREE.Mesh(tyre, rubber), new THREE.Mesh(hub, metal));
-  return wheel;
+  return mergeGeometries([colored(tyre, RUBBER), colored(hub, METAL)]);
+}
+
+/** The same shape with one colour, ready to be joined to others. */
+function colored(shape: THREE.BufferGeometry, color: number): THREE.BufferGeometry {
+  const geometry = shape.index ? shape.toNonIndexed() : shape;
+  geometry.deleteAttribute("uv"); // not every shape has them, and nothing uses them
+  const { r, g, b } = new THREE.Color(color);
+  const { count } = geometry.getAttribute("position");
+  const colors = Array.from({ length: count }, () => [r, g, b]).flat();
+  return geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
 }
