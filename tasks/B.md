@@ -34,7 +34,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S26 | Where people can walk | `src/play/pavement.ts`, `tests/play/pavement.test.ts` | `npx vitest run tests/play/pavement.test.ts` | Sonnet | done |
 | S29 | Photos without GPS | `tools/photo.ts`, `tools/clean-photos.ts`, `tests/world/photo.test.ts` | `npx vitest run tests/world/photo.test.ts` | Sonnet | done |
 | S30 | Size and credits | `tools/publish-check.ts`, `tests/world/publish-check.test.ts` | `npx vitest run tests/world/publish-check.test.ts` | Sonnet | done |
-| S31 | How loud the other cars are | `src/play/car-noise.ts`, `tests/play/car-noise.test.ts` | `npx vitest run tests/play/car-noise.test.ts` | Sonnet | todo |
+| S31 | How loud the other cars are | `src/play/car-noise.ts`, `tests/play/car-noise.test.ts` | `npx vitest run tests/play/car-noise.test.ts` | Sonnet | done |
 
 One task at a time, in this order. Only the files in the table, no new library, no change to `src/main.ts`, `index.html` or `src/contracts/`. Account A connects them later.
 
@@ -68,6 +68,11 @@ S27 (how a person walks) and S28 (clothes) were withdrawn: Account A had already
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, S31
+- Done: `carNoises(ears, cars)` in `src/play/car-noise.ts` returns `{ volume, side, pitch }` for each car, in the same order.
+- Not done: it is not in the game yet, and nobody has listened to it.
+- Account A needs to know: (1) `pitch` is for `playbackRate`, and uses the same numbers as `createEngine`. They are written in both files, so change them together. (2) The volume does not include `VOLUMES.engine`. The limit of 1 is only for the other cars, without the car of the player. (3) Start the four loops at different places, for example with `source.start(0, offset)`. Otherwise, cars at the same speed may sound like a single one.
+
 ### 2027-01-01, S30
 - Done: `tests/world/publish-check.test.ts` fails when `public/` is over 14 MB, when a file has no row in the table of `CREDITS.md`, or when a row names a file that does not exist. The real repo passes: 0.28 MB and 9 files.
 - Not done: it checks that there is a row, not that the licence in it is right.
@@ -77,11 +82,6 @@ S27 (how a person walks) and S28 (clothes) were withdrawn: Account A had already
 - Done: `node tools/clean-photos.ts` copies the JPEG photos of `data/private/`, also from folders inside it, to `data/reference/` without hidden data. I ran it on made-up pictures outside the repo: the picture was the same, point by point, and the right side was up.
 - Not done: no real phone photo has been tried, and I did not open `data/private/`. Faces and number plates stay: the human blurs them.
 - Account A needs to know: (1) Each run copies all the originals again, with new numbers. So before a second run, move the photos that are done out of `data/private/`. Otherwise, copies that are not blurred appear next to the blurred ones. (2) The colour profile stays whole. It can name who made the phone or the screen, but not the place or the day of the photo. (3) Only a check of the whole compressed picture could find data hidden inside it. This tool does not do that.
-
-### 2027-01-01, S26
-- Done: `pavementLines(roads, colliders, bounds)` in `src/play/pavement.ts`. In the real village it gives 36 lines, 2713 m in total. It takes about 0.2 seconds on this computer, so call it once, while the game loads.
-- Not done: cars and people do not avoid each other. Lines are also cut in bends so sharp that the middle line leaves the calçada.
-- Account A needs to know: I compared the lines with every place of a car on the two loops. 22 of the 36 lines (2010 m) never stop a car, because the cars drive on the other side or on other roads. On the other 14, a car would stop along 15 % of all the metres. Typical (median) gap there between car and person: 28 cm of overlap on roads of 5 m, 9 cm of overlap on 5.5 m, and 4 cm free on 6 m, which is still less than the 10 cm that `traffic.ts` keeps, so the car stops there too. Using only the 22 lines would avoid all of it.
 
 ### YYYY-MM-DD, task ID
 - Done:
