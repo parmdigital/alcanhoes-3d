@@ -41,7 +41,7 @@ World and Play never import each other. They meet only through `src/contracts/`.
 - Two failed attempts at the same problem: stop, write it in my task file, ask.
 
 ## Commands
-`npm run dev` · `npm run dev:phone` (also opens it to phones on the same network; only the human runs it) · `npm run build` · `npm test` · `npm run map`, `npm run terrain` and `npm run buildings` (write `public/data/` from the downloads in `data/raw/`; run `buildings` after `map`) · `npm run check` (types, tests and build; required before a pull request)
+`npm run dev` · `npm run dev:phone` (also opens it to phones on the same network; only the human runs it) · `npm run build` · `npm test` · `npm run map`, `npm run terrain`, `npm run missing` and `npm run buildings` (write `public/data/` from the downloads in `data/raw/`; run `missing` and then `buildings` after `map`) · `npm run check` (types, tests and build; required before a pull request)
 These exist once task A0.1 is done.
 
 ## End of every session

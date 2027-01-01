@@ -146,15 +146,18 @@ test("no wall ends above the ground, and no ground comes through a roof", () => 
 });
 
 test("the roofs that are drawn are as high as the LiDAR measured them", () => {
-  // Read from the DGT files with another library (geotiff.js), at 200 places on roofs.
+  // Read from the DGT files with another library (geotiff.js), at 200 places on roofs of
+  // the map, and then at 50 places on roofs that were missing on it.
   const places = JSON.parse(readFileSync("tests/world/roof-heights.json", "utf8")) as number[][];
-  const errors = places
-    .map(([x, z, height]) => Math.abs(seenFromAbove(x!, z!)!.y - height!))
-    .sort((a, b) => a - b);
-  expect(errors).toHaveLength(200);
-  expect(errors[100]).toBeLessThan(0.3);
+  const errors = (some: number[][]) =>
+    some.map(([x, z, height]) => Math.abs(seenFromAbove(x!, z!)!.y - height!)).sort((a, b) => a - b);
+  expect(places).toHaveLength(250);
+  const onMap = errors(places.slice(0, 200));
+  const added = errors(places.slice(200));
+  expect(onMap[100]).toBeLessThan(0.3);
+  expect(added[25]).toBeLessThan(0.3);
   // Three quarters of them. The rest is under trees, or where a simple shape is not enough.
-  expect(errors[150]).toBeLessThan(0.8);
+  expect(onMap[150]).toBeLessThan(0.8);
 });
 
 test("the camera can use the height of a building: no roof is higher than its top", () => {

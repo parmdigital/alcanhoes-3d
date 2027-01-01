@@ -12,7 +12,7 @@ Details of each task: `docs/en/02_PLAN.md`.
 | A1.3 | Collision shapes | A1.2 | Sonnet | done |
 | A2.1 | Real terrain from LiDAR | G1, H2 | Opus | done |
 | A2.2 | Building heights and roofs | A2.1 | Sonnet | done |
-| A2.3 | Missing buildings report | A2.2 | Sonnet | todo |
+| A2.3 | Missing buildings report | A2.2 | Sonnet | done |
 | A3.1 | Facade materials | G2, H3 | Sonnet | todo |
 | A3.2 | Roof tiles, calçada, walls | A3.1 | Sonnet | todo |
 | A3.3 | Trees and vines | G2 | Sonnet | todo |
@@ -37,6 +37,11 @@ Details of each task: `docs/en/02_PLAN.md`.
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, A2.3
+- Done: `npm run missing` lists the roofs of the LiDAR that are not on the map, in `data/missing.json`. 38 were checked on the aerial photo and are in the game, so it now has 599 buildings. Decisions by people are in `tools/decisions.ts`.
+- Not done: 4 roofs are doubtful and wait for the human: `m-41,-34`, `m-35,151`, `m-146,-201`, `m45,129`. 62 roofs under 30 square metres are only on the list.
+- Next step: correct the roads with the aerial photo before B2.1. Some are drawn a few metres off, so 8 added buildings touch the edge of a road. The closest is `m28,113`, 0.69 m from the centre line of Rua Franscisco Pepino Tomás do Coito. A car could already not reach about 186 m of road, mostly there and around Beco do Forno, and `w154734631` is not joined to the others.
+
 ### 2027-01-01, A2.2
 - Done: `npm run buildings` gives every outline a measured height and a simple roof, and cuts it where the roof changes: 283 outlines become 538 buildings. The cuts are not property borders. Parts are called `<outline>/1`, `/2` and so on.
 - Not done: 8 outlines without a building are left out, as the human agreed. The list is `NO_BUILDING` in `tools/convert-buildings.ts`. `b-193,68` is newer than the LiDAR, so its height is only a usual one.
@@ -46,11 +51,6 @@ Details of each task: `docs/en/02_PLAN.md`.
 - Done: `npm run terrain` writes one ground height every 2 m. Ground, roads, buildings and feet all follow it. The DGT credit is on screen.
 - Not done: buildings are still 4 m high, now from the highest ground around them. Past the 500 m area the ground is invented.
 - Next step: A2.2, with the MDS files. 27 outlines have a median height under 1.5 m: compare them with the aerial photo and ask the human before removing any.
-
-### 2027-01-01, G1 swap
-- Done: the human said that the village is right, so it opens by default. `?world=mock` opens the invented world.
-- Not done: G1 is not marked in `tasks/GATES.md`. That is up to the human.
-- Next step: A2.1 needs the DGT downloads of H2. B2.1, B2.2 and B2.3 need G1.
 
 ### YYYY-MM-DD, task ID
 - Done:

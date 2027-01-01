@@ -1,39 +1,20 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { createHeightAt } from "../src/world/height-grid.ts";
-import { type BuildingsFile, type OutlinesFile, TERRAIN } from "../src/world/map-file.ts";
-import { readGeoTiff } from "./geotiff.ts";
+import { type BuildingsFile, type MissingFile, type OutlinesFile, TERRAIN } from "../src/world/map-file.ts";
+import { NO_BUILDING } from "./decisions.ts";
 import { pixelIn, toHeights } from "./heights.ts";
 import { addRoofs, LOWEST_ROOF, meanError, median, placesIn, type Survey } from "./roofs.ts";
+import { readSheets } from "./sheets.ts";
 import { writeItems } from "./write.ts";
 
-// `npm run buildings`: gives the outlines of `npm run map` the roofs that the DGT LiDAR measured.
+// `npm run buildings`: gives the outlines of `npm run map`, and the buildings that `npm run missing`
+// added to them, the roofs that the DGT LiDAR measured.
 
-/**
- * Outlines without a building: the LiDAR of 2024 finds no roof and the aerial photo of 2025 shows
- * only ground, a yard or paving. The human agreed on 2027-01-01. To bring one back, remove its line.
- */
-const NO_BUILDING = new Set([
-  "b-196,-188", // street
-  "b-4,54", // yard
-  "b-62,163", // paving
-  "b-79,-190", // yard
-  "b115,68", // paving
-  "b207,122", // open ground
-  "b32,-194", // ground
-  "b55,-100", // ground
-]);
-
-const sheets = (kind: "MDT" | "MDS") =>
-  ["154259", "154260"].map((sheet) => {
-    const path = `data/raw/${kind}-50cm-${sheet}-06-2024_v01.tif`;
-    if (!existsSync(path)) throw new Error(`${path} is missing. See task H2 in docs/en/02_PLAN.md`);
-    return readGeoTiff(readFileSync(path));
-  });
-const ground = sheets("MDT");
+const ground = readSheets("MDT");
 const centimetres = toHeights(ground, TERRAIN); // the same as in terrain.bin
 const survey: Survey = {
   ground: pixelIn(ground),
-  surface: pixelIn(sheets("MDS")),
+  surface: pixelIn(readSheets("MDS")),
   drawn: createHeightAt({ ...TERRAIN, heights: Array.from(centimetres, (height) => height / 100) }),
 };
 
@@ -41,11 +22,15 @@ const file = JSON.parse(readFileSync("data/outlines.json", "utf8")) as OutlinesF
 for (const id of NO_BUILDING) {
   if (!file.buildings.some((b) => b.id === id)) throw new Error(`There is no outline ${id}`);
 }
-const outlines = file.buildings.filter(({ id }) => !NO_BUILDING.has(id));
+const { roofs } = JSON.parse(readFileSync("data/missing.json", "utf8")) as MissingFile;
+const outlines = [
+  ...file.buildings.filter(({ id }) => !NO_BUILDING.has(id)),
+  ...roofs.filter((roof) => roof.status === "added"),
+];
 const perOutline = outlines.map((outline) => addRoofs(outline, survey));
 const buildings = perOutline.flat();
 const result: BuildingsFile = {
-  credit: `${file.credit}; roofs: Fonte: Direção-Geral do Território (DGT), adaptado`,
+  credit: `${file.credit}; roofs and missing buildings: Fonte: Direção-Geral do Território (DGT), adaptado`,
   licence: `${file.licence} and https://creativecommons.org/licenses/by/4.0/`,
   buildings,
 };
