@@ -30,7 +30,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S22 | Play the footsteps | `src/play/step-player.ts`, `tests/play/step-player.test.ts` | `npx vitest run tests/play/step-player.test.ts` | Sonnet | done |
 | S23 | Keep right on roads of any width | `src/play/lane.ts`, `src/play/side.ts`, `tests/play/lane.test.ts`, `tests/play/side.test.ts` | `npx vitest run tests/play/lane.test.ts tests/play/side.test.ts` | Sonnet | done |
 | S24 | Does the whole car fit along a route | `src/play/clear-route.ts`, `tests/play/clear-route.test.ts` | `npx vitest run tests/play/clear-route.test.ts` | Sonnet | done |
-| S25 | Speed of a car in traffic | `src/play/pace.ts`, `tests/play/pace.test.ts` | `npx vitest run tests/play/pace.test.ts` | Sonnet | todo |
+| S25 | Speed of a car in traffic | `src/play/pace.ts`, `tests/play/pace.test.ts` | `npx vitest run tests/play/pace.test.ts` | Sonnet | done |
 
 One task at a time, in this order. Only the files in the table, no new library, no change to `src/main.ts`, `index.html` or `src/contracts/`. Account A connects them later.
 
@@ -54,6 +54,11 @@ One task at a time, in this order. Only the files in the table, no new library, 
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, S25
+- Done: `nextSpeed(speed, seconds, { bends, end, free })` in `src/play/pace.ts`. Then move the car by the new speed times the seconds.
+- Not done: it is not in the game yet, and nobody has seen a car drive like this.
+- Account A needs to know: (1) Give all the bends in the next 15 m or more, and keep a bend in the list, with 0 or less metres, until the car is round it. Otherwise it speeds up in the middle. (2) `free` is from the front of the car to what is in front, not from its middle. (3) If there is no room to stop even at 8 m/s each second, the car stops dead at the last moment instead of going through.
+
 ### 2027-01-01, S24
 - Done: `touchedPlaces(route, nearby, bounds)` in `src/play/clear-route.ts`. It looks every 25 cm. Places that follow each other count as one: the first of them.
 - Not done: roads and walls are not corrected.
@@ -63,11 +68,6 @@ One task at a time, in this order. Only the files in the table, no new library, 
 - Done: `keepInLane(route, roads, vehicleWidth)` in `src/play/lane.ts`. `keepRight` also accepts a list with one distance for each piece. Where the distance changes, it moves 1 m across for every 5 m ahead, always beside the wider road.
 - Not done: it is not in the game yet, and nobody has seen a car follow it. I checked the width of the car on the line, not its length: in a bend, the front or the back may pass the edge.
 - Account A needs to know: I checked the routes between all the road ends, in both directions, with a car of 1.6 m. In sharp corners too, the whole width is on a road, except at one place, about x = 9, z = 108, where the road without a name meets Rua dos Combatentes da Grande Guerra. There it is half a centimetre over the edge. This uses the widths in `roads.json`, and does not look at walls.
-
-### 2027-01-01, S22
-- Done: `createStepPlayer(context, output)` in `src/play/step-player.ts` returns `{ play(surface) }`, with 5 sounds for each surface.
-- Not done: it is not in the game yet, and no person has listened to it. In Edge I only measured the sound.
-- Account A needs to know: (1) It makes all 20 sounds when it is created, in about 11 ms on this computer. Do that while the game loads, not at the first step. (2) For recorded sounds, give the decoded buffers as the third argument. Then the provisional ones are not made.
 
 ### YYYY-MM-DD, task ID
 - Done:
