@@ -14,7 +14,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S6 | Ground height from a grid | `src/world/height-grid.ts`, `tests/world/height-grid.test.ts` | `npx vitest run tests/world/height-grid.test.ts` | Sonnet | done |
 | S7 | Choose the drawing quality | `src/play/quality.ts`, `tests/play/quality.test.ts` | `npx vitest run tests/play/quality.test.ts` | Sonnet | done |
 | S8 | Footstep sounds without recordings | `src/play/step-sound.ts`, `tests/play/step-sound.test.ts` | `npx vitest run tests/play/step-sound.test.ts` | Sonnet | done |
-| S9 | Routes along the streets | `src/play/routes.ts`, `tests/play/routes.test.ts` | `npx vitest run tests/play/routes.test.ts` | Sonnet | todo |
+| S9 | Routes along the streets | `src/play/routes.ts`, `tests/play/routes.test.ts` | `npx vitest run tests/play/routes.test.ts` | Sonnet | done |
 | S10 | Name of the street | `src/play/street-name.ts`, `tests/play/street-name.test.ts` | `npx vitest run tests/play/street-name.test.ts` | Sonnet | todo |
 | S11 | Colours of the sky | `src/play/sky-colors.ts`, `tests/play/sky-colors.test.ts` | `npx vitest run tests/play/sky-colors.test.ts` | Sonnet | todo |
 
@@ -48,6 +48,11 @@ One task at a time, in this order. New files only, no new library, no change to 
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, S9
+- Done: `createRoutes(roads)` in `src/play/routes.ts`. `between(from, to)` returns the shortest list of points, or `undefined`.
+- Not done: one-way streets, which are not in the contract yet.
+- Account A needs to know: the real roads form 2 separate groups: 22 roads together, and `w154734631` (no name, 4 points) alone. A route starts and ends at a point of the road data, not at the nearest place along a road, so on a long straight road it can start some way from the person.
+
 ### 2027-01-01, S8
 - Done: `footstepSound(surface, sampleRate, seed)` in `src/play/step-sound.ts` returns the samples of one footstep.
 - Not done: **nobody has listened to it yet.** Account A and the human judge the sound in B3.2. The numbers in `RECIPES` are first guesses.
@@ -57,11 +62,6 @@ One task at a time, in this order. New files only, no new library, no change to 
 - Done: `createQualityChooser(start)` in `src/play/quality.ts`. Call `frame(durationMs)` once per frame; it returns `low`, `medium` or `high`. It uses the average of the last 3 and the last 10 seconds.
 - Not done: nothing changes in the drawing; that is B3.3.
 - Account A needs to know: three effects of the rules. A device where every frame takes more than 250 ms (under 4 per second) never goes down, because those frames are ignored. A screen limited to 50 or 30 frames per second never goes up. A level ruled out by a slow start, such as while the village loads, stays ruled out, so start measuring after loading.
-
-### 2027-01-01, S6
-- Done: `createHeightAt(grid)` in `src/world/height-grid.ts` checks the grid once and returns `heightAt(x, z)`. It matches a `PlaneGeometry` by ray casting within 1 mm.
-- Not done: nothing reads the LiDAR data; that is A2.1.
-- Account A needs to know: heights are not copied, so do not change them afterwards. Holes in the LiDAR data must be filled first, because a height that is not finite throws an error; a "no data" number such as -9999 is not detected. The ground must be drawn with the same spacing as the grid, or the two will not match.
 
 ### YYYY-MM-DD, task ID
 - Done:
