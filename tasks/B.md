@@ -27,7 +27,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S19 | Zoom with two fingers | `src/play/pinch.ts`, `tests/play/pinch.test.ts` | `npx vitest run tests/play/pinch.test.ts` | Sonnet | done |
 | S20 | Keep to the right of the road | `src/play/side.ts`, `tests/play/side.test.ts` | `npx vitest run tests/play/side.test.ts` | Sonnet | done |
 | S21 | Button for the sound | `src/ui/sound-button.ts`, `tests/play/sound-button.test.ts` | `npx vitest run tests/play/sound-button.test.ts` | Sonnet | done |
-| S22 | Play the footsteps | `src/play/step-player.ts`, `tests/play/step-player.test.ts` | `npx vitest run tests/play/step-player.test.ts` | Sonnet | todo |
+| S22 | Play the footsteps | `src/play/step-player.ts`, `tests/play/step-player.test.ts` | `npx vitest run tests/play/step-player.test.ts` | Sonnet | done |
 | S23 | Keep right on roads of any width | `src/play/lane.ts`, `src/play/side.ts`, `tests/play/lane.test.ts`, `tests/play/side.test.ts` | `npx vitest run tests/play/lane.test.ts tests/play/side.test.ts` | Sonnet | todo |
 
 One task at a time, in this order. Only the files in the table, no new library, no change to `src/main.ts`, `index.html` or `src/contracts/`. Account A connects them later.
@@ -57,6 +57,11 @@ One task at a time, in this order. Only the files in the table, no new library, 
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, S22
+- Done: `createStepPlayer(context, output)` in `src/play/step-player.ts` returns `{ play(surface) }`, with 5 sounds for each surface.
+- Not done: it is not in the game yet, and no person has listened to it. In Edge I only measured the sound.
+- Account A needs to know: (1) It makes all 20 sounds when it is created, in about 11 ms on this computer. Do that while the game loads, not at the first step. (2) For recorded sounds, give the decoded buffers as the third argument. Then the provisional ones are not made.
+
 ### 2027-01-01, S21
 - Done: `createSoundButton(parent, press)` in `src/ui/sound-button.ts` returns `{ element, show(on) }`.
 - Not done: it is not in the game yet. Account A chooses its place.
@@ -66,11 +71,6 @@ One task at a time, in this order. Only the files in the table, no new library, 
 - Done: `keepRight(route, metres)` in `src/play/side.ts`. The result works with `createFollower`.
 - Not done: it is not in the game yet, and nobody has seen a car follow it.
 - Account A needs to know: (1) The roads are 2 to 6 m wide and the car is 1.6 m, so one distance does not fit all of them. On a road of 4 m, the most common width, more than 1.2 m puts the car over the edge. (2) In a turn of more than 120 degrees the route goes across the road with two points, so the result can have more points than the input. Points less than 1 cm apart are joined.
-
-### 2027-01-01, S19
-- Done: `listenToPinch(element, isActive, zoom)` in `src/play/pinch.ts`. Connect it like `listenToWheel`. The function it returns says whether two fingers are zooming now.
-- Not done: it is not in the game yet. With a real pinch over the game in Edge, at 360 x 640, the zoom was right, but the view also turned, because nothing stops it yet.
-- Account A needs to know: (1) `listenToDrag` has no way to stop in the middle of a touch, so the turning has to be stopped there or undone. (2) In the view from above, the left thumb on the stick and the right thumb turning the view are also two fingers, so they would zoom. Decide which one wins.
 
 ### YYYY-MM-DD, task ID
 - Done:
