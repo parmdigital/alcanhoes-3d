@@ -41,7 +41,7 @@ Details of each task: `docs/en/02_PLAN.md`.
 ## Handoff (newest first, keep the last 3)
 
 ### 2027-01-01, A3.1
-- Done: each house has its own wall colour, painted band, doors and windows. Everything about how they look is in `src/world/styles.ts`, and where doors and windows go is in `src/world/openings.ts`. The colours come from 22 photos on Mapillary, looked at by hand. Nothing was downloaded for the project.
+- Done: each house has its own wall colour, painted band, doors and windows. Everything about how they look is in `src/world/styles.ts`, and where doors and windows go is in `src/world/openings.ts`. The colours come from 21 photos on Mapillary, looked at by hand. Nothing was downloaded for the project.
 - Not done: the photos show only the main street, so the colours of the other streets are a guess. H3 is still open. The church and the market are plain until A4. Roofs and pavements are A3.2. The frame rate on a real phone is not known yet.
 - Next step: the human checks the colours and the frame rate on the phone, then A3.2.
 
