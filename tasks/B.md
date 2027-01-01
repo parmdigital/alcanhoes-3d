@@ -31,7 +31,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S23 | Keep right on roads of any width | `src/play/lane.ts`, `src/play/side.ts`, `tests/play/lane.test.ts`, `tests/play/side.test.ts` | `npx vitest run tests/play/lane.test.ts tests/play/side.test.ts` | Sonnet | done |
 | S24 | Does the whole car fit along a route | `src/play/clear-route.ts`, `tests/play/clear-route.test.ts` | `npx vitest run tests/play/clear-route.test.ts` | Sonnet | done |
 | S25 | Speed of a car in traffic | `src/play/pace.ts`, `tests/play/pace.test.ts` | `npx vitest run tests/play/pace.test.ts` | Sonnet | done |
-| S26 | Where people can walk | `src/play/pavement.ts`, `tests/play/pavement.test.ts` | `npx vitest run tests/play/pavement.test.ts` | Sonnet | todo |
+| S26 | Where people can walk | `src/play/pavement.ts`, `tests/play/pavement.test.ts` | `npx vitest run tests/play/pavement.test.ts` | Sonnet | done |
 | S27 | How a person walks up and down | `src/play/stroll.ts`, `tests/play/stroll.test.ts` | `npx vitest run tests/play/stroll.test.ts` | Sonnet | todo |
 | S28 | Clothes for the people | `src/play/clothes.ts`, `tests/play/clothes.test.ts` | `npx vitest run tests/play/clothes.test.ts` | Sonnet | todo |
 
@@ -62,6 +62,11 @@ All three are for B4.3b, people walking. The cars of B4.3a are in the game: `src
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, S26
+- Done: `pavementLines(roads, colliders, bounds)` in `src/play/pavement.ts`. In the real village it gives 36 lines, 2713 m in total. It takes about 0.2 seconds on this computer, so call it once, while the game loads.
+- Not done: cars and people do not avoid each other. Lines are also cut in bends so sharp that the middle line leaves the calçada.
+- Account A needs to know: I compared the lines with every place of a car on the two loops. 22 of the 36 lines (2010 m) never stop a car, because the cars drive on the other side or on other roads. On the other 14, a car would stop along 15 % of all the metres. Typical (median) gap there between car and person: 28 cm of overlap on roads of 5 m, 9 cm of overlap on 5.5 m, and 4 cm free on 6 m, which is still less than the 10 cm that `traffic.ts` keeps, so the car stops there too. Using only the 22 lines would avoid all of it.
+
 ### 2027-01-01, S25
 - Done: `nextSpeed(speed, seconds, { bends, end, free })` in `src/play/pace.ts`. Then move the car by the new speed times the seconds.
 - Not done: it is not in the game yet, and nobody has seen a car drive like this.
@@ -71,11 +76,6 @@ All three are for B4.3b, people walking. The cars of B4.3a are in the game: `src
 - Done: `touchedPlaces(route, nearby, bounds)` in `src/play/clear-route.ts`. It looks every 25 cm. Places that follow each other count as one: the first of them.
 - Not done: roads and walls are not corrected.
 - Account A needs to know: (1) I looked at each of the 23 roads in both directions, and at 1560 different routes between the road ends, with `keepInLane`. Inside the village the car does not fit at two places, each in one direction only, and touches the corner of a house: Rua de Santa Marta at x = -42, z = -23 (house b-43,-33/2), and Rua Primeiro de Dezembro at x = -147, z = -147 (house b-151,-152). Each lasts about half a metre. (2) Many roads end at the edge of the village, where part of the car is outside. Start and end the routes some metres inside. Of the 1560 routes, 720 are clear. (3) One route takes about 10 ms on this computer, so choose the routes while the game loads.
-
-### 2027-01-01, S23
-- Done: `keepInLane(route, roads, vehicleWidth)` in `src/play/lane.ts`. `keepRight` also accepts a list with one distance for each piece. Where the distance changes, it moves 1 m across for every 5 m ahead, always beside the wider road.
-- Not done: it is not in the game yet, and nobody has seen a car follow it. I checked the width of the car on the line, not its length: in a bend, the front or the back may pass the edge.
-- Account A needs to know: I checked the routes between all the road ends, in both directions, with a car of 1.6 m. In sharp corners too, the whole width is on a road, except at one place, about x = 9, z = 108, where the road without a name meets Rua dos Combatentes da Grande Guerra. There it is half a centimetre over the edge. This uses the widths in `roads.json`, and does not look at walls.
 
 ### YYYY-MM-DD, task ID
 - Done:
