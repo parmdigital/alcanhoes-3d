@@ -24,7 +24,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S16 | Performance meter on the page | `src/ui/perf-panel.ts`, `tests/play/perf-panel.test.ts` | `npx vitest run tests/play/perf-panel.test.ts` | Sonnet | done |
 | S17 | Button for the view from above | `src/ui/view-button.ts`, `tests/play/view-button.test.ts` | `npx vitest run tests/play/view-button.test.ts` | Sonnet | done |
 | S18 | Lighter tests | `tests/play/step-sound.test.ts`, `tests/play/routes.test.ts` | `npx vitest run tests/play/step-sound.test.ts tests/play/routes.test.ts` | Sonnet | done |
-| S19 | Zoom with two fingers | `src/play/pinch.ts`, `tests/play/pinch.test.ts` | `npx vitest run tests/play/pinch.test.ts` | Sonnet | todo |
+| S19 | Zoom with two fingers | `src/play/pinch.ts`, `tests/play/pinch.test.ts` | `npx vitest run tests/play/pinch.test.ts` | Sonnet | done |
 | S20 | Keep to the right of the road | `src/play/side.ts`, `tests/play/side.test.ts` | `npx vitest run tests/play/side.test.ts` | Sonnet | todo |
 
 One task at a time, in this order. Only the files in the table, no new library, no change to `src/main.ts`, `index.html` or `src/contracts/`. Account A connects them later.
@@ -52,6 +52,11 @@ One task at a time, in this order. Only the files in the table, no new library, 
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, S19
+- Done: `listenToPinch(element, isActive, zoom)` in `src/play/pinch.ts`. Connect it like `listenToWheel`. The function it returns says whether two fingers are zooming now.
+- Not done: it is not in the game yet. With a real pinch over the game in Edge, at 360 x 640, the zoom was right, but the view also turned, because nothing stops it yet.
+- Account A needs to know: (1) `listenToDrag` has no way to stop in the middle of a touch, so the turning has to be stopped there or undone. (2) In the view from above, the left thumb on the stick and the right thumb turning the view are also two fingers, so they would zoom. Decide which one wins.
+
 ### 2027-01-01, S18
 - Done: the test of the high sound is 5 times faster, and the one on the real roads 4 times. Times and mistakes made on purpose are in the pull request.
 - Not done: other slow tests, which are not in this task.
@@ -62,12 +67,6 @@ One task at a time, in this order. Only the files in the table, no new library, 
 - Not done: it is not in the game yet. Account A chooses its place.
 - What I saw, over the real village in Edge, at 360 x 640 and 1100 x 620: a white button of 120 x 44 CSS pixels, easy to read on the road, roofs and grass, with a clear ring when reached with Tab. I did not see it on the sky, but its background is almost opaque. With real presses by touch, mouse and keyboard, right over the walking stick, the stick and the view did not react. After a press, the space bar and Enter did nothing.
 - Account A needs to know: the button does not change its own text. Call `setOpen` each time the view opens or closes, also with the V key. Do not put it over the resting stick: the stick is drawn on top of it.
-
-### 2027-01-01, S16
-- Done: `createPerfPanel(parent)` in `src/ui/perf-panel.ts` returns `{ element, setVisible(visible), update(timeMs, drawCalls, triangles) }`. It is hidden at first.
-- Not done: it is not in the game yet. Account A chooses its place and the key that shows it.
-- What I saw, over the real village in Edge, at 360 x 640 and 1100 x 620: one line of 296 x 21 CSS pixels that fits on the phone and keeps its width while the numbers change. A touch on it reaches the game.
-- Account A needs to know: call `update` in every frame, also while hidden, after `renderer.render`, with `renderer.info.render.calls` and `.triangles`. `perf.ts` gives its text in English, so the panel writes the same numbers in Portuguese; if the order of the text in `perf.ts` changes, change `PARTS` too.
 
 ### YYYY-MM-DD, task ID
 - Done:
