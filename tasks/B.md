@@ -6,7 +6,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 
 | ID | Task | Files it may edit | Check that proves it | Model | Status |
 |---|---|---|---|---|---|
-| S1 | Sun position over the village | `src/play/sun.ts`, `tests/play/sun.test.ts` | `npx vitest run tests/play/sun.test.ts` | Sonnet | todo |
+| S1 | Sun position over the village | `src/play/sun.ts`, `tests/play/sun.test.ts` | `npx vitest run tests/play/sun.test.ts` | Sonnet | done |
 | S2 | Performance meter text | `src/ui/perf.ts`, `tests/play/perf.test.ts` | `npx vitest run tests/play/perf.test.ts` | Sonnet | done |
 
 Both tasks: new files only, no new library, no change to `src/main.ts`. Account A connects them to the game later.
@@ -24,6 +24,11 @@ Both tasks: new files only, no new library, no change to `src/main.ts`. Account 
 - Used by B2.3.
 
 ## Handoff (newest first, keep the last 3)
+
+### 2027-01-01, S1
+- Done: `sunPosition(date)` in `src/play/sun.ts` returns `{ height, heading }` in radians. Checked against NASA JPL Horizons.
+- Not done: no light or sky; that is B3.1. The bending of light by the air is ignored (about half a degree at sunset).
+- Account A needs to know: height is negative at night. In game axes, the direction towards the sun is x = cos(height) * sin(heading), y = sin(height), z = -cos(height) * cos(heading).
 
 ### 2027-01-01, S2
 - Done: `createPerfMeter()` in `src/ui/perf.ts`. Call `frame(durationMs, drawCalls, triangles)` once per frame and `text()` when the line on screen is refreshed.
