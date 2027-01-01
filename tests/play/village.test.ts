@@ -76,8 +76,8 @@ test("running at any of the buildings ends at its wall", () => {
   // The only free place next to this one is a corner that another building closes off.
   expect(notReached).toEqual(["b23,220/1"]);
   // The others are closed in by their neighbours, or are on the edge of the area.
-  expect(village.colliders).toHaveLength(599);
-  expect(tested).toBe(569);
+  expect(village.colliders).toHaveLength(601);
+  expect(tested).toBe(571);
 });
 
 test("the camera is never in a building, with the back to any wall", () => {

@@ -53,10 +53,10 @@ export interface MissingFile {
 
 export interface MissingRoof extends OutlineData {
   /**
-   * `added`: seen on the aerial photo, and in the game. `doubtful`: the photo is not clear.
+   * `added`: in the game, after a look at the aerial photo. `left out`: the human said no.
    * `small`: under 30 square metres, and not looked at one by one.
    */
-  readonly status: "added" | "doubtful" | "small";
+  readonly status: "added" | "left out" | "small";
   readonly squareMetres: number;
   /** Above the ground, in metres. */
   readonly height: number;
