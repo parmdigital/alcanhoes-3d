@@ -15,7 +15,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S7 | Choose the drawing quality | `src/play/quality.ts`, `tests/play/quality.test.ts` | `npx vitest run tests/play/quality.test.ts` | Sonnet | done |
 | S8 | Footstep sounds without recordings | `src/play/step-sound.ts`, `tests/play/step-sound.test.ts` | `npx vitest run tests/play/step-sound.test.ts` | Sonnet | done |
 | S9 | Routes along the streets | `src/play/routes.ts`, `tests/play/routes.test.ts` | `npx vitest run tests/play/routes.test.ts` | Sonnet | done |
-| S10 | Name of the street | `src/play/street-name.ts`, `tests/play/street-name.test.ts` | `npx vitest run tests/play/street-name.test.ts` | Sonnet | todo |
+| S10 | Name of the street | `src/play/street-name.ts`, `tests/play/street-name.test.ts` | `npx vitest run tests/play/street-name.test.ts` | Sonnet | done |
 | S11 | Colours of the sky | `src/play/sky-colors.ts`, `tests/play/sky-colors.test.ts` | `npx vitest run tests/play/sky-colors.test.ts` | Sonnet | todo |
 
 One task at a time, in this order. New files only, no new library, no change to `src/main.ts` or `src/contracts/`. Account A connects them later.
@@ -48,6 +48,11 @@ One task at a time, in this order. New files only, no new library, no change to 
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, S10
+- Done: `createStreetNames(roads)` in `src/play/street-name.ts`. Call `at(place)` when the player moves; it returns the name or `undefined`.
+- Not done: nothing is shown on screen; that is B2.2.
+- Account A needs to know: it remembers the current street, so make one object per player. Anywhere on the road counts as 0 m from its edge, so crossing a wider street does not change the name. Roads with the same name count as one street.
+
 ### 2027-01-01, S9
 - Done: `createRoutes(roads)` in `src/play/routes.ts`. `between(from, to)` returns the shortest list of points, or `undefined`.
 - Not done: one-way streets, which are not in the contract yet.
@@ -57,11 +62,6 @@ One task at a time, in this order. New files only, no new library, no change to 
 - Done: `footstepSound(surface, sampleRate, seed)` in `src/play/step-sound.ts` returns the samples of one footstep.
 - Not done: **nobody has listened to it yet.** Account A and the human judge the sound in B3.2. The numbers in `RECIPES` are first guesses.
 - Account A needs to know: make a few sounds per surface once, with seeds 0, 1, 2..., and reuse them instead of making one per step. The seed must be a whole number.
-
-### 2027-01-01, S7
-- Done: `createQualityChooser(start)` in `src/play/quality.ts`. Call `frame(durationMs)` once per frame; it returns `low`, `medium` or `high`. It uses the average of the last 3 and the last 10 seconds.
-- Not done: nothing changes in the drawing; that is B3.3.
-- Account A needs to know: three effects of the rules. A device where every frame takes more than 250 ms (under 4 per second) never goes down, because those frames are ignored. A screen limited to 50 or 30 frames per second never goes up. A level ruled out by a slow start, such as while the village loads, stays ruled out, so start measuring after loading.
 
 ### YYYY-MM-DD, task ID
 - Done:
