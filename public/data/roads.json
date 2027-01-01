@@ -1,0 +1,29 @@
+{
+  "credit": "© OpenStreetMap contributors",
+  "licence": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "roads": [
+{"id":"w154732152","name":"Avenida Félix da Silva Figueiredo","surface":"road","width":5,"estimated":["width"],"points":[[-212.13,-96.9],[-191.21,-53.23],[-186.37,-34.07],[-183.34,19.74],[-182.34,62.55],[-171.7,84.45],[-158.74,93.17],[-132.54,104.55],[-119.36,116.59],[-104.26,139.38],[-101.86,151.98],[-90.21,173.64],[-66.19,196.73],[-55.99,210.48],[-50.04,231.48],[-46.66,250]]},
+{"id":"w154732156","surface":"road","width":5,"estimated":["width"],"points":[[30.18,61.96],[15.28,87.22],[4.67,109.32]]},
+{"id":"w154732161","name":"Rua dos Combatentes da Grande Guerra","surface":"road","width":5,"estimated":["width"],"points":[[4.67,109.32],[5.99,148.03],[8.05,208.14],[13.52,250]]},
+{"id":"w154732163","surface":"road","width":5,"estimated":["width"],"points":[[-250,-32.99],[-217.98,-73.31],[-212.13,-96.9],[-197.8,-157.32]]},
+{"id":"w154732164","name":"Rua Doutor António Monteiro","surface":"road","width":5,"estimated":["width"],"points":[[4.67,109.32],[-35.22,117.59],[-49.64,126.23],[-97.78,136.33],[-104.26,139.38]]},
+{"id":"w154732166","name":"Rua Maria Rosário Figueiredo","surface":"road","width":5,"estimated":["width"],"points":[[-197.8,-157.32],[-210.62,-187.2],[-227.37,-226.22],[-232.14,-250]]},
+{"id":"w154734627","name":"Rua Doutor António Maria Galhordas","surface":"road","width":5,"estimated":["width"],"points":[[-139.89,-229.14],[-95.73,-250]]},
+{"id":"w154734628","name":"Rua Major Areosa Feio","surface":"road","width":5,"estimated":["width"],"points":[[-210.62,-187.2],[-188.01,-198.6],[-163.77,-209.07],[-137.82,-224.13]]},
+{"id":"w154734629","name":"Rua de Santa Marta","surface":"road","width":5,"estimated":["width"],"points":[[-42.61,-21.46],[-34.69,-2.91],[11.59,13.75]]},
+{"id":"w154734631","surface":"road","width":5,"estimated":["width"],"points":[[17.91,-232.37],[-11.44,-233.28],[-80.73,-247.87],[-84.26,-250]]},
+{"id":"w154734634","name":"Rua Cidade de Santarém","surface":"road","width":5,"estimated":["width"],"points":[[-7.61,-34.03],[-42.61,-21.46],[-81.67,-16.62],[-107.15,-21.83],[-183.34,19.74]]},
+{"id":"w154734636","name":"Rua Franscisco Pepino Tomás do Coito","surface":"road","width":3.5,"estimated":["width"],"points":[[15.28,87.22],[41.62,106.79],[50.47,105.44],[61.29,97.57],[66.55,91.65]]},
+{"id":"w154734639","name":"Rua António Bastos","surface":"road","width":5,"estimated":["width"],"points":[[-87.9,-157.3],[-99.84,-148.8],[-120.17,-147.79],[-148.21,-146.39],[-191.26,-152.39],[-197.8,-157.32]]},
+{"id":"w154734641","name":"Rua Primeiro de Dezembro","surface":"road","width":5,"estimated":["width"],"points":[[-27.64,-77.64],[-42.74,-79.12],[-68.69,-88.77],[-82.14,-98.47],[-123.88,-112.83],[-133.71,-123.8],[-148.21,-146.39]]},
+{"id":"w156923782","surface":"road","width":5,"estimated":["surface","width"],"points":[[250,216.06],[230.3,243.92]]},
+{"id":"w169211147","name":"Rua Dom Pedro I","surface":"road","width":5,"estimated":["surface","width"],"points":[[-250,-206.22],[-227.37,-226.22],[-214,-238.3],[-206.59,-245],[-202.62,-250]]},
+{"id":"w495511670","name":"Beco do Forno","surface":"road","width":3.5,"estimated":["surface","width"],"points":[[101.22,119.83],[93.9,128.03],[84.65,134.95],[78.11,136.99],[70.41,136.94],[66.84,133.82]]},
+{"id":"w495511671","name":"Rua Paulino da Cunha e Silva","surface":"road","width":7,"estimated":["surface","width"],"points":[[235.8,250],[230.3,243.92],[165.08,171.74],[101.22,119.83],[66.55,91.65],[30.18,61.96],[17.71,29.01],[11.59,13.75],[-7.61,-34.03],[-22.63,-63.63],[-27.64,-77.64],[-34.13,-95.71],[-43.35,-111.19],[-51.41,-124.75],[-76.91,-148.58],[-87.9,-157.3],[-110.91,-175.55],[-125.34,-193.95],[-137.82,-224.13],[-139.89,-229.14],[-148.51,-250]]},
+{"id":"w817249276","name":"Praça Glaúco Oliveira","surface":"road","width":5,"estimated":["surface","width"],"points":[[-188.01,-198.6],[-192.12,-207.03],[-202.58,-221.66],[-214,-238.3]]},
+{"id":"w996350219","surface":"road","width":5,"estimated":["surface","width"],"points":[[-43.35,-111.19],[-16.09,-124.15]]},
+{"id":"w996350220","surface":"road","width":5,"estimated":["surface","width"],"points":[[-76.91,-148.58],[-64.65,-155.33],[-52.15,-158.86]]},
+{"id":"w996350221","surface":"road","width":5,"estimated":["surface","width"],"points":[[5.99,148.03],[31.05,152.99]]},
+{"id":"w996350222","surface":"road","width":5,"estimated":["surface","width"],"points":[[-210.62,-187.2],[-250,-169.61]]}
+]
+}

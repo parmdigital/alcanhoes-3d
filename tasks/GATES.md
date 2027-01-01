@@ -5,7 +5,7 @@ Só o humano edita este ficheiro, ou uma conta quando o humano lho pede no chat.
 
 | ID | What / O quê | Status |
 |---|---|---|
-| H1 | OpenStreetMap export and building outlines / Exportação do OpenStreetMap e contornos dos edifícios | todo |
+| H1 | OpenStreetMap export and building outlines / Exportação do OpenStreetMap e contornos dos edifícios | done |
 | H2 | DGT LiDAR download / Download do LiDAR da DGT | todo |
 | H3 | Facade photos / Fotos de fachadas | todo |
 | H4 | Landmark list and photos / Lista e fotos dos marcos | todo |
