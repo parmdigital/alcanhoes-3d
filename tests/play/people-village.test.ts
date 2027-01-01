@@ -53,7 +53,9 @@ test("nobody walks where a car drives, or where the car of the player starts", (
 test("no two people can meet", () => {
   for (const [i, mine] of places.entries()) {
     for (const others of places.slice(i + 1)) {
-      const gap = Math.min(...mine.flatMap((p) => others.map((q) => Math.hypot(p.x - q.x, p.z - q.z))));
+      const gap = Math.min(
+        ...mine.map((p) => Math.min(...others.map((q) => Math.hypot(p.x - q.x, p.z - q.z)))),
+      );
       expect(gap).toBeGreaterThan(2 * PERSON.radius + 0.1);
     }
   }
