@@ -12,7 +12,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S4 | Minimap positions | `src/ui/minimap-view.ts`, `tests/play/minimap-view.test.ts` | `npx vitest run tests/play/minimap-view.test.ts` | Sonnet | done |
 | S5 | When a footstep sounds | `src/play/steps.ts`, `tests/play/steps.test.ts` | `npx vitest run tests/play/steps.test.ts` | Sonnet | done |
 | S6 | Ground height from a grid | `src/world/height-grid.ts`, `tests/world/height-grid.test.ts` | `npx vitest run tests/world/height-grid.test.ts` | Sonnet | done |
-| S7 | Choose the drawing quality | `src/play/quality.ts`, `tests/play/quality.test.ts` | `npx vitest run tests/play/quality.test.ts` | Sonnet | todo |
+| S7 | Choose the drawing quality | `src/play/quality.ts`, `tests/play/quality.test.ts` | `npx vitest run tests/play/quality.test.ts` | Sonnet | done |
 | S8 | Footstep sounds without recordings | `src/play/step-sound.ts`, `tests/play/step-sound.test.ts` | `npx vitest run tests/play/step-sound.test.ts` | Sonnet | todo |
 
 One task at a time, in this order. New files only, no new library, no change to `src/main.ts` or `src/contracts/`. Account A connects them later.
@@ -45,6 +45,11 @@ One task at a time, in this order. New files only, no new library, no change to 
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, S7
+- Done: `createQualityChooser(start)` in `src/play/quality.ts`. Call `frame(durationMs)` once per frame; it returns `low`, `medium` or `high`. It uses the average of the last 3 and the last 10 seconds.
+- Not done: nothing changes in the drawing; that is B3.3.
+- Account A needs to know: three effects of the rules. A device where every frame takes more than 250 ms (under 4 per second) never goes down, because those frames are ignored. A screen limited to 50 or 30 frames per second never goes up. A level ruled out by a slow start, such as while the village loads, stays ruled out, so start measuring after loading.
+
 ### 2027-01-01, S6
 - Done: `createHeightAt(grid)` in `src/world/height-grid.ts` checks the grid once and returns `heightAt(x, z)`. It matches a `PlaneGeometry` by ray casting within 1 mm.
 - Not done: nothing reads the LiDAR data; that is A2.1.
@@ -54,11 +59,6 @@ One task at a time, in this order. New files only, no new library, no change to 
 - Done: `createFootsteps()` in `src/play/steps.ts`. Call `frame(walked, surface)` once per frame; it returns the surface when a foot lands, otherwise `undefined`.
 - Not done: no sound is played; that is B3.2.
 - Account A needs to know: the first step is at 0.375 m and then every 0.75 m, because that is when the legs in `character.ts` are furthest apart. If `METRES_PER_CYCLE` changes there, change `METRES_PER_STEP` here.
-
-### 2027-01-01, S4
-- Done: `minimapPosition(place, player, widthPixels, widthMetres)` in `src/ui/minimap-view.ts` returns `{ x, y, onMap }`.
-- Not done: nothing is drawn; that is B2.2.
-- Account A needs to know: a place exactly on the edge counts as on the map. Far places land exactly on the edge, so an icon drawn there is half outside unless the drawing leaves a margin.
 
 ### YYYY-MM-DD, task ID
 - Done:
