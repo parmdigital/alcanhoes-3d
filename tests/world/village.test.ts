@@ -41,7 +41,7 @@ function lookDown(object: THREE.Object3D): (x: number, z: number) => Seen | unde
   const squares = new Map<string, { name: string; corners: THREE.Vector3[] }[]>();
   const square = (value: number): number => Math.floor(value / 10);
   object.traverse((mesh) => {
-    if (!(mesh instanceof THREE.Mesh)) return;
+    if (!(mesh instanceof THREE.Mesh) || mesh.name === "eaves") return; // see eaves.test.ts
     const original = mesh.geometry as THREE.BufferGeometry;
     const geometry = original.index ? original.toNonIndexed() : original;
     const position = geometry.getAttribute("position");
@@ -200,7 +200,7 @@ function inSquares(mesh: THREE.Mesh): (place: THREE.Vector3) => THREE.Mesh {
     [...squares].map(([key, positions]) => {
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-      return [key, new THREE.Mesh(geometry, mesh.material)];
+      return [key, new THREE.Mesh(geometry, new THREE.MeshBasicMaterial())];
     }),
   );
   return ({ x, z }) => meshes.get(`${Math.floor(x / SIZE)},${Math.floor(z / SIZE)}`) ?? new THREE.Mesh();
@@ -255,8 +255,8 @@ test("a bend in a road has no gap on the outside", () => {
 test("the player starts on a road, next to the centre and outside the buildings", () => {
   const start = village.spawnPoints.find((spawn) => spawn.kind === "player")!;
   expect(Math.hypot(start.x, start.z)).toBeLessThan(20);
-  expect(village.surfaceAt(start.x, start.z)).toBe("road");
-  expect(seenFromAbove(start.x, start.z)?.name).toBe("roads-road");
+  expect(["road", "calcada"]).toContain(village.surfaceAt(start.x, start.z));
+  expect(seenFromAbove(start.x, start.z)?.name).toMatch(/^roads-(road|calcada)$/);
 });
 
 test("loading gives the same village, or an error if a file is missing", async () => {

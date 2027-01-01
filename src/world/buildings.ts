@@ -3,14 +3,19 @@ import type { Collider, Point } from "../contracts/world";
 import { cutOutline } from "./cut";
 import type { RoofData } from "./map-file";
 import { fallAt, roofHeight } from "./roofs";
+import { createRoofSurfaces } from "./tiles";
 import { facingOut } from "./walls";
 
 const WALL = 0xeeebe2;
-const ROOF = new THREE.Color(0xa9a59c);
+const FLAT_ROOF = new THREE.Color(0xb7b3a9);
+/** Of a roof without its own colour. */
+export const TILES_COLOR = 0xb9694a;
 
 export interface Building {
   readonly collider: Collider;
   readonly roof: RoofData;
+  /** The colour of the tiles on a sloping roof. */
+  readonly tiles?: number;
   /** Without it, the walls are plain. */
   readonly paint?: Paint;
 }
@@ -28,18 +33,12 @@ export function roofPieces(footprint: readonly Point[], roof: RoofData): Point[]
   return roof.kind === "gable" ? cutOutline(footprint, (p) => fallAt(roof, p)) : [[...footprint]];
 }
 
-/** All buildings as plain blocks with simple roofs, in one mesh: one draw call for the village. */
+/** All buildings as blocks with simple roofs, in one mesh. Sloping roofs have tiles. */
 export function drawBuildings(buildings: readonly Building[]): THREE.Mesh {
-  const positions: number[] = [];
-  const colors: number[] = [];
-  const add = (color: THREE.Color, ...points: [number, number, number][]): void => {
-    for (const point of points) {
-      positions.push(...point);
-      colors.push(color.r, color.g, color.b);
-    }
-  };
+  const surfaces = createRoofSurfaces();
 
-  for (const { collider, roof, paint } of buildings) {
+  for (const { collider, roof, paint, tiles } of buildings) {
+    const tileColor = new THREE.Color(tiles ?? TILES_COLOR);
     const wall = new THREE.Color(paint?.wall ?? WALL);
     const band = new THREE.Color(paint?.band ?? WALL);
     const { footprint, bottom } = collider;
@@ -61,8 +60,8 @@ export function drawBuildings(buildings: readonly Building[]): THREE.Mesh {
         const hasBand = paint && [a, b].every((p) => paint.bandTop(p) < top(p) - 0.5);
         const from = (p: Point): number => (hasBand ? paint.bandTop(p) : bottom);
         const strip = (color: THREE.Color, low: (p: Point) => number, high: (p: Point) => number): void => {
-          add(color, [a.x, low(a), a.z], [a.x, high(a), a.z], [b.x, high(b), b.z]);
-          add(color, [a.x, low(a), a.z], [b.x, high(b), b.z], [b.x, low(b), b.z]);
+          surfaces.plain(color, [a.x, low(a), a.z], [a.x, high(a), a.z], [b.x, high(b), b.z]);
+          surfaces.plain(color, [a.x, low(a), a.z], [b.x, high(b), b.z], [b.x, low(b), b.z]);
         };
         if (hasBand) strip(band, () => bottom, from);
         strip(wall, from, top);
@@ -73,16 +72,12 @@ export function drawBuildings(buildings: readonly Building[]): THREE.Mesh {
       const shape = piece.map((p) => new THREE.Vector2(p.x, p.z));
       for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(shape, [])) {
         const [a, b, c] = [piece[i!]!, piece[j!]!, piece[k!]!];
-        add(ROOF, [a.x, top(a), a.z], [c.x, top(c), c.z], [b.x, top(b), b.z]);
+        const triangle = [a, c, b].map((p): [number, number, number] => [p.x, top(p), p.z]);
+        if (roof.kind === "flat") surfaces.plain(FLAT_ROOF, ...triangle);
+        else surfaces.tiled(tileColor, roof, ...triangle);
       }
     }
   }
 
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-  geometry.computeVertexNormals();
-  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true }));
-  mesh.name = "buildings";
-  return mesh;
+  return surfaces.toMesh("buildings");
 }
