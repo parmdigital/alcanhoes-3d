@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { Bounds, Collider, LoadWorld, Point, Road } from "../contracts/world";
 import { surfaceOn } from "./roads";
 
-/** A small invented village that follows the contract. The real one replaces it at gate G1. */
+/** A small invented village that follows the contract. Used by tests, and opens with ?world=mock. */
 
 const HALF_SIZE = 100;
 const GRID_STEP = 5;

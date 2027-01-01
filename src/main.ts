@@ -8,14 +8,14 @@ import { createStickView, isForStick, listenToStick } from "./ui/touch";
 import { loadMockWorld } from "./world/mock";
 import { loadVillage } from "./world/village";
 
-// The real village opens with ?world=real until gate G1. Then it replaces the mock world.
-const isReal = new URLSearchParams(location.search).get("world") === "real";
-const world = await (isReal ? loadVillage() : loadMockWorld()).catch((error: unknown) => {
+// ?world=mock opens the invented world. It has a slope, and the village is flat until A2.1.
+const isMock = new URLSearchParams(location.search).get("world") === "mock";
+const world = await (isMock ? loadMockWorld() : loadVillage()).catch((error: unknown) => {
   document.querySelector("#message")!.textContent =
     "Não foi possível carregar a vila. Verifica a ligação e recarrega a página.";
   throw error;
 });
-document.querySelector<HTMLElement>("#credits")!.hidden = !isReal;
+document.querySelector<HTMLElement>("#credits")!.hidden = isMock;
 
 const start = world.spawnPoints.find((spawn) => spawn.kind === "player");
 if (!start) throw new Error("the world has no starting point for the player");

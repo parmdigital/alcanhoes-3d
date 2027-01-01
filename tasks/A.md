@@ -37,6 +37,11 @@ Details of each task: `docs/en/02_PLAN.md`.
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, G1 swap
+- Done: the human said that the village is right, so it opens by default. `?world=mock` opens the invented world.
+- Not done: G1 is not marked in `tasks/GATES.md`. That is up to the human.
+- Next step: A2.1 needs the DGT downloads of H2. B2.1, B2.2 and B2.3 need G1.
+
 ### 2027-01-01, A1.2 and A1.3
 - Done: the real village opens with `?world=real`: 23 roads, 291 plain buildings with collisions, and the map credits on screen.
 - Not done: the ground is flat and every building is 4 m high until A2.1. There are no landmarks and no starting point for a car yet.
@@ -46,11 +51,6 @@ Details of each task: `docs/en/02_PLAN.md`.
 - Done: `npm run map` writes 23 roads and 291 buildings to `public/data/`. The types and the area are in `src/world/map-file.ts`.
 - Not done: nothing is drawn yet. No source gives building heights or road widths, so all widths are estimates (see `estimated`).
 - Next step: A1.2. First decide what to do with the 13 buildings on the centre line of a road, which `npm run map` lists. 80 touch a road of the estimated width.
-
-### 2027-01-01, B1.3
-- Done: left thumb walks and runs, right thumb turns the view. `npm run dev:phone` opens the game to a phone on the same network.
-- Not done: the human still has to play it on a real phone with two thumbs.
-- Next step: A1.1 once H1 is done. The play tasks of phase 1 are complete.
 
 ### YYYY-MM-DD, task ID
 - Done:
