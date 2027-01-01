@@ -12,7 +12,7 @@ Details of each task: `docs/en/02_PLAN.md`.
 | A1.3 | Collision shapes | A1.2 | Sonnet | done |
 | A2.1 | Real terrain from LiDAR | G1, H2 | Opus | done |
 | A2.2 | Building heights and roofs | A2.1 | Sonnet | done |
-| A2.3 | Missing buildings report | A2.2 | Sonnet | todo |
+| A2.3 | Missing buildings report | A2.2 | Sonnet | done |
 | A3.1 | Facade materials | G2, H3 | Sonnet | todo |
 | A3.2 | Roof tiles, calçada, walls | A3.1 | Sonnet | todo |
 | A3.3 | Trees and vines | G2 | Sonnet | todo |
@@ -42,6 +42,11 @@ Details of each task: `docs/en/02_PLAN.md`.
 - Done: V opens and closes a view from above. Drag turns it, the wheel zooms, and the walking keys move it while the person stands still.
 - Not done: no button for phones, and nothing on the screen tells the player about the key.
 - Next step: B2.2 can add the button next to the minimap.
+
+### 2027-01-01, A2.3
+- Done: `npm run missing` lists the roofs of the LiDAR that are not on the map, in `data/missing.json`. 40 were checked on the aerial photo and are in the game, so it now has 601 buildings. Decisions by people are in `tools/decisions.ts`.
+- Not done: the human left out `m-35,151` and `m45,129`. 62 roofs under 30 square metres are only on the list.
+- Next step: correct the roads with the aerial photo before B2.1. Some are drawn a few metres off, so 8 added buildings touch the edge of a road. The closest is `m28,113`, 0.69 m from the centre line of Rua Franscisco Pepino Tomás do Coito. A car could already not reach about 186 m of road, mostly there and around Beco do Forno, and `w154734631` is not joined to the others.
 
 ### 2027-01-01, A2.2
 - Done: `npm run buildings` gives every outline a measured height and a simple roof, and cuts it where the roof changes: 283 outlines become 538 buildings. The cuts are not property borders. Parts are called `<outline>/1`, `/2` and so on.
