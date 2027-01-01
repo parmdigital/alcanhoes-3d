@@ -1,26 +1,29 @@
 # Alcanhões 3D
 
 Browser game: walk and drive around the real village of Alcanhões (Santarém, Portugal), third person, no violence.
-Stack: TypeScript, three.js, Vite, Node 22. Two Claude accounts share this repo.
+Stack: TypeScript, three.js, Vite, Node 24. One Claude account coordinates and builds. A second one only helps.
 
 ## Who am I
-- My role (Account A = World, Account B = Play) is in `CLAUDE.local.md` or the Project instructions.
+- **Account A, coordinator:** plans, builds the village and the game, writes the helper tasks, reviews the helper pull requests.
+- **Account B, helper:** does only the tasks listed for it in `tasks/B.md`.
+- My role is in `CLAUDE.local.md` or the Project instructions.
 - If neither says, ask. Never guess the role.
 
 ## Start of every session
 1. `git fetch`, then read `tasks/A.md`, `tasks/B.md` and `tasks/GATES.md`. Nothing else yet.
-2. Take ONE task from my own file whose "Needs" are all done. Exception: B0.1 starts while the A0.2 pull request is still open (check with `gh pr list`). Set it to `doing`.
-3. Branch from `origin/main`: `a/<id>-<slug>` or `b/<id>-<slug>`.
+2. Coordinator: take ONE task from `tasks/A.md` whose "Needs" are all done. Exception: B0.1 starts while the A0.2 pull request is still open (check with `gh pr list`). Helper: take ONE task from `tasks/B.md`; if there is none, stop and say so. Set it to `doing`.
+3. Branch from `origin/main`: `a/<id>-<slug>` (coordinator) or `b/<id>-<slug>` (helper).
 4. Read only the docs the task needs (list below).
 
 ## Ownership
-| Path | Who may edit |
-|---|---|
-| `src/world/`, `tools/`, `public/data/`, `public/models/`, `tests/world/`, `tasks/A.md` | A |
-| `src/play/`, `src/ui/`, `public/audio/`, `tests/play/`, `tasks/B.md` | B |
-| `src/contracts/`, `src/main.ts`, `package.json`, lockfile, config, `CLAUDE.md`, `.claude/`, `docs/` | SHARED: only through a `[CONTRACT]` pull request, one open at a time, reviewed by the other account |
+| Path | Holds | Who may edit |
+|---|---|---|
+| `src/world/`, `tools/`, `public/data/`, `public/models/`, `tests/world/` | World | A. B only the files its task names |
+| `src/play/`, `src/ui/`, `public/audio/`, `tests/play/` | Play | A. B only the files its task names |
+| `src/contracts/`, `src/main.ts`, `package.json`, lockfile, config, `CLAUDE.md`, `.claude/`, `docs/`, `tasks/A.md` | Shared | A only |
+| `tasks/B.md` | Helper tasks | A writes the tasks. B changes only the status and handoff |
 
-`tasks/GATES.md` belongs to the human. In Phase 0, Account A creates the shared files in normal pull requests.
+`tasks/GATES.md` belongs to the human. After G0, a change to `src/contracts/` needs its own small `[CONTRACT]` pull request.
 
 World and Play never import each other. They meet only through `src/contracts/`.
 

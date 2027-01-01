@@ -41,7 +41,7 @@ src/main.ts     connects world and play                      (shared)
 ```
 
 ## The contract
-It lets both accounts work at the same time: B builds on a fake world while A builds the real one. Starting point, finalised in A0.2:
+It keeps the village and the game apart: the game is built on a fake world while the real one is not ready. Starting point, finalised in A0.2:
 
 ```ts
 export interface World {

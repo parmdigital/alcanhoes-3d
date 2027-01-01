@@ -4,13 +4,13 @@
 | Tool | For | Who |
 |---|---|---|
 | Git and GitHub | Shared repo, pull requests, CI | A, B, H |
-| Node 22, npm | Run everything | A, B |
-| Vite, TypeScript, three.js | The game | A, B |
+| Node 24, npm | Run everything. Support for Node 22 ends on 2027-04-30 | A, B |
+| Vite, TypeScript, three.js | The game | A |
 | Vitest | Tests | A, B |
 | `proj4`, `geotiff` | Convert coordinates, read LiDAR files | A |
 | glTF Transform | Compress models | A |
 | Blender (free) | Landmarks | H, A |
-| A physics library, for example Rapier | Car and collisions. Decide in A0.2 | B |
+| A physics library, for example Rapier | Car and collisions. Decide in A0.2 | A |
 
 Add a library only when the task needs it. Ask first.
 

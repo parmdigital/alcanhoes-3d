@@ -1,12 +1,14 @@
 # 03. Regras de trabalho
 
-## 1. Duas contas, um repositório
-1. Cada conta edita apenas as suas pastas (tabela em `CLAUDE.md`).
-2. Cada conta edita apenas o seu ficheiro de tarefas e põe a tarefa a `done` dentro do próprio pull request: integrado quer dizer feito. O humano atualiza `tasks/GATES.md`, também com um pull request pequeno, porque o `main` está protegido. As duas contas leem os três.
-3. Os ficheiros partilhados só mudam com um pull request `[CONTRACT]`: pequeno, isolado, um aberto de cada vez, revisto pela outra conta. Depois de integrado, ambas atualizam os seus ramos antes de continuar.
-4. As contas comunicam só pelo repositório: ficheiros de tarefas e pull requests. Nada importante fica num chat.
-5. Os documentos em inglês são a referência. Em cada porta, a Conta A atualiza em `docs/pt/` o que mudou.
-6. O trabalho divide-se por função, não por quem ainda tem utilização. Se uma conta atinge o limite, as suas tarefas esperam.
+## 1. Um coordenador, um ajudante
+1. A Conta A coordena: planeia, constrói, escreve as tarefas do ajudante e revê-as.
+2. A Conta B faz só as tarefas de `tasks/B.md` e edita só os ficheiros que cada uma indica. Se não houver tarefa, para.
+3. Uma tarefa do ajudante é pequena e fechada: objetivo, ficheiros exatos, uma verificação que a prova. Nada em `tasks/A.md` pode ficar à espera dela.
+4. A Conta A não consegue falar com a Conta B. É o humano que diz à B que tarefa fazer. O resto passa pelo repositório.
+5. A tarefa fica a `done` dentro do próprio pull request: integrado quer dizer feito. O humano atualiza `tasks/GATES.md`, também com um pull request pequeno, porque o `main` está protegido.
+6. Depois da G0, `src/contracts/` só muda com um pull request `[CONTRACT]` pequeno, um aberto de cada vez, verificado com o agente `reviewer`.
+7. Os documentos em inglês são a referência. Em cada porta, a Conta A atualiza em `docs/pt/` o que mudou.
+8. O trabalho vai para o ajudante por ser secundário, não por uma conta ainda ter utilização.
 
 ## 2. Ramos e pull requests
 1. Uma tarefa, um ramo, um pull request. Nome: `a/A1.1-osm-converter`.

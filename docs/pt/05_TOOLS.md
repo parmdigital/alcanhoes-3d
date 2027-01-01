@@ -4,13 +4,13 @@
 | Ferramenta | Para quê | Quem |
 |---|---|---|
 | Git e GitHub | Repositório comum, pull requests, CI | A, B, H |
-| Node 22, npm | Correr tudo | A, B |
-| Vite, TypeScript, three.js | O jogo | A, B |
+| Node 24, npm | Correr tudo. O suporte do Node 22 acaba a 2027-04-30 | A, B |
+| Vite, TypeScript, three.js | O jogo | A |
 | Vitest | Testes | A, B |
 | `proj4`, `geotiff` | Converter coordenadas, ler ficheiros LiDAR | A |
 | glTF Transform | Comprimir modelos | A |
 | Blender (gratuito) | Marcos | H, A |
-| Uma biblioteca de física, por exemplo Rapier | Carro e colisões. Decide-se na A0.2 | B |
+| Uma biblioteca de física, por exemplo Rapier | Carro e colisões. Decide-se na A0.2 | A |
 
 Só se acrescenta uma biblioteca quando a tarefa precisa. Perguntar primeiro.
 
