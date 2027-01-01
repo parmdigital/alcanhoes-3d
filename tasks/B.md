@@ -23,7 +23,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S15 | Minimap on the page | `src/ui/minimap.ts`, `tests/play/minimap.test.ts` | `npx vitest run tests/play/minimap.test.ts` | Sonnet | done |
 | S16 | Performance meter on the page | `src/ui/perf-panel.ts`, `tests/play/perf-panel.test.ts` | `npx vitest run tests/play/perf-panel.test.ts` | Sonnet | done |
 | S17 | Button for the view from above | `src/ui/view-button.ts`, `tests/play/view-button.test.ts` | `npx vitest run tests/play/view-button.test.ts` | Sonnet | done |
-| S18 | Lighter tests | `tests/play/step-sound.test.ts`, `tests/play/routes.test.ts` | `npx vitest run tests/play/step-sound.test.ts tests/play/routes.test.ts` | Sonnet | todo |
+| S18 | Lighter tests | `tests/play/step-sound.test.ts`, `tests/play/routes.test.ts` | `npx vitest run tests/play/step-sound.test.ts tests/play/routes.test.ts` | Sonnet | done |
 | S19 | Zoom with two fingers | `src/play/pinch.ts`, `tests/play/pinch.test.ts` | `npx vitest run tests/play/pinch.test.ts` | Sonnet | todo |
 | S20 | Keep to the right of the road | `src/play/side.ts`, `tests/play/side.test.ts` | `npx vitest run tests/play/side.test.ts` | Sonnet | todo |
 
@@ -52,6 +52,11 @@ One task at a time, in this order. Only the files in the table, no new library, 
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, S18
+- Done: the test of the high sound is 5 times faster, and the one on the real roads 4 times. Times and mistakes made on purpose are in the pull request.
+- Not done: other slow tests, which are not in this task.
+- Account A needs to know: the test on the real roads now checks each pair of road ends once, half of them in each direction, instead of every pair in both. Almost all of its time was the search itself.
+
 ### 2027-01-01, S17
 - Done: `createViewButton(parent, press)` in `src/ui/view-button.ts` returns `{ element, setOpen(open) }`.
 - Not done: it is not in the game yet. Account A chooses its place.
@@ -63,12 +68,6 @@ One task at a time, in this order. Only the files in the table, no new library, 
 - Not done: it is not in the game yet. Account A chooses its place and the key that shows it.
 - What I saw, over the real village in Edge, at 360 x 640 and 1100 x 620: one line of 296 x 21 CSS pixels that fits on the phone and keeps its width while the numbers change. A touch on it reaches the game.
 - Account A needs to know: call `update` in every frame, also while hidden, after `renderer.render`, with `renderer.info.render.calls` and `.triangles`. `perf.ts` gives its text in English, so the panel writes the same numbers in Portuguese; if the order of the text in `perf.ts` changes, change `PARTS` too.
-
-### 2027-01-01, S15
-- Done: `createMinimap(parent, world)` in `src/ui/minimap.ts` returns `{ element, update(timeMs, player) }`. Give `update` the time of `setAnimationLoop`.
-- Not done: it is not in the game yet. Account A chooses its place.
-- What I saw, over the real village in Edge, at 360 x 640 (ratio 3) and 1100 x 620 (ratio 1): a sharp round map with a white edge, the N on top, and the name in white with a dark shadow, easy to read on walls and grass. Without a name nothing moves. A touch on the map reaches the game.
-- Account A needs to know: the element is 120 x 176 CSS pixels, with room for three lines, because two street names need them. On a narrow phone the credits take two lines at the top, about 37 pixels: put the map below them. Far landmarks are moved to the edge of the circle here, because `drawMinimap` keeps them in a square.
 
 ### YYYY-MM-DD, task ID
 - Done:
