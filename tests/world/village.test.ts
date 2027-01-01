@@ -4,12 +4,15 @@ import { afterEach, expect, test, vi } from "vitest";
 import type { Point, Road } from "../../src/contracts/world";
 import type { BuildingsFile, RoadsFile } from "../../src/world/map-file";
 import { drawRoads, surfaceOn } from "../../src/world/roads";
+import { createTerrain, readTerrain } from "../../src/world/terrain";
 import { createVillage, loadVillage } from "../../src/world/village";
 
-const read = (name: string): string => readFileSync(`public/data/${name}`, "utf8");
+const read = (name: string) => new Uint8Array(readFileSync(`public/data/${name}`));
+const json = (name: string): unknown => JSON.parse(new TextDecoder().decode(read(name)));
 const village = createVillage(
-  JSON.parse(read("roads.json")) as RoadsFile,
-  JSON.parse(read("buildings.json")) as BuildingsFile,
+  json("roads.json") as RoadsFile,
+  json("buildings.json") as BuildingsFile,
+  readTerrain(read("terrain.bin").buffer),
 );
 village.object.updateMatrixWorld(true);
 
@@ -24,32 +27,113 @@ function isInside(p: Point, outline: readonly Point[]): boolean {
   return crossings.length % 2 === 1;
 }
 
-/** What is seen from above. Only draws the side that faces up, as on the screen. */
-function seenFromAbove(x: number, z: number): { name: string; y: number } {
-  const ray = new THREE.Raycaster(new THREE.Vector3(x, 500, z), new THREE.Vector3(0, -1, 0));
-  const hit = ray.intersectObject(village.object)[0]!;
-  return { name: hit.object.name, y: hit.point.y };
+interface Seen {
+  name: string;
+  y: number;
 }
 
-test("the village that is drawn is the village in the data", () => {
+/**
+ * Finds what is seen from above. Testing every triangle for every point takes too long, so they are
+ * first sorted into squares of 10 metres. Only triangles that face up count, as on the screen.
+ */
+function lookDown(object: THREE.Object3D): (x: number, z: number) => Seen | undefined {
+  const squares = new Map<string, { name: string; corners: THREE.Vector3[] }[]>();
+  const square = (value: number): number => Math.floor(value / 10);
+  object.traverse((mesh) => {
+    if (!(mesh instanceof THREE.Mesh)) return;
+    const geometry = (mesh.geometry as THREE.BufferGeometry).toNonIndexed();
+    const position = geometry.getAttribute("position");
+    for (let i = 0; i < position.count; i += 3) {
+      const corners = [0, 1, 2].map((n) => new THREE.Vector3().fromBufferAttribute(position, i + n));
+      if (new THREE.Triangle(...(corners as [never, never, never])).getNormal(new THREE.Vector3()).y < 1e-6) continue;
+      const xs = corners.map((c) => c.x);
+      const zs = corners.map((c) => c.z);
+      // The ground past the area is huge, and is not looked at further than 30 m out.
+      for (let sx = square(Math.max(-280, Math.min(...xs))); sx <= square(Math.min(280, Math.max(...xs))); sx++) {
+        for (let sz = square(Math.max(-280, Math.min(...zs))); sz <= square(Math.min(280, Math.max(...zs))); sz++) {
+          const key = `${sx},${sz}`;
+          squares.set(key, [...(squares.get(key) ?? []), { name: mesh.name, corners }]);
+        }
+      }
+    }
+  });
+  return (x, z) => {
+    let seen: Seen | undefined;
+    for (const { name, corners } of squares.get(`${square(x)},${square(z)}`) ?? []) {
+      const [a, b, c] = corners as [THREE.Vector3, THREE.Vector3, THREE.Vector3];
+      const size = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z);
+      const u = ((x - a.x) * (c.z - a.z) - (c.x - a.x) * (z - a.z)) / size;
+      const v = ((b.x - a.x) * (z - a.z) - (x - a.x) * (b.z - a.z)) / size;
+      if (u < -1e-9 || v < -1e-9 || u + v > 1 + 1e-9) continue;
+      const y = a.y + u * (b.y - a.y) + v * (c.y - a.y);
+      if (!seen || y > seen.y) seen = { name, y };
+    }
+    return seen;
+  };
+}
+const seenFromAbove = lookDown(village.object);
+
+test("the village that is drawn is the village in the data, and lies on the ground", () => {
   const problems: string[] = [];
   const count: Record<string, number> = {};
-  // Odd steps, so that the points fall on all sorts of places.
-  for (let x = -249; x < 250; x += 7.3) {
-    for (let z = -249; z < 250; z += 7.7) {
-      const building = village.colliders.some((c) => isInside({ x, z }, c.footprint));
-      const surface = village.surfaceAt(x, z);
-      const expected = building ? "buildings" : surface === "grass" ? "ground" : `roads-${surface}`;
-      const { name, y } = seenFromAbove(x, z);
-      count[name] = (count[name] ?? 0) + 1;
-      if (name !== expected) problems.push(`${x}, ${z}: ${name} instead of ${expected}`);
-      if (!building && Math.abs(y - village.heightAt(x, z)) > 0.05) problems.push(`height ${x}, ${z}`);
+  const total = 40_000;
+  for (let i = 1; i <= total; i++) {
+    // Spread evenly over the area, without a pattern that follows the squares of the ground.
+    const x = (((i * 0.7548776662) % 1) - 0.5) * 499;
+    const z = (((i * 0.5698402909) % 1) - 0.5) * 499;
+    const building = village.colliders.some((c) => isInside({ x, z }, c.footprint));
+    const surface = village.surfaceAt(x, z);
+    const expected = building ? "buildings" : surface === "grass" ? "ground" : `roads-${surface}`;
+    const seen = seenFromAbove(x, z);
+    count[expected] = (count[expected] ?? 0) + 1;
+    if (seen?.name !== expected) problems.push(`${x}, ${z}: ${seen?.name} instead of ${expected}`);
+    else if (!building) {
+      const above = seen.y - village.heightAt(x, z);
+      if (Math.abs(above) > 0.05) problems.push(`${expected} is ${above} m above the feet at ${x}, ${z}`);
     }
   }
-  // The round bends are drawn with 16 corners, so a point right at the side of a road may differ.
-  expect(problems.length, problems.join("\n")).toBeLessThanOrEqual(2);
-  expect(count["buildings"]).toBeGreaterThan(300);
-  expect(count["roads-road"]).toBeGreaterThan(100);
+  // The round bends are drawn with 16 corners, so a few points right at the side of a road differ.
+  expect(problems.length, problems.slice(0, 20).join("\n")).toBeLessThan(total / 1000);
+  expect(count["buildings"]).toBeGreaterThan(3000);
+  expect(count["roads-road"]).toBeGreaterThan(1000);
+});
+
+test("the ground goes on past the edge of the area, without a step", () => {
+  for (let along = -249; along < 250; along += 9.7) {
+    for (const [x, z] of [[along, -262], [along, 262], [-262, along], [262, along]] as const) {
+      const seen = seenFromAbove(x, z);
+      if (seen?.name === "ground") expect(seen.y).toBeCloseTo(village.heightAt(x, z), 3);
+    }
+  }
+});
+
+// Read from the DGT files with another library (geotiff.js), at points of the streets.
+test.each([
+  ["Avenida Félix da Silva Figueiredo", -183.34, 19.74, 52.49],
+  ["Avenida Félix da Silva Figueiredo", -55.99, 210.48, 53.69],
+  ["a street in the west", -197.8, -157.32, 55.11],
+  ["Rua Major Areosa Feio", -210.62, -187.2, 55.81],
+  ["Rua Cidade de Santarém", -7.61, -34.03, 61.65],
+  ["Rua António Bastos", -87.9, -157.3, 61.48],
+  ["Rua Primeiro de Dezembro", -123.88, -112.83, 59.22],
+  ["Beco do Forno", 78.11, 136.99, 63.4],
+  ["Rua Paulino da Cunha e Silva", -137.82, -224.13, 60.71],
+  ["the village centre", 0, 0, 64.17],
+])("the altitude is right at %s", (_name, x, z, altitude) => {
+  expect(Math.abs(village.heightAt(x, z) - altitude)).toBeLessThan(0.5);
+});
+
+test("no wall ends above the ground, and no ground comes through a roof", () => {
+  for (const { id, footprint, bottom, top } of village.colliders) {
+    footprint.forEach((a, i) => {
+      const b = footprint[(i + 1) % footprint.length]!;
+      for (let t = 0; t < 1; t += 0.01) {
+        const height = village.heightAt(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t);
+        expect(height, id).toBeGreaterThan(bottom);
+        expect(height, id).toBeLessThan(top - 2);
+      }
+    });
+  }
 });
 
 test("the church is where OpenStreetMap has it", () => {
@@ -57,7 +141,7 @@ test("the church is where OpenStreetMap has it", () => {
   // agree, the village is not mirrored or moved.
   const church = { x: -16.7, z: -9.1 };
   expect(village.colliders.filter((c) => isInside(church, c.footprint))).toHaveLength(1);
-  expect(seenFromAbove(church.x, church.z).name).toBe("buildings");
+  expect(seenFromAbove(church.x, church.z)?.name).toBe("buildings");
 });
 
 test("all walls can be seen from outside", () => {
@@ -96,7 +180,8 @@ test("a place on a road has the surface of that road", () => {
 
 test("a bend in a road has no gap on the outside", () => {
   const points = [{ x: 0, z: 0 }, { x: 10, z: 0 }, { x: 10, z: 10 }];
-  const [mesh] = drawRoads([{ id: "a", surface: "road", width: 4, points }], 0);
+  const flat = createTerrain({ x: -9, z: -9, spacing: 30, columns: 2, rows: 2, heights: [0, 0, 0, 0] });
+  const [mesh] = drawRoads([{ id: "a", surface: "road", width: 4, points }], flat);
   const seen = (x: number, z: number): boolean =>
     new THREE.Raycaster(new THREE.Vector3(x, 9, z), new THREE.Vector3(0, -1, 0)).intersectObject(mesh!)
       .length > 0;
@@ -108,7 +193,7 @@ test("the player starts on a road, next to the centre and outside the buildings"
   const start = village.spawnPoints.find((spawn) => spawn.kind === "player")!;
   expect(Math.hypot(start.x, start.z)).toBeLessThan(20);
   expect(village.surfaceAt(start.x, start.z)).toBe("road");
-  expect(seenFromAbove(start.x, start.z).name).toBe("roads-road");
+  expect(seenFromAbove(start.x, start.z)?.name).toBe("roads-road");
 });
 
 test("loading gives the same village, or an error if a file is missing", async () => {
@@ -117,4 +202,6 @@ test("loading gives the same village, or an error if a file is missing", async (
   expect((await loadVillage()).colliders).toEqual(village.colliders);
   vi.stubGlobal("fetch", async () => new Response("", { status: 404 }));
   await expect(loadVillage()).rejects.toThrow("Could not load");
+  vi.stubGlobal("fetch", async (url: string) => (url.includes("terrain") ? new Response("no") : files(url)));
+  await expect(loadVillage()).rejects.toThrow("terrain.bin is damaged");
 });

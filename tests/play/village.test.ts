@@ -3,11 +3,16 @@ import { expect, test } from "vitest";
 import type { Collider, Point, World } from "../../src/contracts/world";
 import { CLEARANCE, createFollowCamera } from "../../src/play/camera";
 import { createWalker, PERSON } from "../../src/play/walk";
+import { readTerrain } from "../../src/world/terrain";
 import { createVillage } from "../../src/world/village";
 
 // The movement and the camera in the real village, with its irregular buildings.
 const load = (name: string) => JSON.parse(readFileSync(`public/data/${name}.json`, "utf8"));
-const village = createVillage(load("roads"), load("buildings"));
+const village = createVillage(
+  load("roads"),
+  load("buildings"),
+  readTerrain(new Uint8Array(readFileSync("public/data/terrain.bin")).buffer),
+);
 
 /** Distance to the building, negative inside. Written again here so that it can catch mistakes. */
 function gap({ footprint }: Collider, p: Point): number {
@@ -102,4 +107,38 @@ test("from the start the player can walk away", () => {
     walked = walker.update(1 / 60, { forward: 1, right: 0, run: false }, start.heading).walked;
   }
   expect(walked).toBeCloseTo(3, 1);
+});
+
+test("on all streets the camera stays above the ground, and the feet on it", () => {
+  const problems: string[] = [];
+  let metres = 0;
+  for (const road of village.roads) {
+    road.points.slice(1).forEach((b, i) => {
+      const a = road.points[i]!;
+      const length = Math.hypot(b.x - a.x, b.z - a.z);
+      const heading = Math.atan2(b.x - a.x, a.z - b.z);
+      for (let d = 0; d < length; d += 2) {
+        const p = { x: a.x + ((b.x - a.x) * d) / length, z: a.z + ((b.z - a.z) * d) / length };
+        // Some roads still pass under a building, where nobody can stand.
+        if (village.colliders.some((c) => gap(c, p) < PERSON.radius)) continue;
+        metres += 2;
+        const world = around(p, 8);
+        const person = createWalker(world, { ...p, heading }).update(
+          0.1,
+          { forward: 1, right: 0, run: true },
+          heading,
+        );
+        if (person.y !== village.heightAt(person.x, person.z)) problems.push(`feet ${p.x}, ${p.z}`);
+        for (let turn = 0; turn < 6; turn += 0.8) {
+          for (const pitch of [-0.3, 0, 0.5]) {
+            const view = createFollowCamera(world).update(1 / 60, person, { heading: heading + turn, pitch });
+            const above = view.y - village.heightAt(view.x, view.z);
+            if (above < CLEARANCE - 0.01) problems.push(`camera ${above} at ${view.x}, ${view.z}`);
+          }
+        }
+      }
+    });
+  }
+  expect(problems).toEqual([]);
+  expect(metres).toBeGreaterThan(2000);
 });
