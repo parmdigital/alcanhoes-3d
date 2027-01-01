@@ -23,10 +23,12 @@ function resize(): void {
 window.addEventListener("resize", resize);
 resize();
 
+const centreHeight = world.heightAt(0, 0);
+
 // Circle around the village until task B1.2 brings a real camera.
 renderer.setAnimationLoop((timeMs) => {
   const angle = timeMs / 10000;
-  camera.position.set(Math.sin(angle) * 110, 60, -20 + Math.cos(angle) * 110);
-  camera.lookAt(0, 0, -20);
+  camera.position.set(Math.sin(angle) * 110, centreHeight + 60, -20 + Math.cos(angle) * 110);
+  camera.lookAt(0, centreHeight, -20);
   renderer.render(scene, camera);
 });

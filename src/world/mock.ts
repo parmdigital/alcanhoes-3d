@@ -12,6 +12,8 @@ const bounds: Bounds = { minX: -HALF_SIZE, maxX: HALF_SIZE, minZ: -HALF_SIZE, ma
 const SLOPE_START_Z = -20;
 const SLOPE_END_Z = -80;
 const SLOPE = 0.15;
+// Not 0, so that code which assumes the ground is at 0 fails here and not in the real village.
+const BASE_ALTITUDE = 50;
 
 const roads: readonly Road[] = [
   {
@@ -21,6 +23,7 @@ const roads: readonly Road[] = [
     width: 6,
     points: [
       { x: 0, z: HALF_SIZE },
+      { x: 0, z: 0 }, // Junction with the flat street.
       { x: 0, z: -HALF_SIZE },
     ],
   },
@@ -31,6 +34,7 @@ const roads: readonly Road[] = [
     width: 5,
     points: [
       { x: -HALF_SIZE, z: 0 },
+      { x: 0, z: 0 },
       { x: HALF_SIZE, z: 0 },
     ],
   },
@@ -51,7 +55,8 @@ const boxes: readonly (readonly [number, number, number, number, number, number]
 ];
 
 function heightAt(_x: number, z: number): number {
-  return SLOPE * THREE.MathUtils.clamp(SLOPE_START_Z - z, 0, SLOPE_START_Z - SLOPE_END_Z);
+  const climbed = THREE.MathUtils.clamp(SLOPE_START_Z - z, 0, SLOPE_START_Z - SLOPE_END_Z);
+  return BASE_ALTITUDE + SLOPE * climbed;
 }
 
 function distanceToSegment(p: Point, a: Point, b: Point): number {
@@ -129,7 +134,9 @@ export const loadMockWorld: LoadWorld = async (onProgress) => {
   ground.name = "ground";
   // Lifted a little, and by different amounts, so that the surfaces do not flicker.
   const hillRoad = drape(6, 2 * HALF_SIZE, 0x55565a, 0.04);
+  hillRoad.name = "hill-road";
   const flatStreet = drape(2 * HALF_SIZE, 5, 0xb9b4a7, 0.02);
+  flatStreet.name = "flat-street";
 
   const buildings = boxes.map((_, index) => createBuilding(index));
   object.add(ground, hillRoad, flatStreet, ...buildings.map((b) => b.mesh));
@@ -143,7 +150,7 @@ export const loadMockWorld: LoadWorld = async (onProgress) => {
       { id: "start", kind: "player", x: 0, z: 30, heading: 0 },
       { id: "car", kind: "car", x: -20, z: 0, heading: Math.PI / 2 },
     ],
-    landmarks: [{ id: "church", name: "Igreja (exemplo)", x: 14, z: -90 }],
+    landmarks: [{ id: "church", name: "Igreja (exemplo)", x: 5, z: -90 }],
     roads,
     heightAt,
     surfaceAt,
