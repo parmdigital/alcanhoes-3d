@@ -16,7 +16,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S8 | Footstep sounds without recordings | `src/play/step-sound.ts`, `tests/play/step-sound.test.ts` | `npx vitest run tests/play/step-sound.test.ts` | Sonnet | done |
 | S9 | Routes along the streets | `src/play/routes.ts`, `tests/play/routes.test.ts` | `npx vitest run tests/play/routes.test.ts` | Sonnet | done |
 | S10 | Name of the street | `src/play/street-name.ts`, `tests/play/street-name.test.ts` | `npx vitest run tests/play/street-name.test.ts` | Sonnet | done |
-| S11 | Colours of the sky | `src/play/sky-colors.ts`, `tests/play/sky-colors.test.ts` | `npx vitest run tests/play/sky-colors.test.ts` | Sonnet | todo |
+| S11 | Colours of the sky | `src/play/sky-colors.ts`, `tests/play/sky-colors.test.ts` | `npx vitest run tests/play/sky-colors.test.ts` | Sonnet | done |
 
 One task at a time, in this order. New files only, no new library, no change to `src/main.ts` or `src/contracts/`. Account A connects them later.
 
@@ -48,6 +48,11 @@ One task at a time, in this order. New files only, no new library, no change to 
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, S11
+- Done: `skyColors(sunHeight)` in `src/play/sky-colors.ts` returns `{ top, horizon, sun, sunStrength, skyStrength }`.
+- Not done: **nobody has looked at the colours in the game yet.** Account A and the human judge them in B3.1. The numbers in `STOPS` are first guesses.
+- Account A needs to know: strengths go from 0 to 1, so multiply them by the strength of each lamp in the scene. By day, the horizon has the same colour as the background in `src/main.ts` now.
+
 ### 2027-01-01, S10
 - Done: `createStreetNames(roads)` in `src/play/street-name.ts`. Call `at(place)` when the player moves; it returns the name or `undefined`.
 - Not done: nothing is shown on screen; that is B2.2.
@@ -57,11 +62,6 @@ One task at a time, in this order. New files only, no new library, no change to 
 - Done: `createRoutes(roads)` in `src/play/routes.ts`. `between(from, to)` returns the shortest list of points, or `undefined`.
 - Not done: one-way streets, which are not in the contract yet.
 - Account A needs to know: the real roads form 2 separate groups: 22 roads together, and `w154734631` (no name, 4 points) alone. A route starts and ends at a point of the road data, not at the nearest place along a road, so on a long straight road it can start some way from the person.
-
-### 2027-01-01, S8
-- Done: `footstepSound(surface, sampleRate, seed)` in `src/play/step-sound.ts` returns the samples of one footstep.
-- Not done: **nobody has listened to it yet.** Account A and the human judge the sound in B3.2. The numbers in `RECIPES` are first guesses.
-- Account A needs to know: make a few sounds per surface once, with seeds 0, 1, 2..., and reuse them instead of making one per step. The seed must be a whole number.
 
 ### YYYY-MM-DD, task ID
 - Done:
