@@ -13,10 +13,10 @@ const road = (...pairs: [number, number][]): Road => ({
   points: points(...pairs),
 });
 
-test("one road is followed in both directions, from the nearest points", () => {
+test("one road is followed in both directions, from the nearest places", () => {
   const routes = createRoutes([road([0, 0], [10, 0], [20, 5], [30, 5])]);
-  expect(routes.between(at(9, 3), at(40, 9))).toEqual(points([10, 0], [20, 5], [30, 5]));
-  expect(routes.between(at(40, 9), at(9, 3))).toEqual(points([30, 5], [20, 5], [10, 0]));
+  expect(routes.between(at(9, 3), at(40, 9))).toEqual(points([9, 0], [10, 0], [20, 5], [30, 5]));
+  expect(routes.between(at(40, 9), at(9, 3))).toEqual(points([30, 5], [20, 5], [10, 0], [9, 0]));
 });
 
 test("a road can be joined in the middle of another", () => {
@@ -52,7 +52,44 @@ test("separate groups of roads are not connected, but each one works", () => {
 
 test("the same start and end is a single point", () => {
   const routes = createRoutes([road([0, 0], [10, 0])]);
-  expect(routes.between(at(1, 1), at(1, 1))).toEqual(points([0, 0]));
+  expect(routes.between(at(1, 1), at(1, 1))).toEqual(points([1, 0]));
+  expect(routes.between(at(-5, 1), at(-9, 0))).toEqual(points([0, 0]));
+});
+
+test("a route can start and end in the middle of a long straight road", () => {
+  const routes = createRoutes([road([0, 0], [200, 0], [200, 200])]);
+  expect(routes.between(at(80, 4), at(203, 120))).toEqual(points([80, 0], [200, 0], [200, 120]));
+});
+
+test("two places on the same piece of road give a direct route, in both directions", () => {
+  const routes = createRoutes([road([0, 0], [200, 0]), road([0, 0], [0, 50]), road([200, 0], [200, 50])]);
+  expect(routes.between(at(60, 2), at(150, -2))).toEqual(points([60, 0], [150, 0]));
+  expect(routes.between(at(150, -2), at(60, 2))).toEqual(points([150, 0], [60, 0]));
+});
+
+test("a place nearest to an end starts there, without repeating the point", () => {
+  const routes = createRoutes([road([0, 0], [10, 0]), road([10, 0], [10, 10])]);
+  expect(routes.between(at(-7, 3), at(14, 13))).toEqual(points([0, 0], [10, 0], [10, 10]));
+  // At the junction, where both roads are equally near.
+  expect(routes.between(at(13, -3), at(10, 8))).toEqual(points([10, 0], [10, 8]));
+  expect(routes.between(at(10, 8), at(13, -3))).toEqual(points([10, 8], [10, 0]));
+});
+
+test("from the middle, the shorter way can go back first", () => {
+  // The end is to the east, but going on east is a long way round.
+  const routes = createRoutes([
+    road([0, 0], [100, 0], [100, 300], [50, 300], [50, 20]),
+    road([0, 0], [0, 20], [50, 20]),
+  ]);
+  expect(routes.between(at(40, -1), at(50, 21))).toEqual(
+    points([40, 0], [0, 0], [0, 20], [50, 20], [50, 21]),
+  );
+});
+
+test("a loop is followed the short way round from the middle of a side", () => {
+  const routes = createRoutes([road([0, 0], [10, 0], [10, 10], [0, 10], [0, 0])]);
+  expect(routes.between(at(2, 0), at(0, 7))).toEqual(points([2, 0], [0, 0], [0, 7]));
+  expect(routes.between(at(8, 0), at(6, 10))).toEqual(points([8, 0], [10, 0], [10, 10], [6, 10]));
 });
 
 test("without roads there is no route", () => {

@@ -18,7 +18,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S10 | Name of the street | `src/play/street-name.ts`, `tests/play/street-name.test.ts` | `npx vitest run tests/play/street-name.test.ts` | Sonnet | done |
 | S11 | Colours of the sky | `src/play/sky-colors.ts`, `tests/play/sky-colors.test.ts` | `npx vitest run tests/play/sky-colors.test.ts` | Sonnet | done |
 | S12 | Draw the minimap | `src/ui/minimap-draw.ts`, `tests/play/minimap-draw.test.ts` | `npx vitest run tests/play/minimap-draw.test.ts` | Sonnet | done |
-| S13 | Routes from anywhere on a road | `src/play/routes.ts`, `tests/play/routes.test.ts` | `npx vitest run tests/play/routes.test.ts` | Sonnet | todo |
+| S13 | Routes from anywhere on a road | `src/play/routes.ts`, `tests/play/routes.test.ts` | `npx vitest run tests/play/routes.test.ts` | Sonnet | done |
 | S14 | Moving along a route | `src/play/follow.ts`, `tests/play/follow.test.ts` | `npx vitest run tests/play/follow.test.ts` | Sonnet | todo |
 
 One task at a time, in this order. Only the files in the table, no new library, no change to `src/main.ts` or `src/contracts/`. Account A connects them later.
@@ -49,6 +49,11 @@ One task at a time, in this order. Only the files in the table, no new library, 
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, S13
+- Done: `between` in `src/play/routes.ts` now starts and ends at the nearest place along a road. The names and types are the same.
+- Not done: one-way streets, which are not in the contract yet.
+- Account A needs to know: the route starts on the centre line of the road, not where the person stands, so they still have to walk there. The first and last steps can be very short.
+
 ### 2027-01-01, S12
 - Done: `drawMinimap(context, { widthPixels, widthMetres, roads, landmarks, player })` in `src/ui/minimap-draw.ts` draws the whole map again on each call.
 - Not done: **nobody has looked at it in the game yet.** The colours and sizes at the top of the file are first guesses.
@@ -58,11 +63,6 @@ One task at a time, in this order. Only the files in the table, no new library, 
 - Done: `skyColors(sunHeight)` in `src/play/sky-colors.ts` returns `{ top, horizon, sun, sunStrength, skyStrength }`.
 - Not done: **nobody has looked at the colours in the game yet.** Account A and the human judge them in B3.1. The numbers in `STOPS` are first guesses.
 - Account A needs to know: strengths go from 0 to 1, so multiply them by the strength of each lamp in the scene. By day, the horizon has the same colour as the background in `src/main.ts` now.
-
-### 2027-01-01, S10
-- Done: `createStreetNames(roads)` in `src/play/street-name.ts`. Call `at(place)` when the player moves; it returns the name or `undefined`.
-- Not done: nothing is shown on screen; that is B2.2.
-- Account A needs to know: it remembers the current street, so make one object per player. Anywhere on the road counts as 0 m from its edge, so crossing a wider street does not change the name. Roads with the same name count as one street.
 
 ### YYYY-MM-DD, task ID
 - Done:
