@@ -14,34 +14,37 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S6 | Ground height from a grid | `src/world/height-grid.ts`, `tests/world/height-grid.test.ts` | `npx vitest run tests/world/height-grid.test.ts` | Sonnet | done |
 | S7 | Choose the drawing quality | `src/play/quality.ts`, `tests/play/quality.test.ts` | `npx vitest run tests/play/quality.test.ts` | Sonnet | done |
 | S8 | Footstep sounds without recordings | `src/play/step-sound.ts`, `tests/play/step-sound.test.ts` | `npx vitest run tests/play/step-sound.test.ts` | Sonnet | done |
+| S9 | Routes along the streets | `src/play/routes.ts`, `tests/play/routes.test.ts` | `npx vitest run tests/play/routes.test.ts` | Sonnet | todo |
+| S10 | Name of the street | `src/play/street-name.ts`, `tests/play/street-name.test.ts` | `npx vitest run tests/play/street-name.test.ts` | Sonnet | todo |
+| S11 | Colours of the sky | `src/play/sky-colors.ts`, `tests/play/sky-colors.test.ts` | `npx vitest run tests/play/sky-colors.test.ts` | Sonnet | todo |
 
 One task at a time, in this order. New files only, no new library, no change to `src/main.ts` or `src/contracts/`. Account A connects them later.
 
-### S6: ground height from a grid
-- Goal: a pure function that takes a regular grid of heights and returns `heightAt(x, z)`. The grid has the `x` and `z` of its north-west corner, the spacing in metres, the number of columns and rows, and the heights row by row: west to east, then north to south.
-- It must match the ground as three.js draws it. `PlaneGeometry`, laid flat as in `src/world/mock.ts`, cuts each square into two flat triangles along the line from its south-west to its north-east corner. Use the triangle the place is in, not a smooth blend of the four corners.
-- Outside the grid, return the height at the nearest edge, as the contract says.
-- Throw a clear error if the number of heights is not columns times rows, if there are fewer than 2 columns or rows, or if a height is not a finite number.
-- Done when: tests cover the grid points, both triangles of one square, all four sides and a corner outside the grid, each error, and a bumpy grid compared with a real `PlaneGeometry` by ray casting, within 1 mm.
-- Used by A2.1.
+### S9: routes along the streets
+- Goal: a small object made once from `world.roads`. It receives two places and returns the shortest route along the roads as a list of `Point`, or `undefined` if the roads do not connect them.
+- Roads join only where they share exactly the same point, as the contract says. Two roads that cross without a shared point do not join.
+- The route starts and ends at the road points nearest to the two places. Every road can be used in both directions: one-way streets are not in the contract yet.
+- Do not change the input. The same question always gives the same answer.
+- Done when: tests cover one road, a junction in the middle of a road, a shorter and a longer way round, a loop, a crossing without a shared point, two separate groups of roads, the same start and end, and no roads at all. One test uses the real `public/data/roads.json` and checks that each step of a route follows a piece of a road. Say in the handoff how many separate groups the real roads have.
+- Used by B4.3.
 
-### S7: choose the drawing quality
-- Goal: a small object that starts at `low`, `medium` or `high`, receives the duration of each frame in milliseconds and returns the level to use.
-- Go down one level after 3 seconds in a row with an average under 27 frames per second. Go up one level after 10 seconds in a row with an average above 55.
-- After each change, start measuring again from zero. Never go back up to a level that was already too slow, so that it does not jump back and forth.
-- Ignore frames longer than 250 ms and invalid durations: a hidden tab is not a slow device.
-- It changes nothing in the drawing. It only returns the level.
-- Done when: tests cover a steady 60, 40 and 20 frames per second from each starting level, one long pause, a slow moment that is too short to count, and a device that is fast on medium but slow on high.
-- Used by B3.3.
+### S10: name of the street
+- Goal: a small object made once from `world.roads`. It receives the place of the player and returns the `name` of the street they are in, or `undefined`.
+- In a street means: at most 3 m outside the edge of the road, measured from its centre line and its `width`. The nearest edge wins. Roads without a name are ignored.
+- The name must not flicker at a junction: keep the current street until another one is at least 1 m nearer, or until the player has left it.
+- Never invent or correct a name. Return it exactly as it is in the data.
+- Done when: tests cover the middle and the edge of a street, just inside and just outside the 3 m, a bend, a road without a name, no roads, and a walk through a junction where the name changes only once.
+- Used by B2.2.
 
-### S8: footstep sounds without recordings
-- Goal: a pure function that takes a `Surface`, a sample rate and a seed, and returns the samples of one short footstep as a `Float32Array`. It is made from filtered noise, so there is no recording and no licence to check.
-- At most 0.25 s long. Every sample is between -1 and 1. It starts and ends at silence, without a click.
-- `road` and `calcada` are short and hard, `grass` and `dirt` are softer and duller. The same seed gives the same sound, and another seed a slightly different one. Do not use `Math.random`.
-- It does not play anything and does not use the Web Audio API.
-- Done when: tests cover the length at 44100 and 48000 samples per second, the limits, the silent start and end, the same and a different seed, and that `grass` has less high sound than `road`.
-- Say in the handoff that nobody has listened to it yet. Account A and the human judge the sound in B3.2.
-- Used by B3.2.
+### S11: colours of the sky
+- Goal: a pure function that takes the height of the sun in radians, as `sunPosition` in `src/play/sun.ts` returns it, and gives the colour of the sky at the top, the colour at the horizon, the colour of the sunlight, and the strength of the sunlight and of the soft light from the sky.
+- Colours are numbers such as `0x87b5d9`, as three.js accepts them. Strengths go from 0 to 1.
+- Day, warm light near sunrise and sunset, dusk, and night. Sunlight is zero when the sun is below the horizon. Night is dark blue and the soft light never reaches zero, so that the player can still see the way.
+- Changes are gradual: no jump in colour or strength at any height.
+- It does not use three.js or touch the page.
+- Done when: tests cover day, sunset and night, heights from -90 to 90 degrees in steps of 0.1 without a jump, strengths that never fall as the sun rises, and values that always stay within the limits.
+- Say in the handoff that nobody has looked at the colours yet. Account A and the human judge them in B3.1.
+- Used by B3.1.
 
 ## Handoff (newest first, keep the last 3)
 
