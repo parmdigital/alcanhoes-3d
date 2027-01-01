@@ -40,6 +40,14 @@ Details of each task: `docs/en/02_PLAN.md`.
 | B5.1 | Phone and browser tests | A5.1 | Sonnet | todo |
 | B5.2 | Credits and privacy check | B5.1 | Opus | todo |
 
+## Decisions for B4.3 (traffic)
+From the review of S23, S24 and S25. Details of each function: the handoff in `tasks/B.md` and its pull requests.
+
+1. Routes start and end 6 m inside the edge of the village. Measured between the road ends moved in like that, 1761 of 2056 routes are clear.
+2. Use only routes for which `touchedPlaces` returns an empty list. Choose a few while the game loads: each takes about 10 ms. Do not change roads or houses to make room: they come from measurements. The car touches a house in Rua de Santa Marta (x = -42, z = -23) and in Rua Primeiro de Dezembro (x = -147, z = -147), each in one direction only.
+3. Give `nextSpeed` all the bends in the next 15 m, and keep each one in the list, with 0 or less metres, until the car is round it.
+4. Start with few cars, on routes that share no narrow road, because nothing handles two cars that meet there.
+
 ## Handoff (newest first, keep the last 3)
 
 ### 2027-01-01, B3.3
