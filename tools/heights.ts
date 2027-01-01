@@ -27,6 +27,14 @@ function heightOn(sheets: readonly Raster[], x: number, z: number): number {
   return sum / 4;
 }
 
+/** Looks up the one pixel at a place in the game. NaN outside the sheets. */
+export function pixelIn(sheets: readonly Raster[]): (x: number, z: number) => number {
+  return (x, z) => {
+    const { easting, northing } = gameToGrid(x, z);
+    return pixelAt(sheets, easting, northing);
+  };
+}
+
 function pixelAt(sheets: readonly Raster[], easting: number, northing: number): number {
   for (const { west, north, pixelSize, columns, rows, values } of sheets) {
     const column = Math.floor((easting - west) / pixelSize);

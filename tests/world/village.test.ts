@@ -4,6 +4,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import type { Point, Road } from "../../src/contracts/world";
 import type { BuildingsFile, RoadsFile } from "../../src/world/map-file";
 import { drawRoads, surfaceOn } from "../../src/world/roads";
+import { roofHeight } from "../../src/world/roofs";
 import { createTerrain, readTerrain } from "../../src/world/terrain";
 import { createVillage, loadVillage } from "../../src/world/village";
 
@@ -41,7 +42,8 @@ function lookDown(object: THREE.Object3D): (x: number, z: number) => Seen | unde
   const square = (value: number): number => Math.floor(value / 10);
   object.traverse((mesh) => {
     if (!(mesh instanceof THREE.Mesh)) return;
-    const geometry = (mesh.geometry as THREE.BufferGeometry).toNonIndexed();
+    const original = mesh.geometry as THREE.BufferGeometry;
+    const geometry = original.index ? original.toNonIndexed() : original;
     const position = geometry.getAttribute("position");
     for (let i = 0; i < position.count; i += 3) {
       const corners = [0, 1, 2].map((n) => new THREE.Vector3().fromBufferAttribute(position, i + n));
@@ -123,16 +125,47 @@ test.each([
   expect(Math.abs(village.heightAt(x, z) - altitude)).toBeLessThan(0.5);
 });
 
+const roofs = new Map((json("buildings.json") as BuildingsFile).buildings.map((b) => [b.id, b.roof]));
+
 test("no wall ends above the ground, and no ground comes through a roof", () => {
+  const problems: string[] = [];
   for (const { id, footprint, bottom, top } of village.colliders) {
     footprint.forEach((a, i) => {
       const b = footprint[(i + 1) % footprint.length]!;
       for (let t = 0; t < 1; t += 0.01) {
-        const height = village.heightAt(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t);
-        expect(height, id).toBeGreaterThan(bottom);
-        expect(height, id).toBeLessThan(top - 2);
+        const p = { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t };
+        const height = village.heightAt(p.x, p.z);
+        const roof = roofHeight(roofs.get(id)!, p);
+        if (!(height > bottom)) problems.push(`${id} floats at ${p.x}, ${p.z}`);
+        if (!(roof > height + 1)) problems.push(`${id} is buried at ${p.x}, ${p.z}`);
+        if (!(roof < top + 0.001)) problems.push(`${id} is higher than its top at ${p.x}, ${p.z}`);
       }
     });
+  }
+  expect(problems).toEqual([]);
+});
+
+test("the roofs that are drawn are as high as the LiDAR measured them", () => {
+  // Read from the DGT files with another library (geotiff.js), at 200 places on roofs.
+  const places = JSON.parse(readFileSync("tests/world/roof-heights.json", "utf8")) as number[][];
+  const errors = places
+    .map(([x, z, height]) => Math.abs(seenFromAbove(x!, z!)!.y - height!))
+    .sort((a, b) => a - b);
+  expect(errors).toHaveLength(200);
+  expect(errors[100]).toBeLessThan(0.3);
+  // Three quarters of them. The rest is under trees, or where a simple shape is not enough.
+  expect(errors[150]).toBeLessThan(0.8);
+});
+
+test("the camera can use the height of a building: no roof is higher than its top", () => {
+  const mesh = village.object.getObjectByName("buildings") as THREE.Mesh;
+  mesh.geometry.computeBoundingBox();
+  const tops = village.colliders.map((c) => c.top);
+  expect(mesh.geometry.boundingBox!.max.y).toBeCloseTo(Math.max(...tops), 2);
+  for (const c of village.colliders) {
+    const middle = c.footprint.reduce((s, p) => ({ x: s.x + p.x, z: s.z + p.z }), { x: 0, z: 0 });
+    const p = { x: middle.x / c.footprint.length, z: middle.z / c.footprint.length };
+    if (isInside(p, c.footprint)) expect(roofHeight(roofs.get(c.id)!, p)).toBeLessThan(c.top + 0.001);
   }
 });
 

@@ -1,16 +1,15 @@
 import * as THREE from "three";
 import type { Collider, LoadWorld, Point, Road, World } from "../contracts/world";
-import { drawBuildings } from "./buildings";
+import { type Building, drawBuildings, roofPieces } from "./buildings";
 import { AREA, type BuildingsFile, type Corner, type RoadsFile } from "./map-file";
 import { drawRoads, surfaceOn } from "./roads";
+import { roofHeight } from "./roofs";
 import { drawGround, readTerrain, type Terrain } from "./terrain";
 
-/** From the highest ground around the building. A stand-in until the real heights (A2.2). */
-const BUILDING_HEIGHT = 4;
 /** How deep walls go into the ground, so that no gap shows on a slope. */
 const FOUNDATION = 0.3;
 
-/** The real village, from the files that `npm run map` and `npm run terrain` write. */
+/** The real village, from the files that the tools write (see map-file.ts). */
 export const loadVillage: LoadWorld = async (onProgress) => {
   const [roads, buildings, terrain] = await Promise.all([
     load("roads.json").then((file) => file.json() as Promise<RoadsFile>),
@@ -40,20 +39,18 @@ export function createVillage(
     width,
     points: points.map(toPoint),
   }));
-  const colliders: Collider[] = buildingsFile.buildings.map((building) => {
-    const footprint = building.footprint.map(toPoint);
-    const ground = groundAlong(footprint, terrain);
-    return {
-      id: building.id,
-      footprint,
-      bottom: Math.min(...ground) - FOUNDATION,
-      top: Math.max(...ground) + BUILDING_HEIGHT,
-    };
+  const buildings = buildingsFile.buildings.map(({ id, footprint: corners, roof }): Building => {
+    const footprint = corners.map(toPoint);
+    const bottom = Math.min(...groundAlong(footprint, terrain)) - FOUNDATION;
+    // The highest point of a roof is always at a corner of one of its pieces.
+    const top = Math.max(...roofPieces(footprint, roof).flat().map((p) => roofHeight(roof, p)));
+    return { collider: { id, footprint, bottom, top }, roof };
   });
+  const colliders: Collider[] = buildings.map((building) => building.collider);
 
   const object = new THREE.Group();
   object.name = "village";
-  object.add(drawGround(terrain), ...drawRoads(roads, terrain), drawBuildings(colliders));
+  object.add(drawGround(terrain), ...drawRoads(roads, terrain), drawBuildings(buildings));
 
   return {
     object,
