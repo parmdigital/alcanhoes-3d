@@ -39,17 +39,17 @@ One task at a time, in this order. Only the files in the table, no new library, 
 - Use `CAR`, `createNearby` and `pushOut` from `src/play/car-body.ts`, which already know the length, the width and the walls. Do not edit that file. `createNearby` is made once, not for each route.
 - Look at least every 50 cm along the route, and at both ends. Places that follow each other count as one, with the worst or the first of them: say which.
 - Only walls, trees and the edge of the village count. The edge of the road does not: on a bend, passing it a little with the front or the back is fine if nothing is hit.
-- Done when: tests cover a clear straight road, a wall across it, a wall that only the front or the back touches in a bend, and a route with one point. One more test uses the real village, loaded as `tests/play/car-village.test.ts` does, with routes from `keepInLane`. It fixes the places that are not clear now, so that a change shows up. Each test takes less than 1 second.
+- Done when: tests cover a clear straight road, a wall across it, a wall that only the front or the back touches in a bend, and a route with one point. One more test uses the real village, loaded as `tests/play/car-village.test.ts` does, with routes from `keepInLane` that go along each road once in each direction. All routes between all road ends would take too long. It fixes the places that are not clear now, so that a change shows up. Each test takes less than 1 second.
 - Say in the handoff how many routes you looked at, and where the car does not fit. Do not correct roads or walls: Account A decides.
 - Used by B4.3, to choose only routes that are clear.
 
 ### S25: speed of a car in traffic
-- Goal: a pure function or small object that gives the new speed of a car on a route for one frame. It receives the speed now, the seconds of the frame, how far it is to the next bend and how sharp that is, how far it is to the end, and the free metres to whatever is in front, if anything.
-- On a clear straight road it goes up gradually to 30 km/h. Before a bend it slows in time, down to about 10 km/h in a right angle. It stops at the end of the route.
+- Goal: a pure function or small object that gives the new speed of a car on a route for one frame. It receives the speed now, the seconds of the frame, a list of the bends ahead (how far each one is and how sharp), how far it is to the end, and the free metres to whatever is in front, if anything.
+- On a clear straight road it goes up gradually to 30 km/h. Before a bend it slows in time, down to about 10 km/h in a right angle. It looks at all the bends in the list, not only the next one: in the village, a sharper bend often follows less than 12 m after another, and 12 m is what it takes to slow from 30 to 10 km/h. It stops at the end of the route.
 - Behind something, it stops at least 2 m before it, and starts again when the way is free. It never goes backwards.
 - Comfortable: it gains at most 1.5 m/s each second and loses at most 2.5. Only when something appears too near may it brake harder, up to 8. The numbers are invented: keep them together at the top with a comment that says so.
 - The result is almost the same at 20 and at 60 frames per second. A very long frame, such as after a hidden tab, never makes it pass what is in front.
-- Done when: tests cover each of these, and a line of three cars in which the first one stops: none touches another.
+- Done when: tests cover each of these, a gentle bend with a sharp one 5 m after it, where it brakes comfortably for both, and a line of three cars in which the first one stops: none touches another.
 - Not done here: finding what is in front, and two cars that meet on a narrow road. Used by B4.3.
 
 ## Handoff (newest first, keep the last 3)
