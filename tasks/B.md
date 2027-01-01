@@ -13,7 +13,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S5 | When a footstep sounds | `src/play/steps.ts`, `tests/play/steps.test.ts` | `npx vitest run tests/play/steps.test.ts` | Sonnet | done |
 | S6 | Ground height from a grid | `src/world/height-grid.ts`, `tests/world/height-grid.test.ts` | `npx vitest run tests/world/height-grid.test.ts` | Sonnet | done |
 | S7 | Choose the drawing quality | `src/play/quality.ts`, `tests/play/quality.test.ts` | `npx vitest run tests/play/quality.test.ts` | Sonnet | done |
-| S8 | Footstep sounds without recordings | `src/play/step-sound.ts`, `tests/play/step-sound.test.ts` | `npx vitest run tests/play/step-sound.test.ts` | Sonnet | todo |
+| S8 | Footstep sounds without recordings | `src/play/step-sound.ts`, `tests/play/step-sound.test.ts` | `npx vitest run tests/play/step-sound.test.ts` | Sonnet | done |
 
 One task at a time, in this order. New files only, no new library, no change to `src/main.ts` or `src/contracts/`. Account A connects them later.
 
@@ -45,6 +45,11 @@ One task at a time, in this order. New files only, no new library, no change to 
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, S8
+- Done: `footstepSound(surface, sampleRate, seed)` in `src/play/step-sound.ts` returns the samples of one footstep.
+- Not done: **nobody has listened to it yet.** Account A and the human judge the sound in B3.2. The numbers in `RECIPES` are first guesses.
+- Account A needs to know: make a few sounds per surface once, with seeds 0, 1, 2..., and reuse them instead of making one per step. The seed must be a whole number.
+
 ### 2027-01-01, S7
 - Done: `createQualityChooser(start)` in `src/play/quality.ts`. Call `frame(durationMs)` once per frame; it returns `low`, `medium` or `high`. It uses the average of the last 3 and the last 10 seconds.
 - Not done: nothing changes in the drawing; that is B3.3.
@@ -54,11 +59,6 @@ One task at a time, in this order. New files only, no new library, no change to 
 - Done: `createHeightAt(grid)` in `src/world/height-grid.ts` checks the grid once and returns `heightAt(x, z)`. It matches a `PlaneGeometry` by ray casting within 1 mm.
 - Not done: nothing reads the LiDAR data; that is A2.1.
 - Account A needs to know: heights are not copied, so do not change them afterwards. Holes in the LiDAR data must be filled first, because a height that is not finite throws an error; a "no data" number such as -9999 is not detected. The ground must be drawn with the same spacing as the grid, or the two will not match.
-
-### 2027-01-01, S5
-- Done: `createFootsteps()` in `src/play/steps.ts`. Call `frame(walked, surface)` once per frame; it returns the surface when a foot lands, otherwise `undefined`.
-- Not done: no sound is played; that is B3.2.
-- Account A needs to know: the first step is at 0.375 m and then every 0.75 m, because that is when the legs in `character.ts` are furthest apart. If `METRES_PER_CYCLE` changes there, change `METRES_PER_STEP` here.
 
 ### YYYY-MM-DD, task ID
 - Done:
