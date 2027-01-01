@@ -17,34 +17,35 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S9 | Routes along the streets | `src/play/routes.ts`, `tests/play/routes.test.ts` | `npx vitest run tests/play/routes.test.ts` | Sonnet | done |
 | S10 | Name of the street | `src/play/street-name.ts`, `tests/play/street-name.test.ts` | `npx vitest run tests/play/street-name.test.ts` | Sonnet | done |
 | S11 | Colours of the sky | `src/play/sky-colors.ts`, `tests/play/sky-colors.test.ts` | `npx vitest run tests/play/sky-colors.test.ts` | Sonnet | done |
+| S12 | Draw the minimap | `src/ui/minimap-draw.ts`, `tests/play/minimap-draw.test.ts` | `npx vitest run tests/play/minimap-draw.test.ts` | Sonnet | todo |
+| S13 | Routes from anywhere on a road | `src/play/routes.ts`, `tests/play/routes.test.ts` | `npx vitest run tests/play/routes.test.ts` | Sonnet | todo |
+| S14 | Moving along a route | `src/play/follow.ts`, `tests/play/follow.test.ts` | `npx vitest run tests/play/follow.test.ts` | Sonnet | todo |
 
-One task at a time, in this order. New files only, no new library, no change to `src/main.ts` or `src/contracts/`. Account A connects them later.
+One task at a time, in this order. Only the files in the table, no new library, no change to `src/main.ts` or `src/contracts/`. Account A connects them later.
 
-### S9: routes along the streets
-- Goal: a small object made once from `world.roads`. It receives two places and returns the shortest route along the roads as a list of `Point`, or `undefined` if the roads do not connect them.
-- Roads join only where they share exactly the same point, as the contract says. Two roads that cross without a shared point do not join.
-- The route starts and ends at the road points nearest to the two places. Every road can be used in both directions: one-way streets are not in the contract yet.
-- Do not change the input. The same question always gives the same answer.
-- Done when: tests cover one road, a junction in the middle of a road, a shorter and a longer way round, a loop, a crossing without a shared point, two separate groups of roads, the same start and end, and no roads at all. One test uses the real `public/data/roads.json` and checks that each step of a route follows a piece of a road. Say in the handoff how many separate groups the real roads have.
-- Used by B4.3.
-
-### S10: name of the street
-- Goal: a small object made once from `world.roads`. It receives the place of the player and returns the `name` of the street they are in, or `undefined`.
-- In a street means: at most 3 m outside the edge of the road, measured from its centre line and its `width`. The nearest edge wins. Roads without a name are ignored.
-- The name must not flicker at a junction: keep the current street until another one is at least 1 m nearer, or until the player has left it.
-- Never invent or correct a name. Return it exactly as it is in the data.
-- Done when: tests cover the middle and the edge of a street, just inside and just outside the 3 m, a bend, a road without a name, no roads, and a walk through a junction where the name changes only once.
+### S12: draw the minimap
+- Goal: a function that draws the map on a 2D canvas context it receives. It also receives the width of the square map in pixels, how many metres it shows, the roads and landmarks of the `World`, and the place and heading of the player.
+- Clear the map, then draw the background, the roads, the landmarks and the player, in this order. North is always up. The player is an arrow in the middle that turns with `heading`.
+- Roads have their real width, but at least 1 pixel. Leave out roads that are fully outside the map. Do not use `minimapPosition` for road points: it moves far points to the edge, which would bend the roads.
+- Use `minimapPosition` for landmarks. Keep the whole icon inside the map, also at the edge.
+- It does not create the canvas, touch the page or read the size of the screen.
+- Done when: tests with a small stand-in for the context cover the order, a road that crosses the map with both ends outside, a road left out, the arrow facing north and east, a landmark near and one far away, and no roads or landmarks. Leave the context settings as they were.
+- Say in the handoff that nobody has looked at it yet.
 - Used by B2.2.
 
-### S11: colours of the sky
-- Goal: a pure function that takes the height of the sun in radians, as `sunPosition` in `src/play/sun.ts` returns it, and gives the colour of the sky at the top, the colour at the horizon, the colour of the sunlight, and the strength of the sunlight and of the soft light from the sky.
-- Colours are numbers such as `0x87b5d9`, as three.js accepts them. Strengths go from 0 to 1.
-- Day, warm light near sunrise and sunset, dusk, and night. Sunlight is zero when the sun is below the horizon. Night is dark blue and the soft light never reaches zero, so that the player can still see the way.
-- Changes are gradual: no jump in colour or strength at any height.
-- It does not use three.js or touch the page.
-- Done when: tests cover day, sunset and night, heights from -90 to 90 degrees in steps of 0.1 without a jump, strengths that never fall as the sun rises, and values that always stay within the limits.
-- Say in the handoff that nobody has looked at the colours yet. Account A and the human judge them in B3.1.
-- Used by B3.1.
+### S13: routes from anywhere on a road
+- Goal: change `between` of `createRoutes` so that a route starts and ends at the nearest place along a road, not only at a point of the road data. This is the limit you described in the handoff of S9.
+- Two places on the same piece of road give a direct route, without going to a junction and back. The points in between stay exactly as in the data.
+- Everything else stays the same: the names, the types, `undefined` when there is no connection, and the same answer to the same question.
+- Done when: tests cover the middle of a long straight road, two places on the same piece in both directions, a place nearest to an end, a start in the middle where the shorter way goes back first, and a loop. Change an old test only if it describes the old start and end, and say which ones in the pull request.
+- Used by B4.3.
+
+### S14: moving along a route
+- Goal: a pure function or small object that takes a route (`readonly Point[]`) and the metres travelled, and returns the place and the heading there. It also gives the total length of the route.
+- Heading is in radians clockwise from north, as in the contract. It turns gradually near a corner, over at most 1 m before and 1 m after it, and always the short way round. The place stays on the line.
+- Before the start it gives the start, and after the end the end. Repeated points, a route with one point and very short pieces never give `NaN`. An empty route throws a clear error.
+- Done when: tests cover the four directions, the middle of a piece, a corner, a turn across north, both ends, a one-point route, repeated points, and a long route in steps of 1 cm without a jump in place or heading.
+- Used by B4.3.
 
 ## Handoff (newest first, keep the last 3)
 
