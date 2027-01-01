@@ -15,12 +15,15 @@ import { listenToDrag } from "./play/look";
 import { listenToPinch } from "./play/pinch";
 import { canEnter, placeToLeave } from "./play/ride";
 import { createShadows } from "./play/shadows";
+import { createSound } from "./play/sound";
+import { createFootsteps } from "./play/steps";
 import { createWalker } from "./play/walk";
 import { createCarButton } from "./ui/car-button";
 import { createHomeButton } from "./ui/home-button";
 import { createMinimap } from "./ui/minimap";
 import { createPerfPanel } from "./ui/perf-panel";
 import type { Mark } from "./ui/minimap-draw";
+import { createSoundButton } from "./ui/sound-button";
 import { createTimeButton } from "./ui/time-button";
 import { createStickView, isForStick, listenToStick } from "./ui/touch";
 import { createViewButton } from "./ui/view-button";
@@ -146,6 +149,17 @@ const timeButton = createTimeButton(document.body, clock.jump);
 timeButton.element.id = "time-button";
 timeButton.element.title = "Tecla T";
 listenToKey("KeyT", clock.jump);
+const sound = createSound(new AudioContext());
+const footsteps = createFootsteps();
+const soundButton = createSoundButton(document.body, toggleSound);
+soundButton.element.id = "sound-button";
+soundButton.element.title = "Tecla M";
+soundButton.show(sound.isOn);
+function toggleSound(): void {
+  sound.toggle();
+  soundButton.show(sound.isOn);
+}
+listenToKey("KeyM", toggleSound);
 const homeButton = createHomeButton(document.body, goHome);
 homeButton.element.id = "home-button";
 const perfPanel = createPerfPanel(document.body);
@@ -207,6 +221,12 @@ renderer.setAnimationLoop((timeMs) => {
     person = walker.update(seconds, isActive ? intent : STILL, look.heading);
     character.show(person);
   }
+  sound.frame({
+    seconds,
+    hour: clock.hour,
+    step: footsteps.frame(person.walked, world.surfaceAt(person.x, person.z)),
+    carSpeed: driving && isActive ? carState.speed : undefined,
+  });
   showCarButton();
   homeButton.setVisible(isAway());
   hereArrow.object.visible = fromAbove;
