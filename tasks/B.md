@@ -8,7 +8,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 |---|---|---|---|---|---|
 | S1 | Sun position over the village | `src/play/sun.ts`, `tests/play/sun.test.ts` | `npx vitest run tests/play/sun.test.ts` | Sonnet | done |
 | S2 | Performance meter text | `src/ui/perf.ts`, `tests/play/perf.test.ts` | `npx vitest run tests/play/perf.test.ts` | Sonnet | done |
-| S3 | Clean building outlines | `tools/outline.ts`, `tests/world/outline.test.ts` | `npx vitest run tests/world/outline.test.ts` | Sonnet | todo |
+| S3 | Clean building outlines | `tools/outline.ts`, `tests/world/outline.test.ts` | `npx vitest run tests/world/outline.test.ts` | Sonnet | done |
 | S4 | Minimap positions | `src/ui/minimap-view.ts`, `tests/play/minimap-view.test.ts` | `npx vitest run tests/play/minimap-view.test.ts` | Sonnet | todo |
 | S5 | When a footstep sounds | `src/play/steps.ts`, `tests/play/steps.test.ts` | `npx vitest run tests/play/steps.test.ts` | Sonnet | todo |
 
@@ -39,6 +39,11 @@ One task at a time, in this order. New files only, no new library, no change to 
 - Used by B3.2.
 
 ## Handoff (newest first, keep the last 3)
+
+### 2027-01-01, S3
+- Done: `cleanOutline(corners)` in `tools/outline.ts` returns the clean outline or `undefined`.
+- Not done: outlines that cross themselves are not detected.
+- Account A needs to know: convert to game metres first. If the first corner is removed because it lies on a straight wall, the outline starts at the next one.
 
 ### 2027-01-01, S1
 - Done: `sunPosition(date)` in `src/play/sun.ts` returns `{ height, heading }` in radians. Checked against NASA JPL Horizons.
