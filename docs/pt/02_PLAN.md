@@ -1,9 +1,9 @@
 # 02. Plano por fases
 
-**Quem:** A = Conta A (Mundo), B = Conta B (Jogo), H = tu, o humano.
-**Série** = uma de cada vez. **Paralelo** = A e B ao mesmo tempo, cada uma nas suas pastas.
+**IDs:** A = mundo, B = jogo, H = tu, o humano. A letra é a área, não a conta: o coordenador faz as duas e passa peças pequenas e fechadas ao ajudante em `tasks/B.md`.
+**Série** = uma de cada vez. **Paralelo** = as tarefas do mundo e do jogo não esperam umas pelas outras, por isso fazem-se por qualquer ordem.
 
-| Fase | Resultado | A e B | Termina com |
+| Fase | Resultado | Mundo e jogo | Termina com |
 |---|---|---|---|
 | 0. Fundação | Jogo vazio, contrato, mundo falso | Série | G0 |
 | 1. Vila cinzenta | Andar entre blocos simples | Paralelo | G1 |
@@ -16,19 +16,19 @@
 | ID | Tarefa | Necessária para |
 |---|---|---|
 | H1 | Exportar o centro da vila em openstreetmap.org e guardar como `data/raw/alcanhoes.osm`. Descarregar os contornos de edifícios da Microsoft para Portugal, para `data/raw/`: abrir https://minedbuildings.z5.web.core.windows.net/global-buildings/dataset-links.csv e usar a ligação da linha Portugal com QuadKey `033110033` (24 MB) | A1.1 |
-| H2 | Registar em cdd.dgterritorio.gov.pt e descarregar o MDT-50cm e o MDS-50cm do centro para `data/raw/` | A2.1 |
+| H2 | Registar em cdd.dgterritorio.gov.pt e descarregar para `data/raw/`: `MDT-50cm-154259-06-2024`, `MDT-50cm-154260-06-2024`, `MDS-50cm-154259-06-2024`, `MDS-50cm-154260-06-2024` e a fotografia aérea `ORTOS-2025-cog-25cm-353-1` | A2.1 |
 | H3 | Fotografar 20 a 30 fachadas, portas, muros e pavimentos comuns. Os originais ficam em `data/private/`; as cópias sem GPS, caras nem matrículas ficam em `data/reference/` | A3.1 |
 | H4 | Listar os marcos e fotografar cada um de todos os lados, num dia nublado. As mesmas duas pastas da H3 | A4.1 |
 | H5 | Integrar os pull requests e jogar em cada porta | G0 a G5 |
 
-`data/raw/` não está no repositório. Uma thread na nuvem não vê o teu computador: junta esses ficheiros ao Projeto da Conta A ou faz a tarefa localmente.
+`data/raw/` não está no repositório. Uma thread na nuvem não vê o teu computador: faz essas tarefas localmente.
 
 ## Fase 0: Fundação (série)
 | ID | Tarefa | Pronto quando |
 |---|---|---|
 | A0.1 | Vite, TypeScript, three.js, testes, `npm run check` e CI que o corre em cada pull request | `npm run check` passa na CI |
 | A0.2 | `src/contracts/`, a origem e um mundo falso com uma encosta, duas ruas e dez caixas | O mundo falso aparece no browser |
-| B0.1 | Rever o pull request da A0.2 ainda aberto, antes de ser integrado: tem tudo o que andar, conduzir, minimapa e missões precisam? | Comentários resolvidos |
+| B0.1 | Rever o pull request da A0.2 ainda aberto, antes de ser integrado, com o agente `reviewer`: tem tudo o que andar, conduzir, minimapa e missões precisam? | Comentários resolvidos |
 
 **G0:** contrato integrado. A partir daqui, só se altera com um pull request `[CONTRACT]`.
 
@@ -42,7 +42,7 @@
 | B1.2 | Câmara que segue e evita paredes | Nunca mostra o interior de uma parede |
 | B1.3 | Controlos táteis | Joga-se com dois polegares |
 
-**G1 (série):** a A troca o mundo falso pelo verdadeiro num pull request `[CONTRACT]`. A B corrige o movimento. O jogador não entra nos edifícios. *Consegues andar até à tua casa.*
+**G1 (série):** o mundo verdadeiro substitui o falso num pull request `[CONTRACT]` e depois corrige-se o movimento. O jogador não entra nos edifícios. *Consegues andar até à tua casa.*
 
 ## Fase 2: Terreno real e carro (paralelo)
 | ID | Tarefa | Pronto quando |

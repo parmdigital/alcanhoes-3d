@@ -1,12 +1,14 @@
 # 03. Working rules
 
-## 1. Two accounts, one repo
-1. Each account edits only its own folders (table in `CLAUDE.md`).
-2. Each account edits only its own task file and sets the task to `done` inside its pull request: merged means done. The human updates `tasks/GATES.md`, also through a small pull request because `main` is protected. Both accounts read all three.
-3. Shared files change only through a `[CONTRACT]` pull request: small, alone, one open at a time, reviewed by the other account. After the merge, both update their branches before continuing.
-4. Accounts talk through the repo only: task files and pull requests. Nothing important stays in a chat.
-5. English documents are the reference. At each gate, Account A updates `docs/pt/` for whatever changed.
-6. Work is divided by role, not by who has usage left. If one account reaches its limit, its tasks wait.
+## 1. One coordinator, one helper
+1. Account A coordinates: it plans, builds, writes the helper tasks and reviews them.
+2. Account B does only the tasks in `tasks/B.md`, and edits only the files each one names. If there is no task, it stops.
+3. A helper task is small and closed: goal, exact files, a check that proves it. Nothing in `tasks/A.md` may wait for it.
+4. Account A cannot talk to Account B. The human tells B which task to do. Everything else goes through the repo.
+5. The task is set to `done` inside its pull request: merged means done. The human updates `tasks/GATES.md`, also through a small pull request because `main` is protected.
+6. After G0, `src/contracts/` changes only through a small `[CONTRACT]` pull request, one open at a time, checked with the `reviewer` agent.
+7. English documents are the reference. At each gate, Account A updates `docs/pt/` for whatever changed.
+8. Work goes to the helper because it is secondary, not because one account has usage left.
 
 ## 2. Branches and pull requests
 1. One task, one branch, one pull request. Name: `a/A1.1-osm-converter`.

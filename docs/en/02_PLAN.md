@@ -1,9 +1,9 @@
 # 02. Phased plan
 
-**Who:** A = Account A (World), B = Account B (Play), H = you, the human.
-**Serial** = one at a time. **Parallel** = A and B at the same time, each in its own folders.
+**IDs:** A = world, B = play, H = you, the human. The letter is the area, not the account: the coordinator does both, and hands small closed pieces to the helper through `tasks/B.md`.
+**Serial** = one at a time. **Parallel** = the world and play tasks do not wait for each other, so they can be done in any order.
 
-| Phase | Result | A and B | Ends with |
+| Phase | Result | World and play | Ends with |
 |---|---|---|---|
 | 0. Foundation | Empty game, contract, mock world | Serial | G0 |
 | 1. Grey village | Walk among plain blocks | Parallel | G1 |
@@ -16,19 +16,19 @@
 | ID | Task | Needed for |
 |---|---|---|
 | H1 | Export the village centre from openstreetmap.org, save as `data/raw/alcanhoes.osm`. Download the Microsoft building footprints for Portugal, into `data/raw/`: open https://minedbuildings.z5.web.core.windows.net/global-buildings/dataset-links.csv and take the link in the Portugal row with QuadKey `033110033` (24 MB) | A1.1 |
-| H2 | Register at cdd.dgterritorio.gov.pt and download MDT-50cm and MDS-50cm for the centre into `data/raw/` | A2.1 |
+| H2 | Register at cdd.dgterritorio.gov.pt and download into `data/raw/`: `MDT-50cm-154259-06-2024`, `MDT-50cm-154260-06-2024`, `MDS-50cm-154259-06-2024`, `MDS-50cm-154260-06-2024`, and the aerial photo `ORTOS-2025-cog-25cm-353-1` | A2.1 |
 | H3 | Photograph 20 to 30 ordinary facades, doors, walls and pavements. Originals go in `data/private/`; copies without GPS, faces or number plates go in `data/reference/` | A3.1 |
 | H4 | List the landmarks and photograph each from every side, on an overcast day. Same two folders as H3 | A4.1 |
 | H5 | Merge pull requests and play the game at every gate | G0 to G5 |
 
-`data/raw/` is not in the repo. A cloud thread cannot see your computer, so add those files to Account A's Project, or run the task locally.
+`data/raw/` is not in the repo. A cloud thread cannot see your computer, so run those tasks locally.
 
 ## Phase 0: Foundation (serial)
 | ID | Task | Done when |
 |---|---|---|
 | A0.1 | Vite, TypeScript, three.js, test runner, `npm run check`, CI that runs it on every pull request | `npm run check` passes in CI |
 | A0.2 | `src/contracts/`, the origin, and a mock world with a slope, two roads and ten boxes | Mock world is visible in the browser |
-| B0.1 | Review the open A0.2 pull request, before it is merged: is everything walking, driving, minimap and missions need in it? | Comments resolved |
+| B0.1 | Review the open A0.2 pull request, before it is merged, with the `reviewer` agent: is everything walking, driving, minimap and missions need in it? | Comments resolved |
 
 **G0:** contract merged. From here on, changes to it need a `[CONTRACT]` pull request.
 
@@ -42,7 +42,7 @@
 | B1.2 | Camera that follows and avoids walls | Never shows the inside of a wall |
 | B1.3 | Touch controls | Playable with two thumbs |
 
-**G1 (serial):** A replaces the mock world with the real one in a `[CONTRACT]` pull request. B fixes movement. The player cannot enter a building. *You can walk to your own house.*
+**G1 (serial):** the real world replaces the mock one in a `[CONTRACT]` pull request, then movement is fixed. The player cannot enter a building. *You can walk to your own house.*
 
 ## Phase 2: Real terrain and car (parallel)
 | ID | Task | Done when |

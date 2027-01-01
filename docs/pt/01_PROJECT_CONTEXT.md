@@ -41,7 +41,7 @@ src/main.ts     liga o mundo ao jogo                               (partilhado)
 ```
 
 ## O contrato
-Permite que as duas contas trabalhem ao mesmo tempo: a B constrói sobre um mundo falso enquanto a A constrói o verdadeiro. Ponto de partida, a fechar na A0.2:
+Mantém a vila e o jogo separados: o jogo constrói-se sobre um mundo falso enquanto o verdadeiro não está pronto. Ponto de partida, a fechar na A0.2:
 
 ```ts
 export interface World {
