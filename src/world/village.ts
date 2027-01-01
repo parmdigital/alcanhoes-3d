@@ -1,13 +1,19 @@
 import * as THREE from "three";
 import type { Collider, LoadWorld, Point, Road, World } from "../contracts/world";
 import { type Building, drawBuildings, roofPieces } from "./buildings";
+import { drawFacades } from "./facades";
 import { AREA, type BuildingsFile, type Corner, type RoadsFile } from "./map-file";
+import { planOpenings } from "./openings";
 import { drawRoads, surfaceOn } from "./roads";
 import { roofHeight } from "./roofs";
+import { chooseStyles, LANDMARK_BUILDINGS } from "./styles";
 import { drawGround, readTerrain, type Terrain } from "./terrain";
+import { createFinder, isInside } from "./walls";
 
 /** How deep walls go into the ground, so that no gap shows on a slope. */
 const FOUNDATION = 0.3;
+/** Houses closer than this must not look the same. */
+const NEIGHBOUR_METRES = 3;
 
 /** The real village, from the files that the tools write (see map-file.ts). */
 export const loadVillage: LoadWorld = async (onProgress) => {
@@ -39,18 +45,35 @@ export function createVillage(
     width,
     points: points.map(toPoint),
   }));
-  const buildings = buildingsFile.buildings.map(({ id, footprint: corners, roof }): Building => {
+  const shapes = buildingsFile.buildings.map(({ id, footprint: corners, roof }): Building => {
     const footprint = corners.map(toPoint);
     const bottom = Math.min(...groundAlong(footprint, terrain)) - FOUNDATION;
     // The highest point of a roof is always at a corner of one of its pieces.
     const top = Math.max(...roofPieces(footprint, roof).flat().map((p) => roofHeight(roof, p)));
     return { collider: { id, footprint, bottom, top }, roof };
   });
-  const colliders: Collider[] = buildings.map((building) => building.collider);
+  const colliders: Collider[] = shapes.map((shape) => shape.collider);
+
+  const { heightAt } = terrain;
+  const finder = createFinder(colliders, roads);
+  const styles = chooseStyles(
+    colliders.map(({ id }) => id),
+    (index) => finder.buildingsNear(index, NEIGHBOUR_METRES),
+  );
+  const houses = shapes.map((shape, i) => {
+    const style = styles[i]!;
+    if (LANDMARK_BUILDINGS.some((p) => isInside(p, shape.collider.footprint))) {
+      return { building: shape, style, openings: [] };
+    }
+    const { wall, trim: band, bandHeight } = style;
+    const bandTop = ({ x, z }: Point): number => heightAt(x, z) + bandHeight;
+    const openings = planOpenings(shape, style, { finder, heightAt });
+    return { building: { ...shape, paint: { wall, band, bandTop } }, style, openings };
+  });
 
   const object = new THREE.Group();
   object.name = "village";
-  object.add(drawGround(terrain), ...drawRoads(roads, terrain), drawBuildings(buildings));
+  object.add(drawGround(terrain), ...drawRoads(roads, terrain), drawBuildings(houses.map(({ building }) => building)), ...drawFacades(houses));
 
   return {
     object,
@@ -64,7 +87,7 @@ export function createVillage(
     ],
     landmarks: [], // A4.1 and A4.2
     roads,
-    heightAt: terrain.heightAt,
+    heightAt,
     surfaceAt: (x, z) => surfaceOn(roads, { x, z }),
     update: () => {}, // Small enough to be loaded whole.
   };

@@ -14,7 +14,7 @@ Details of each task: `docs/en/02_PLAN.md`.
 | A2.2 | Building heights and roofs | A2.1 | Sonnet | done |
 | A2.3 | Missing buildings report | A2.2 | Sonnet | done |
 | A2.4 | Correct the roads with LiDAR and photo | A2.3 | Opus | done |
-| A3.1 | Facade materials | G2, H3 | Sonnet | todo |
+| A3.1 | Facade materials | G2, H3 | Sonnet | done |
 | A3.2 | Roof tiles, calçada, walls | A3.1 | Sonnet | todo |
 | A3.3 | Trees and vines | G2 | Sonnet | todo |
 | A4.1 | First landmark, end to end | G3, H4 | Opus | todo |
@@ -40,6 +40,11 @@ Details of each task: `docs/en/02_PLAN.md`.
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, A3.1
+- Done: each house has its own wall colour, painted band, doors and windows. Everything about how they look is in `src/world/styles.ts`, and where doors and windows go is in `src/world/openings.ts`. The colours come from 21 photos on Mapillary, looked at by hand. Nothing was downloaded for the project.
+- Not done: the photos show only the main street, so the colours of the other streets are a guess. H3 is still open. The church and the market are plain until A4. Roofs and pavements are A3.2. The frame rate on a real phone is not known yet.
+- Next step: the human checks the colours and the frame rate on the phone, then A3.2.
+
 ### 2027-01-01, B2.5
 - Done: on a real phone the human found the game smooth, but got lost. Now a button goes back to the start after a second press, the minimap shows the start and the car, an arrow shows the player in the view from above, and two fingers zoom there (S19 is connected).
 - Not done: all houses still look alike, which is the real reason to get lost: A3.1 and A4.1.
@@ -50,11 +55,6 @@ Details of each task: `docs/en/02_PLAN.md`.
 - Done: one car, parked near the start. E or a button gets in and out, the walking keys and the stick drive it, and the space bar brakes. Everything about how it feels is in `DRIVING` in `src/play/car.ts`. In the tests a driver goes along every street in both directions, and through every corner, except Beco do Forno.
 - Not done: no sound, no traffic, no driver to be seen in the car. People on foot are never in its way, because there are none yet. Nobody has felt it on a real phone.
 - Next step: G2, with the human at the wheel, also on a phone. The car button is under the right thumb, in `index.html`. The minimap follows the car while the player drives.
-
-### 2027-01-01, B2.2 and B2.3
-- Done: the minimap with the street name, the button for the view from above and the performance meter are on the screen. P shows and hides the meter. `?perf` in the address shows it from the start, for phones. The places are in `index.html`.
-- Not done: the human has not seen them on a real phone. On a phone, the view from above still has no zoom. From above, the map goes on showing where the person stands.
-- Next step: B2.1, then G2.
 
 ### YYYY-MM-DD, task ID
 - Done:
