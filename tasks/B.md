@@ -28,7 +28,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S20 | Keep to the right of the road | `src/play/side.ts`, `tests/play/side.test.ts` | `npx vitest run tests/play/side.test.ts` | Sonnet | done |
 | S21 | Button for the sound | `src/ui/sound-button.ts`, `tests/play/sound-button.test.ts` | `npx vitest run tests/play/sound-button.test.ts` | Sonnet | done |
 | S22 | Play the footsteps | `src/play/step-player.ts`, `tests/play/step-player.test.ts` | `npx vitest run tests/play/step-player.test.ts` | Sonnet | done |
-| S23 | Keep right on roads of any width | `src/play/lane.ts`, `src/play/side.ts`, `tests/play/lane.test.ts`, `tests/play/side.test.ts` | `npx vitest run tests/play/lane.test.ts tests/play/side.test.ts` | Sonnet | todo |
+| S23 | Keep right on roads of any width | `src/play/lane.ts`, `src/play/side.ts`, `tests/play/lane.test.ts`, `tests/play/side.test.ts` | `npx vitest run tests/play/lane.test.ts tests/play/side.test.ts` | Sonnet | done |
 
 One task at a time, in this order. Only the files in the table, no new library, no change to `src/main.ts`, `index.html` or `src/contracts/`. Account A connects them later.
 
@@ -57,6 +57,11 @@ One task at a time, in this order. Only the files in the table, no new library, 
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, S23
+- Done: `keepInLane(route, roads, vehicleWidth)` in `src/play/lane.ts`. `keepRight` also accepts a list with one distance for each piece. Where the distance changes, it moves 1 m across for every 5 m ahead, always beside the wider road.
+- Not done: it is not in the game yet, and nobody has seen a car follow it. I checked the width of the car on the line, not its length: in a bend, the front or the back may pass the edge.
+- Account A needs to know: I checked the routes between all the road ends, in both directions, with a car of 1.6 m. In sharp corners too, the whole width is on a road, except at one place, about x = 9, z = 108, where the road without a name meets Rua dos Combatentes da Grande Guerra. There it is half a centimetre over the edge. This uses the widths in `roads.json`, and does not look at walls.
+
 ### 2027-01-01, S22
 - Done: `createStepPlayer(context, output)` in `src/play/step-player.ts` returns `{ play(surface) }`, with 5 sounds for each surface.
 - Not done: it is not in the game yet, and no person has listened to it. In Edge I only measured the sound.
@@ -66,11 +71,6 @@ One task at a time, in this order. Only the files in the table, no new library, 
 - Done: `createSoundButton(parent, press)` in `src/ui/sound-button.ts` returns `{ element, show(on) }`.
 - Not done: it is not in the game yet. Account A chooses its place.
 - Account A needs to know: it starts as on, with the text "Desligar som". If the sound starts off, call `show(false)` at once. It is 144 px wide.
-
-### 2027-01-01, S20
-- Done: `keepRight(route, metres)` in `src/play/side.ts`. The result works with `createFollower`.
-- Not done: it is not in the game yet, and nobody has seen a car follow it.
-- Account A needs to know: (1) The roads are 2 to 6 m wide and the car is 1.6 m, so one distance does not fit all of them. On a road of 4 m, the most common width, more than 1.2 m puts the car over the edge. (2) In a turn of more than 120 degrees the route goes across the road with two points, so the result can have more points than the input. Points less than 1 cm apart are joined.
 
 ### YYYY-MM-DD, task ID
 - Done:

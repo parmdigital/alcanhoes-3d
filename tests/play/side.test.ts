@@ -137,3 +137,42 @@ test("real routes stay near the road, on the right at both ends", () => {
   }
   expect(checked).toBeGreaterThan(20);
 });
+
+test("one distance for each piece: the same one everywhere is like a single number", () => {
+  const route = points([0, 0], [10, 0], [10, 0], [10, 10], [0, 0], [0, -7], [0, 3]);
+  expect(keepRight(route, route.slice(1).map(() => 1.3))).toEqual(keepRight(route, 1.3));
+});
+
+test("where the distance changes, the route moves across beside the piece with the larger one", () => {
+  const route = points([0, 0], [20, 0], [40, 0]);
+  expectRoute(keepRight(route, [0, 1]), points([0, 0], [20, 0], [25, 1], [40, 1]));
+  expectRoute(keepRight(route, [2, 1]), points([0, 2], [15, 2], [20, 1], [40, 1]));
+});
+
+test("a short piece between two smaller distances does not reach its own", () => {
+  const route = points([0, 0], [20, 0], [24, 0], [44, 0]);
+  const expected = points([0, 0], [20, 0], [22, 0.4], [24, 0], [44, 0]);
+  expectRoute(keepRight(route, [0, 2, 0]), expected);
+});
+
+test("moving across goes on over several short pieces", () => {
+  const route = points([0, 0], [20, 0], [22, 0], [24, 0], [40, 0]);
+  const expected = points([0, 0], [20, 0], [22, 0.4], [24, 0.8], [25, 1], [40, 1]);
+  expectRoute(keepRight(route, [0, 1, 1, 1]), expected);
+});
+
+test("the distance of a repeated point does not count", () => {
+  const route = points([0, 0], [10, 0], [10, 0], [10 + 1e-9, 0], [20, 0]);
+  const moved = keepRight(route, [1, 0, 0, 1]);
+  expectRoute(moved, points([0, 1], [10, 1], [20, 1]));
+});
+
+test("a sharp corner with distance 0 is a single point", () => {
+  const route = points([0, 0], [20, 0], [0, 0]);
+  expectRoute(keepRight(route, [1, 0]), points([0, 1], [15, 1], [20, 0], [0, 0]));
+});
+
+test("a list with the wrong length is a mistake in the code", () => {
+  expect(() => keepRight(points([0, 0], [1, 0]), [1, 1])).toThrow(RangeError);
+  expect(keepRight([], [])).toEqual([]);
+});
