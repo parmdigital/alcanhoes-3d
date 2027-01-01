@@ -29,7 +29,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S21 | Button for the sound | `src/ui/sound-button.ts`, `tests/play/sound-button.test.ts` | `npx vitest run tests/play/sound-button.test.ts` | Sonnet | done |
 | S22 | Play the footsteps | `src/play/step-player.ts`, `tests/play/step-player.test.ts` | `npx vitest run tests/play/step-player.test.ts` | Sonnet | done |
 | S23 | Keep right on roads of any width | `src/play/lane.ts`, `src/play/side.ts`, `tests/play/lane.test.ts`, `tests/play/side.test.ts` | `npx vitest run tests/play/lane.test.ts tests/play/side.test.ts` | Sonnet | done |
-| S24 | Does the whole car fit along a route | `src/play/clear-route.ts`, `tests/play/clear-route.test.ts` | `npx vitest run tests/play/clear-route.test.ts` | Sonnet | todo |
+| S24 | Does the whole car fit along a route | `src/play/clear-route.ts`, `tests/play/clear-route.test.ts` | `npx vitest run tests/play/clear-route.test.ts` | Sonnet | done |
 | S25 | Speed of a car in traffic | `src/play/pace.ts`, `tests/play/pace.test.ts` | `npx vitest run tests/play/pace.test.ts` | Sonnet | todo |
 
 One task at a time, in this order. Only the files in the table, no new library, no change to `src/main.ts`, `index.html` or `src/contracts/`. Account A connects them later.
@@ -54,6 +54,11 @@ One task at a time, in this order. Only the files in the table, no new library, 
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, S24
+- Done: `touchedPlaces(route, nearby, bounds)` in `src/play/clear-route.ts`. It looks every 25 cm. Places that follow each other count as one: the first of them.
+- Not done: roads and walls are not corrected.
+- Account A needs to know: (1) I looked at each of the 23 roads in both directions, and at 1560 different routes between the road ends, with `keepInLane`. Inside the village the car does not fit at two places, each in one direction only, and touches the corner of a house: Rua de Santa Marta at x = -42, z = -23 (house b-43,-33/2), and Rua Primeiro de Dezembro at x = -147, z = -147 (house b-151,-152). Each lasts about half a metre. (2) Many roads end at the edge of the village, where part of the car is outside. Start and end the routes some metres inside. Of the 1560 routes, 720 are clear. (3) One route takes about 10 ms on this computer, so choose the routes while the game loads.
+
 ### 2027-01-01, S23
 - Done: `keepInLane(route, roads, vehicleWidth)` in `src/play/lane.ts`. `keepRight` also accepts a list with one distance for each piece. Where the distance changes, it moves 1 m across for every 5 m ahead, always beside the wider road.
 - Not done: it is not in the game yet, and nobody has seen a car follow it. I checked the width of the car on the line, not its length: in a bend, the front or the back may pass the edge.
@@ -63,11 +68,6 @@ One task at a time, in this order. Only the files in the table, no new library, 
 - Done: `createStepPlayer(context, output)` in `src/play/step-player.ts` returns `{ play(surface) }`, with 5 sounds for each surface.
 - Not done: it is not in the game yet, and no person has listened to it. In Edge I only measured the sound.
 - Account A needs to know: (1) It makes all 20 sounds when it is created, in about 11 ms on this computer. Do that while the game loads, not at the first step. (2) For recorded sounds, give the decoded buffers as the third argument. Then the provisional ones are not made.
-
-### 2027-01-01, S21
-- Done: `createSoundButton(parent, press)` in `src/ui/sound-button.ts` returns `{ element, show(on) }`.
-- Not done: it is not in the game yet. Account A chooses its place.
-- Account A needs to know: it starts as on, with the text "Desligar som". If the sound starts off, call `show(false)` at once. It is 144 px wide.
 
 ### YYYY-MM-DD, task ID
 - Done:
