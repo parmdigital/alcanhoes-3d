@@ -20,6 +20,7 @@ export const NO_BUILDING = new Set([
  * by one on 2027-01-01. All have at least 30 square metres.
  */
 export const IS_BUILDING = new Set([
+  "m-41,-34", "m-146,-201", // not clear on the photo, but the human knows them
   "m-143,-206", "m28,113", "m22,-101", "m134,101", "m-100,-12", "m-81,171", "m-240,-226",
   "m0,188", "m-8,-49", "m-150,-161", "m49,-112", "m-70,-24", "m18,69", "m-241,-235", "m-147,-9",
   "m-25,-130", "m-194,-2", "m100,100", "m35,15", "m-51,-87", "m54,31", "m-11,54", "m-91,-96",
@@ -27,9 +28,10 @@ export const IS_BUILDING = new Set([
   "m81,10", "m46,2", "m-112,-122", "m-17,184", "m-174,-155", "m-24,-45", "m-9,79",
 ]);
 
-/** Checked as well, but the photo is not clear. The human can decide, and move them to IS_BUILDING. */
-export const DOUBTFUL = new Set([
-  "m-41,-34", "m-35,151", "m-146,-201", "m45,129",
+/** Not clear on the photo. The human looked on 2027-01-01 and left them out. */
+export const LEFT_OUT = new Set([
+  "m-35,151", // strip between a house and trees
+  "m45,129", // yard
 ]);
 
 /** Found by the same tool, but the infrared of the aerial photo shows plants: trees and hedges. */

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { AREA, type MissingFile, type MissingRoof, type OutlinesFile } from "../src/world/map-file.ts";
-import { DOUBTFUL, IS_BUILDING, IS_PLANT, NO_BUILDING } from "./decisions.ts";
+import { IS_BUILDING, IS_PLANT, LEFT_OUT, NO_BUILDING } from "./decisions.ts";
 import { pixelIn } from "./heights.ts";
 import { findMissingRoofs } from "./missing.ts";
 import { readSheets } from "./sheets.ts";
@@ -16,14 +16,14 @@ const known = file.buildings
 const ground = pixelIn(readSheets("MDT"));
 const found = findMissingRoofs(known, { ground, surface: pixelIn(readSheets("MDS")), drawn: ground }, AREA);
 
-const decided = [...IS_BUILDING, ...DOUBTFUL, ...IS_PLANT];
+const decided = [...IS_BUILDING, ...LEFT_OUT, ...IS_PLANT];
 for (const id of decided) {
   if (!found.some((roof) => roof.id === id)) throw new Error(`decisions.ts has ${id}, which is not found`);
 }
 const roofs = found
   .filter(({ id }) => !IS_PLANT.has(id))
   .map(({ id, squareMetres, height, footprint }): MissingRoof => {
-    const status = IS_BUILDING.has(id) ? "added" : DOUBTFUL.has(id) ? "doubtful" : "small";
+    const status = IS_BUILDING.has(id) ? "added" : LEFT_OUT.has(id) ? "left out" : "small";
     if (status === "small" && squareMetres >= 30) throw new Error(`Look at ${id} on the photo first`);
     return { id, status, squareMetres, height, footprint };
   });
@@ -34,7 +34,7 @@ const result: MissingFile = {
 };
 writeItems("data/missing.json", result, roofs);
 
-for (const status of ["added", "doubtful", "small"] as const) {
+for (const status of ["added", "left out", "small"] as const) {
   const these = roofs.filter((roof) => roof.status === status);
   const total = these.reduce((sum, roof) => sum + roof.squareMetres, 0);
   console.log(`${status}: ${these.length} roofs, ${total} square metres.`);

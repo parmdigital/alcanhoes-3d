@@ -57,7 +57,7 @@ test("only the missing roofs that were checked on the photo are in the game", ()
   const inGame = new Set(buildings.map((b) => b.id.split("/")[0]!).filter((id) => id.startsWith("m")));
   const added = missing.filter((m) => m.status === "added");
   expect([...inGame].sort()).toEqual(added.map((m) => m.id).sort());
-  expect(added).toHaveLength(38);
+  expect(added).toHaveLength(40);
   for (const { id, footprint, squareMetres } of added) {
     expect(squareMetres).toBeGreaterThanOrEqual(30);
     const total = buildings
