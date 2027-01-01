@@ -12,7 +12,9 @@ import { createDaylight } from "./play/daylight";
 import { createDetail, DETAILS } from "./play/detail";
 import { createHereArrow } from "./play/here";
 import { listenToKeyboard } from "./play/keyboard";
+import { LOOKS } from "./play/looks";
 import { listenToDrag } from "./play/look";
+import { createPeople } from "./play/people";
 import { listenToPinch } from "./play/pinch";
 import type { Quality } from "./play/quality";
 import { canEnter, placeToLeave } from "./play/ride";
@@ -20,6 +22,7 @@ import { createShadows } from "./play/shadows";
 import { findLoop, LOOPS } from "./play/loop";
 import { createSound } from "./play/sound";
 import { createFootsteps } from "./play/steps";
+import { findStroll, STROLLS } from "./play/strolls";
 import { createTraffic } from "./play/traffic";
 import { createWalker } from "./play/walk";
 import { createCarButton } from "./ui/car-button";
@@ -37,7 +40,7 @@ import { loadVillage } from "./world/village";
 // ?world=mock opens the small invented world. ?perf shows the meter, for phones without a P key.
 // ?quality=low, medium or high keeps one level. Without it, the game chooses.
 // ?shadows=off leaves the shadows of the sun out, to compare the frame rate.
-// ?traffic=off leaves the other cars out.
+// ?traffic=off leaves the other cars out, and ?people=off the people.
 const options = new URLSearchParams(location.search);
 const isMock = options.get("world") === "mock";
 const world = await (isMock ? loadMockWorld() : loadVillage()).catch((error: unknown) => {
@@ -62,14 +65,22 @@ const loops = hasTraffic ? LOOPS.flatMap((through) => findLoop(world, through) ?
 const traffic = createTraffic(world, loops);
 const PAINTS = [0xe4e1d8, 0x3f6079, 0x4d6650, 0xb59a6a];
 const trafficModels = traffic.colliders.map((_, i) => createCarModel(PAINTS[i % PAINTS.length]));
-const movingCars = () => traffic.colliders;
 
-const car = createCar(world, carHome, movingCars);
+const hasPeople = !isMock && options.get("people") !== "off";
+const strolls = (hasPeople ? STROLLS : [])
+  .map((ends) => findStroll(world, ends))
+  .filter((line) => line !== undefined);
+const people = createPeople(world, strolls);
+const peopleModels = people.places.map((_, i) => createCharacter(world.heightAt, LOOKS[i % LOOKS.length]));
+/** What moves and is solid for the player, on foot and in the car. */
+const moving = () => [...traffic.colliders, ...people.colliders];
+
+const car = createCar(world, carHome, moving, () => people.places);
 const carModel = createCarModel();
 let carState = car.update(0, PARKED);
 /** For a person on foot, the car is as solid as a building. */
 const onFoot = { ...world, colliders: [...world.colliders, carCollider(carState)] };
-const walker = createWalker(onFoot, home, movingCars);
+const walker = createWalker(onFoot, home, moving);
 const character = createCharacter(world.heightAt);
 const keyboard = listenToKeyboard();
 
@@ -79,7 +90,8 @@ const daylight = createDaylight();
 scene.fog = daylight.fog;
 const hereArrow = createHereArrow();
 scene.add(world.object, character.object, carModel.object, hereArrow.object);
-scene.add(daylight.object, ...trafficModels.map((model) => model.object));
+scene.add(daylight.object);
+for (const model of [...trafficModels, ...peopleModels]) scene.add(model.object);
 const shadows = options.get("shadows") === "off" ? undefined : createShadows(daylight.sun);
 
 const camera = new THREE.PerspectiveCamera(60);
@@ -144,9 +156,9 @@ function enterOrLeave(): void {
   walker.placeAt({ ...place, heading: carState.heading });
 }
 
-/** Where the player can stand after getting out, also with other cars around. */
+/** Where the player can stand after getting out, also with other cars and people around. */
 function findDoor() {
-  return placeToLeave({ ...world, colliders: [...world.colliders, ...traffic.colliders] }, carState);
+  return placeToLeave({ ...world, colliders: [...world.colliders, ...moving()] }, carState);
 }
 
 /** For a player who is lost: back to where the game started, with the car as it was then. */
@@ -247,12 +259,9 @@ renderer.setAnimationLoop((timeMs) => {
     person = walker.update(seconds, isActive ? intent : STILL, look.heading);
     character.show(person);
   }
-  const others = traffic.update({
-    seconds,
-    car: carState,
-    seesAll: fromAbove,
-    ...(!driving && { person }),
-  });
+  const player = { car: carState, ...(!driving && { person }) };
+  for (const [i, other] of people.update({ seconds, ...player }).entries()) peopleModels[i]!.show(other);
+  const others = traffic.update({ seconds, seesAll: fromAbove, ...player });
   for (const [i, other] of others.entries()) trafficModels[i]!.show(other);
   sound.frame({
     seconds,

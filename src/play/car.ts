@@ -1,6 +1,6 @@
-import type { Collider, World } from "../contracts/world";
-import { CAR, createNearby, fromCar, type Placed, pushOut } from "./car-body";
-import type { WalkIntent } from "./walk";
+import type { Collider, Point, World } from "../contracts/world";
+import { CAR, createNearby, fromCar, metresFromCar, type Placed, pushOut } from "./car-body";
+import { PERSON, type WalkIntent } from "./walk";
 
 /** How the car feels. Metres, seconds and radians. */
 export const DRIVING = {
@@ -25,6 +25,11 @@ const GRAVITY = 9.8;
 // Off the roads the ground can be steeper. The car must always be able to get out again.
 const STEEPEST = 0.25;
 const TILT_SPEED = 10; // higher follows the ground faster
+/** The car stops by itself this far before a person. */
+const PERSON_GAP = 0.8;
+/** It also stops for people who stand this close to where its side passes. */
+const PERSON_BESIDE = 0.15;
+const LOOK_STEP = 0.25;
 const STEP = 1 / 60;
 // As in walk.ts: do not jump after a pause, such as a hidden tab.
 const MAX_FRAME = 0.25;
@@ -67,11 +72,15 @@ export function driveIntent({ forward, right }: WalkIntent, brake: boolean): Dri
   return { forward, right: right * Math.abs(right), brake };
 }
 
-/** `moving` gives what is solid and not always in the same place, such as the other cars. */
+/**
+ * `moving` gives what is solid and not always in the same place, such as the other cars. The car
+ * brakes by itself for `people`: nobody is ever run over.
+ */
 export function createCar(
   world: World,
   start: Placed,
   moving: () => readonly Collider[] = () => [],
+  people: () => readonly Point[] = () => [],
 ): Car {
   const nearby = createNearby(world.colliders);
   const parkedAt = ({ x, z, heading }: Placed): CarState => {
@@ -99,15 +108,10 @@ export function createCar(
   };
 
   function step(car: CarState, intent: DriveIntent): CarState {
-    const speed = nextSpeed(world, car, intent);
+    const speed = slowForPeople(car, nextSpeed(world, car, intent), people());
     const steer = nextSteer(car.steer, intent.right, speed);
 
-    // The back wheels only roll. The front ones pull the car round.
-    const turn = (speed * Math.tan(steer) * STEP) / CAR.wheelbase;
-    const back = fromCar(car, -CAR.wheelbase / 2, 0);
-    const rolled = fromCar({ ...back, heading: car.heading + turn / 2 }, speed * STEP, 0);
-    const turned = { ...rolled, heading: car.heading + turn };
-    const wanted = { ...fromCar(turned, CAR.wheelbase / 2, 0), heading: turned.heading };
+    const wanted = roll(car, steer, speed * STEP);
 
     // A car that stands still must not creep away by rounding.
     const result =
@@ -148,6 +152,53 @@ export function createCar(
       driven: mix(a.driven, b.driven),
     };
   }
+}
+
+/** Where the car is after rolling this far. The back wheels only roll, the front ones pull it round. */
+function roll(car: Placed, steer: number, metres: number): Placed {
+  const turn = (metres * Math.tan(steer)) / CAR.wheelbase;
+  const back = fromCar(car, -CAR.wheelbase / 2, 0);
+  const rolled = fromCar({ ...back, heading: car.heading + turn / 2 }, metres, 0);
+  const turned = { ...rolled, heading: car.heading + turn };
+  return { ...fromCar(turned, CAR.wheelbase / 2, 0), heading: turned.heading };
+}
+
+/** Never faster than it can still stop before the people in its way, forwards or backwards. */
+function slowForPeople(car: CarState, speed: number, people: readonly Point[]): number {
+  const way = Math.sign(speed);
+  const reach = speed ** 2 / (2 * DRIVING.brakes) + PERSON_GAP + LOOK_STEP;
+  const near = people
+    .map((person) => ({ person, now: metresFromCar(car, person) }))
+    .filter(({ now }) => now < reach + PERSON.radius);
+  if (way === 0 || near.length === 0) return speed;
+  // Next to somebody who stands close, it may still drive past or away.
+  const isHit = (place: Placed): boolean =>
+    near.some(({ person, now }) => {
+      const there = metresFromCar(place, person);
+      return there < PERSON.radius + PERSON_BESIDE && there < now - 0.01;
+    });
+  let place: Placed = car;
+  for (let metres = 0; metres <= reach; metres += LOOK_STEP) {
+    const next = roll(place, car.steer, way * LOOK_STEP);
+    if (!isHit(next)) {
+      place = next;
+      continue;
+    }
+    // Narrow it down, so that it brakes evenly and not in jerks.
+    let free = 0;
+    let hit = LOOK_STEP;
+    for (let i = 0; i < 8; i++) {
+      const middle = (free + hit) / 2;
+      if (isHit(roll(place, car.steer, way * middle))) hit = middle;
+      else free = middle;
+    }
+    const room = Math.max(0, metres + free - PERSON_GAP);
+    // It counts the metres of this step too, or the last bit would be a jerk.
+    const lost = DRIVING.brakes * STEP;
+    const most = Math.sqrt(lost ** 2 + 2 * DRIVING.brakes * room) - lost;
+    return way * Math.min(Math.abs(speed), most);
+  }
+  return speed;
 }
 
 function nextSpeed(world: World, car: CarState, { forward, brake }: DriveIntent): number {

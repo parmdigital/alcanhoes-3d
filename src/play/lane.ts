@@ -23,7 +23,7 @@ export function keepInLane(
 }
 
 /** The width of the road that this piece of a route is on, or 0. The narrowest, if it is on several. */
-function widthOf(from: Point, to: Point, roads: readonly Road[]): number {
+export function widthOf(from: Point, to: Point, roads: readonly Road[]): number {
   let narrowest = Infinity;
   for (const { width, points } of roads) {
     if (width >= narrowest) continue;
