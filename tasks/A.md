@@ -42,8 +42,9 @@ Details of each task: `docs/en/02_PLAN.md`.
 
 ### 2027-01-01, B2.5
 - Done: on a real phone the human found the game smooth, but got lost. Now a button goes back to the start after a second press, the minimap shows the start and the car, an arrow shows the player in the view from above, and two fingers zoom there (S19 is connected).
-- Not done: G2 is still open. The human has not read the frame rate on the phone, or driven up Rua Cidade de Santarém. All houses still look alike, which is the real reason to get lost: A3.1 and A4.1.
-- Next step: G2, by the human.
+- Not done: all houses still look alike, which is the real reason to get lost: A3.1 and A4.1.
+- G2 is done: the human saw 30 frames per second or more on their phone, and drove up Rua Cidade de Santarém.
+- Next step: A3.1, which needs the photos of H3.
 
 ### 2027-01-01, B2.1
 - Done: one car, parked near the start. E or a button gets in and out, the walking keys and the stick drive it, and the space bar brakes. Everything about how it feels is in `DRIVING` in `src/play/car.ts`. In the tests a driver goes along every street in both directions, and through every corner, except Beco do Forno.

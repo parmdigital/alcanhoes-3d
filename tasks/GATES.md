@@ -11,7 +11,7 @@ Só o humano edita este ficheiro, ou uma conta quando o humano lho pede no chat.
 | H4 | Landmark list and photos / Lista e fotos dos marcos | todo |
 | G0 | Contract merged / Contrato integrado | done |
 | G1 | Walk to your own house / Andar até à tua casa | done |
-| G2 | Smooth on your phone / Fluido no teu telemóvel | todo |
+| G2 | Smooth on your phone / Fluido no teu telemóvel | done |
 | G3 | A neighbour recognises it / Um vizinho reconhece | todo |
 | G4 | 20 minutes of play / 20 minutos de jogo | todo |
 | G5 | Published / Publicado | todo |
