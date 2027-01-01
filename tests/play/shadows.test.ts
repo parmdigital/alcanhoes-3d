@@ -18,7 +18,7 @@ function create() {
     sun.shadow.needsUpdate = false; // as three.js does
     return drawn;
   };
-  return { daylight, sun, show };
+  return { daylight, sun, show, shadows };
 }
 const direction = (sun: THREE.DirectionalLight) => sun.position.clone().sub(sun.target.position).normalize();
 
@@ -92,8 +92,9 @@ test("there are no shadows from above, and drawing them costs nothing at night",
   expect(show(23, { ...PLACE, x: 200 }, 1)).toBe(false);
 });
 
-test("a small step moves the shadow map by whole points, so that the edges do not shake", () => {
-  const { sun, show } = create();
+test.each(["full", "simple"] as const)("with %s detail, a small step moves the shadow map by whole points", (detail) => {
+  const { sun, show, shadows } = create();
+  shadows.setDetail(detail);
   const points = (): [number, number] => {
     const toSun = direction(sun);
     const right = new THREE.Vector3(0, 1, 0).cross(toSun).normalize();
@@ -113,4 +114,42 @@ test("the shadows fade at the edge, and the shader of three.js is changed only o
   expect(shader.match(/float edge = smoothstep/g)).toHaveLength(1);
   // It is the kind of shadow that the renderer uses by itself.
   expect(shader.indexOf("float edge")).toBeLessThan(shader.indexOf("SHADOWMAP_TYPE_VSM"));
+});
+
+test("simple shadows have fewer points and are drawn less often", () => {
+  const count = (detail: "full" | "simple"): { points: number; drawn: number } => {
+    const { sun, show, shadows } = create();
+    shadows.setDetail(detail);
+    let drawn = 0;
+    for (let i = 0; i < 30 * 60; i++) if (show(15.5 + i / 3600, PLACE)) drawn++;
+    return { points: sun.shadow.mapSize.x * sun.shadow.mapSize.y, drawn };
+  };
+  const full = count("full");
+  const simple = count("simple");
+  expect(simple.points).toBe(full.points / 4);
+  expect(simple.drawn).toBeLessThan(0.6 * full.drawn);
+});
+
+test("without shadows nothing is drawn, the light stays, and they are right at once when they return", () => {
+  const { sun, show, shadows } = create();
+  show(15.5, PLACE);
+  shadows.setDetail("off");
+  expect(sun.castShadow).toBe(false);
+  expect(show(18, { ...PLACE, x: 200 }, 1)).toBe(false);
+  const plain = createDaylight();
+  plain.show(18);
+  expect(direction(sun).distanceTo(direction(plain.sun))).toBeLessThan(1e-9);
+  shadows.setDetail("simple");
+  expect(sun.castShadow).toBe(true);
+  expect(show(18, { ...PLACE, x: 200 }, 0)).toBe(true);
+});
+
+test("another detail draws the shadows again, also when nobody moves", () => {
+  const { show, shadows } = create();
+  show(15.5, PLACE, 1);
+  for (const detail of ["simple", "full"] as const) {
+    expect(show(15.5, PLACE, 1)).toBe(false);
+    shadows.setDetail(detail);
+    expect(show(15.5, PLACE, 0)).toBe(true);
+  }
 });
