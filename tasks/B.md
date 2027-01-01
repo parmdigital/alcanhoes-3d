@@ -11,31 +11,36 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S3 | Clean building outlines | `tools/outline.ts`, `tests/world/outline.test.ts` | `npx vitest run tests/world/outline.test.ts` | Sonnet | done |
 | S4 | Minimap positions | `src/ui/minimap-view.ts`, `tests/play/minimap-view.test.ts` | `npx vitest run tests/play/minimap-view.test.ts` | Sonnet | done |
 | S5 | When a footstep sounds | `src/play/steps.ts`, `tests/play/steps.test.ts` | `npx vitest run tests/play/steps.test.ts` | Sonnet | done |
+| S6 | Ground height from a grid | `src/world/height-grid.ts`, `tests/world/height-grid.test.ts` | `npx vitest run tests/world/height-grid.test.ts` | Sonnet | todo |
+| S7 | Choose the drawing quality | `src/play/quality.ts`, `tests/play/quality.test.ts` | `npx vitest run tests/play/quality.test.ts` | Sonnet | todo |
+| S8 | Footstep sounds without recordings | `src/play/step-sound.ts`, `tests/play/step-sound.test.ts` | `npx vitest run tests/play/step-sound.test.ts` | Sonnet | todo |
 
 One task at a time, in this order. New files only, no new library, no change to `src/main.ts` or `src/contracts/`. Account A connects them later.
 
-### S3: clean building outlines
-- Goal: a pure function that takes the corners of one outline (`readonly Point[]` from `src/contracts/world.ts`, in metres) and returns a clean outline, or `undefined` if it is not usable.
-- Clean means: no repeated corners, the first corner not repeated at the end, and no corner that lies less than 5 cm from the straight line between its neighbours.
-- Not usable means: fewer than 3 corners left, an area under 4 square metres, or a coordinate that is not a finite number.
-- Keep the order and direction of the corners. Do not change the input. Do not read files: that is A1.1.
-- Done when: tests cover a closed rectangle, repeated corners, extra corners along a straight wall (also where the list starts), an L-shape that must keep its 6 corners, and each unusable case.
-- Used by A1.1.
+### S6: ground height from a grid
+- Goal: a pure function that takes a regular grid of heights and returns `heightAt(x, z)`. The grid has the `x` and `z` of its north-west corner, the spacing in metres, the number of columns and rows, and the heights row by row: west to east, then north to south.
+- It must match the ground as three.js draws it. `PlaneGeometry`, laid flat as in `src/world/mock.ts`, cuts each square into two flat triangles along the line from its south-west to its north-east corner. Use the triangle the place is in, not a smooth blend of the four corners.
+- Outside the grid, return the height at the nearest edge, as the contract says.
+- Throw a clear error if the number of heights is not columns times rows, if there are fewer than 2 columns or rows, or if a height is not a finite number.
+- Done when: tests cover the grid points, both triangles of one square, all four sides and a corner outside the grid, each error, and a bumpy grid compared with a real `PlaneGeometry` by ray casting, within 1 mm.
+- Used by A2.1.
 
-### S4: minimap positions
-- Goal: a pure function that takes a place in the world, the player's place, the width of the square map in pixels and how many metres it shows from side to side. It returns `x` and `y` in pixels from the top left corner, and whether the place is on the map.
-- The player is always in the middle. North (-z) is up and east (+x) is right, whichever way the player faces.
-- A place outside the map goes to the edge, on the straight line from the middle towards it, so that a far landmark still shows its direction.
-- It does not draw anything.
-- Done when: tests cover the player's own place, all four directions, a place exactly on the edge, and far places straight and diagonal.
-- Used by B2.2.
+### S7: choose the drawing quality
+- Goal: a small object that starts at `low`, `medium` or `high`, receives the duration of each frame in milliseconds and returns the level to use.
+- Go down one level after 3 seconds in a row with an average under 27 frames per second. Go up one level after 10 seconds in a row with an average above 55.
+- After each change, start measuring again from zero. Never go back up to a level that was already too slow, so that it does not jump back and forth.
+- Ignore frames longer than 250 ms and invalid durations: a hidden tab is not a slow device.
+- It changes nothing in the drawing. It only returns the level.
+- Done when: tests cover a steady 60, 40 and 20 frames per second from each starting level, one long pause, a slow moment that is too short to count, and a device that is fast on medium but slow on high.
+- Used by B3.3.
 
-### S5: when a footstep sounds
-- Goal: a small object that receives the metres walked so far (`walked` in `WalkState`, `src/play/walk.ts`) and the `Surface` under the feet. It returns the surface if a foot touches the ground in this frame, otherwise `undefined`.
-- One step every 0.75 m, which is half of `METRES_PER_CYCLE` in `src/play/character.ts`. Write the number with a comment that says so. Do not edit that file.
-- A long frame that covers several steps gives one sound, not several. Standing still gives none.
-- It plays no sound.
-- Done when: tests cover 10 m walked at 30 and at 144 frames per second with the same number of steps, standing still, one long frame, and a change of surface.
+### S8: footstep sounds without recordings
+- Goal: a pure function that takes a `Surface`, a sample rate and a seed, and returns the samples of one short footstep as a `Float32Array`. It is made from filtered noise, so there is no recording and no licence to check.
+- At most 0.25 s long. Every sample is between -1 and 1. It starts and ends at silence, without a click.
+- `road` and `calcada` are short and hard, `grass` and `dirt` are softer and duller. The same seed gives the same sound, and another seed a slightly different one. Do not use `Math.random`.
+- It does not play anything and does not use the Web Audio API.
+- Done when: tests cover the length at 44100 and 48000 samples per second, the limits, the silent start and end, the same and a different seed, and that `grass` has less high sound than `road`.
+- Say in the handoff that nobody has listened to it yet. Account A and the human judge the sound in B3.2.
 - Used by B3.2.
 
 ## Handoff (newest first, keep the last 3)
