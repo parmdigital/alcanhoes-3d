@@ -53,8 +53,9 @@ From the review of S23, S24 and S25. Details of each function: the handoff in `t
 
 ### 2027-01-01, B4.3b
 - Done: eight people walk up and down, each on their own part of the calçada (`src/play/strolls.ts`, `src/play/people.ts`). They never meet, never cross a road and are never where a car drives. They stop for the player, and turn back after 4 s. The car of the player brakes by itself before a person, forwards, backwards and in bends (`slowForPeople` in `src/play/car.ts`). A person is 6 draw calls now, not 8. `?people=off` leaves them out. The human saw 30 fps or more on the phone with the cars of B4.3a.
-- Not done: no real phone has been tried with the people. The braking has only been tested by numbers, not watched in the browser. No talking, no children or animals, and not fewer people at night.
-- Next step: the human looks at the frame rate on the phone. A4.1 and B4.1 wait for G3 (a neighbour recognises the village) and A4.1 also for H4 (landmark photos).
+- The human tried it on the phone with cars and people: 30 fps or more.
+- Not done: the braking has only been tested by numbers. Nobody has said yet that they watched it in the game. No talking, no children or animals, and not fewer people at night.
+- Next step: A4.1 and B4.1 wait for G3 (a neighbour recognises the village) and A4.1 also for H4 (landmark photos).
 
 ### 2027-01-01, B4.3a
 - Done: four cars drive round on two loops (`src/play/loop.ts`, `src/play/traffic.ts`). They stop for the player, the car of the player and each other, and are solid. A simulated driver makes each loop when the game loads, because no car can follow the sharp corners of the lanes. Of all 114 ways round, these two fit and never meet, so nothing has to handle two cars that meet. A car that waits 20 s goes on somewhere else, if the player is over 120 m from both places. The body of a car is one shape now (6 draw calls, not 18). `?traffic=off` leaves the cars out. S25 was reviewed: fine.
