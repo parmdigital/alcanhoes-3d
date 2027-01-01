@@ -20,32 +20,43 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S12 | Draw the minimap | `src/ui/minimap-draw.ts`, `tests/play/minimap-draw.test.ts` | `npx vitest run tests/play/minimap-draw.test.ts` | Sonnet | done |
 | S13 | Routes from anywhere on a road | `src/play/routes.ts`, `tests/play/routes.test.ts` | `npx vitest run tests/play/routes.test.ts` | Sonnet | done |
 | S14 | Moving along a route | `src/play/follow.ts`, `tests/play/follow.test.ts` | `npx vitest run tests/play/follow.test.ts` | Sonnet | done |
+| S15 | Minimap on the page | `src/ui/minimap.ts`, `tests/play/minimap.test.ts` | `npx vitest run tests/play/minimap.test.ts` | Sonnet | todo |
+| S16 | Performance meter on the page | `src/ui/perf-panel.ts`, `tests/play/perf-panel.test.ts` | `npx vitest run tests/play/perf-panel.test.ts` | Sonnet | todo |
+| S17 | Button for the view from above | `src/ui/view-button.ts`, `tests/play/view-button.test.ts` | `npx vitest run tests/play/view-button.test.ts` | Sonnet | todo |
 
-One task at a time, in this order. Only the files in the table, no new library, no change to `src/main.ts` or `src/contracts/`. Account A connects them later.
+One task at a time, in this order. Only the files in the table, no new library, no change to `src/main.ts`, `index.html` or `src/contracts/`. Account A connects them later.
 
-### S12: draw the minimap
-- Goal: a function that draws the map on a 2D canvas context it receives. It also receives the width of the square map in pixels, how many metres it shows, the roads and landmarks of the `World`, and the place and heading of the player.
-- Clear the map, then draw the background, the roads, the landmarks and the player, in this order. North is always up. The player is an arrow in the middle that turns with `heading`.
-- Roads have their real width, but at least 1 pixel. Leave out roads that are fully outside the map. Do not use `minimapPosition` for road points: it moves far points to the edge, which would bend the roads.
-- Use `minimapPosition` for landmarks. Keep the whole icon inside the map, also at the edge.
-- It does not create the canvas, touch the page or read the size of the screen.
-- Done when: tests with a small stand-in for the context cover the order, a road that crosses the map with both ends outside, a road left out, the arrow facing north and east, a landmark near and one far away, and no roads or landmarks. Leave the context settings as they were.
-- Say in the handoff that nobody has looked at it yet.
+For all three:
+- The function receives the parent element, adds its own element to it and returns what is needed to update it, as `createStickView` in `src/ui/touch.ts` does.
+- Set the look in the same file. Account A decides where on the screen it goes, so do not set a position, but return the element.
+- Text that the player sees is in European Portuguese.
+- Test with small stand-ins for the page, as in `tests/play/touch.test.ts`. Also look at it in a browser, wide and as narrow as a phone, with a temporary page that you do not commit. Say in the handoff what you saw.
+
+### S15: minimap on the page
+- Goal: a round map with the name of the street below it. It is made once from the roads and landmarks of the `World`, and updated once per frame with the place and heading of the player.
+- Use `drawMinimap` and `createStreetNames`. Do not write them again. Without a name, the line stays empty and nothing else moves.
+- About 120 CSS pixels wide, showing 150 m. Sharp on phone screens: the canvas has its CSS size times the pixel ratio, at most 2, also when the ratio changes later.
+- Draw at most 10 times per second, and not at all if the player has not moved or turned. Change the text only when the name changes.
+- It lets touches through, so that the player can still turn the view there. A small N marks north.
+- Done when: tests cover the size of the canvas at ratios 1, 2 and 3, a change of ratio, the limit of 10 per second, standing still, and a change of street name.
 - Used by B2.2.
 
-### S13: routes from anywhere on a road
-- Goal: change `between` of `createRoutes` so that a route starts and ends at the nearest place along a road, not only at a point of the road data. This is the limit you described in the handoff of S9.
-- Two places on the same piece of road give a direct route, without going to a junction and back. The points in between stay exactly as in the data.
-- Everything else stays the same: the names, the types, `undefined` when there is no connection, and the same answer to the same question.
-- Done when: tests cover the middle of a long straight road, two places on the same piece in both directions, a place nearest to an end, a start in the middle where the shorter way goes back first, and a loop. Change an old test only if it describes the old start and end, and say which ones in the pull request.
-- Used by B4.3.
+### S16: performance meter on the page
+- Goal: one small line of text with the result of `createPerfMeter`. It is updated once per frame with the time of that frame in milliseconds, as `setAnimationLoop` gives it, the draw calls and the triangles.
+- It works out the duration of the frame itself. The first frame has none.
+- Hidden at first. It has a way to show and hide it. While hidden it does not touch the page, but it goes on measuring.
+- Change the text at most 4 times per second. The numbers must not make the line jump in width. It lets touches through.
+- Done when: tests cover the first frame, the limit of 4 per second, hiding and showing, and a long pause that is not hidden or shortened.
+- Used by B2.3.
 
-### S14: moving along a route
-- Goal: a pure function or small object that takes a route (`readonly Point[]`) and the metres travelled, and returns the place and the heading there. It also gives the total length of the route.
-- Heading is in radians clockwise from north, as in the contract. It turns gradually near a corner, over at most 1 m before and 1 m after it, and always the short way round. The place stays on the line.
-- Before the start it gives the start, and after the end the end. Repeated points, a route with one point and very short pieces never give `NaN`. An empty route throws a clear error.
-- Done when: tests cover the four directions, the middle of a piece, a corner, a turn across north, both ends, a one-point route, repeated points, and a long route in steps of 1 cm without a jump in place or heading.
-- Used by B4.3.
+### S17: button for the view from above
+- Goal: a button that calls a function when it is pressed. It receives whether the view from above is open, and its text says what pressing it does: `Ver de cima` or `Voltar à rua`.
+- At least 44 by 44 CSS pixels. Readable on grass, on roofs and on the sky. The focus is visible when it is reached with the keyboard.
+- After a click it gives the focus back to the page. Otherwise, the space bar or Enter would press it again while the player walks.
+- Pressing it must not turn the view or start the walking stick under it.
+- It does not listen to the V key and does not change the camera: `src/main.ts` does that.
+- Done when: tests cover the press, both texts, the focus after a click, and that the press does not reach what is under the button.
+- Used by B2.2.
 
 ## Handoff (newest first, keep the last 3)
 
