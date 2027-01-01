@@ -41,6 +41,30 @@
       #credits a {
         color: inherit;
       }
+      /* Below the credits, which take two lines on a narrow screen. */
+      #minimap,
+      #view-button {
+        position: fixed;
+        top: calc(env(safe-area-inset-top, 0px) + 28px);
+      }
+      #minimap {
+        left: calc(env(safe-area-inset-left, 0px) + 12px);
+      }
+      #view-button {
+        right: calc(env(safe-area-inset-right, 0px) + 12px);
+      }
+      @media (max-width: 640px) {
+        #minimap,
+        #view-button {
+          top: calc(env(safe-area-inset-top, 0px) + 46px);
+        }
+      }
+      /* Under the resting stick. */
+      #perf {
+        position: fixed;
+        left: 0;
+        bottom: env(safe-area-inset-bottom, 0);
+      }
       .stick {
         display: none;
         position: fixed;

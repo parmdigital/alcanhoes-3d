@@ -25,8 +25,8 @@ Details of each task: `docs/en/02_PLAN.md`.
 | B1.2 | Third-person camera | B1.1 | Sonnet | done |
 | B1.3 | Touch controls | B1.1 | Sonnet | done |
 | B2.1 | Car | G1, A2.4 | Opus | todo |
-| B2.2 | Minimap | G1 | Sonnet | todo |
-| B2.3 | Performance meter | G1 | Sonnet | todo |
+| B2.2 | Minimap | G1 | Sonnet | done |
+| B2.3 | Performance meter | G1 | Sonnet | done |
 | B2.4 | View from above, asked by the human | G1 | Opus | done |
 | B3.1 | Sun, sky, day and night | G2 | Sonnet | todo |
 | B3.2 | Sound | G2 | Sonnet | todo |
@@ -39,6 +39,11 @@ Details of each task: `docs/en/02_PLAN.md`.
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, B2.2 and B2.3
+- Done: the minimap with the street name, the button for the view from above and the performance meter are on the screen. P shows and hides the meter. `?perf` in the address shows it from the start, for phones. The places are in `index.html`.
+- Not done: the human has not seen them on a real phone. On a phone, the view from above still has no zoom. From above, the map goes on showing where the person stands.
+- Next step: B2.1, then G2.
+
 ### 2027-01-01, A2.4
 - Done: all 23 roads have a measured centre line and width, in `data/road-corrections.json`. `npm run map` applies them, and stops if the map has changed. `npm run buildings` cuts away the parts of outlines that are on a road (`tools/trim.ts`), because many outlines on the map reach over the street. 594 buildings now.
 - Not done: the car park and the squares are still grass. Each road has one width, so it can be narrower or wider in places. Two roads meet 3 m outside the area, so the game joins them on its edge, at -90, -249.9.
@@ -48,11 +53,6 @@ Details of each task: `docs/en/02_PLAN.md`.
 - Done: V opens and closes a view from above. Drag turns it, the wheel zooms, and the walking keys move it while the person stands still.
 - Not done: no button for phones, and nothing on the screen tells the player about the key.
 - Next step: B2.2 can add the button next to the minimap.
-
-### 2027-01-01, A2.3
-- Done: `npm run missing` lists the roofs of the LiDAR that are not on the map, in `data/missing.json`. 40 were checked on the aerial photo and are in the game, so it now has 601 buildings. Decisions by people are in `tools/decisions.ts`.
-- Not done: the human left out `m-35,151` and `m45,129`. 62 roofs under 30 square metres are only on the list.
-- Next step: correct the roads with the aerial photo before B2.1. Some are drawn a few metres off, so 8 added buildings touch the edge of a road. The closest is `m28,113`, 0.69 m from the centre line of Rua Franscisco Pepino Tomás do Coito. A car could already not reach about 186 m of road, mostly there and around Beco do Forno, and `w154734631` is not joined to the others.
 
 ### YYYY-MM-DD, task ID
 - Done:
