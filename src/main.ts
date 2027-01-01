@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { BIRD_PITCH, createBirdCamera, listenToKey, listenToWheel } from "./play/bird";
 import { createFollowCamera } from "./play/camera";
 import { createCharacter } from "./play/character";
 import { listenToKeyboard } from "./play/keyboard";
@@ -30,7 +31,7 @@ const sun = new THREE.DirectionalLight(0xffffff, 2.5);
 sun.position.set(60, 100, 40);
 scene.add(world.object, character.object, sun, new THREE.HemisphereLight(0xffffff, 0x8a9a5b, 1));
 
-const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 1000);
+const camera = new THREE.PerspectiveCamera(60);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 const canvas = renderer.domElement;
 document.body.append(canvas);
@@ -45,22 +46,66 @@ function resize(): void {
 window.addEventListener("resize", resize);
 resize();
 
-const look = listenToDrag(canvas, start.heading, (event) => isForStick(event, canvas));
+let fromAbove = false;
+const look = listenToDrag(
+  canvas,
+  start.heading,
+  (event) => fromAbove || isForStick(event, canvas),
+);
+const birdLook = listenToDrag(
+  canvas,
+  start.heading,
+  (event) => !fromAbove || isForStick(event, canvas),
+  1,
+  BIRD_PITCH,
+);
 const readStick = listenToStick(canvas, createStickView(document.body));
 const followCamera = createFollowCamera(world);
+const birdCamera = createBirdCamera(world);
+listenToWheel(canvas, () => fromAbove, birdCamera.zoom);
+
+const STILL = { forward: 0, right: 0, run: false };
+let person = walker.update(0, STILL, start.heading);
+
+listenToKey("KeyV", () => {
+  fromAbove = !fromAbove;
+  if (!fromAbove) return;
+  birdCamera.centre(person);
+  birdLook.heading = look.heading;
+});
+
+/** What is closer than `near` or further than `far` is not drawn. */
+function setRange(near: number, far: number): void {
+  if (camera.near === near && camera.far === far) return;
+  camera.near = near;
+  camera.far = far;
+  camera.updateProjectionMatrix();
+}
 
 let lastTime: number | undefined;
 renderer.setAnimationLoop((timeMs) => {
   const seconds = (timeMs - (lastTime ?? timeMs)) / 1000;
   lastTime = timeMs;
 
-  const person = walker.update(seconds, readStick() ?? readKeyboard(), look.heading);
+  const intent = readStick() ?? readKeyboard();
+  person = walker.update(seconds, fromAbove ? STILL : intent, look.heading);
   character.show(person);
-  world.update(person.x, person.z);
 
-  const view = followCamera.update(seconds, person, look);
-  character.object.visible = view.showPerson;
-  camera.position.set(view.x, view.y, view.z);
-  camera.lookAt(person.x, view.targetY, person.z);
+  if (fromAbove) {
+    const view = birdCamera.update(seconds, intent, birdLook);
+    world.update(view.target.x, view.target.z);
+    character.object.visible = true;
+    // Roads are only 3 cm above the ground. With a small `near` they would flicker from far away.
+    setRange(view.distance / 50, 3000);
+    camera.position.set(view.x, view.y, view.z);
+    camera.lookAt(view.target.x, view.target.y, view.target.z);
+  } else {
+    const view = followCamera.update(seconds, person, look);
+    world.update(person.x, person.z);
+    character.object.visible = view.showPerson;
+    setRange(0.1, 1000);
+    camera.position.set(view.x, view.y, view.z);
+    camera.lookAt(person.x, view.targetY, person.z);
+  }
   renderer.render(scene, camera);
 });

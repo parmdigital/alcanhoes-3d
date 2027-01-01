@@ -26,6 +26,7 @@ Details of each task: `docs/en/02_PLAN.md`.
 | B2.1 | Car | G1 | Opus | todo |
 | B2.2 | Minimap | G1 | Sonnet | todo |
 | B2.3 | Performance meter | G1 | Sonnet | todo |
+| B2.4 | View from above, asked by the human | G1 | Opus | done |
 | B3.1 | Sun, sky, day and night | G2 | Sonnet | todo |
 | B3.2 | Sound | G2 | Sonnet | todo |
 | B3.3 | Quality settings | B2.3, B3.1 | Sonnet | todo |
@@ -36,6 +37,11 @@ Details of each task: `docs/en/02_PLAN.md`.
 | B5.2 | Credits and privacy check | B5.1 | Opus | todo |
 
 ## Handoff (newest first, keep the last 3)
+
+### 2027-01-01, B2.4
+- Done: V opens and closes a view from above. Drag turns it, the wheel zooms, and the walking keys move it while the person stands still.
+- Not done: no button for phones, and nothing on the screen tells the player about the key.
+- Next step: B2.2 can add the button next to the minimap.
 
 ### 2027-01-01, A2.3
 - Done: `npm run missing` lists the roofs of the LiDAR that are not on the map, in `data/missing.json`. 40 were checked on the aerial photo and are in the game, so it now has 601 buildings. Decisions by people are in `tools/decisions.ts`.
