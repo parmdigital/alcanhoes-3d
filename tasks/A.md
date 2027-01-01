@@ -5,7 +5,7 @@ Details of each task: `docs/en/02_PLAN.md`.
 
 | ID | Task | Needs | Model | Status |
 |---|---|---|---|---|
-| A0.1 | Repo skeleton, scripts, CI | - | Sonnet | todo |
+| A0.1 | Repo skeleton, scripts, CI | - | Sonnet | done |
 | A0.2 | World contract and mock world | A0.1 | Opus | todo |
 | A1.1 | Streets and buildings converter | G0, H1 | Sonnet | todo |
 | A1.2 | Roads and plain buildings | A1.1 | Sonnet | todo |
@@ -21,6 +21,11 @@ Details of each task: `docs/en/02_PLAN.md`.
 | A5.1 | Compress models and textures | G4 | Sonnet | todo |
 
 ## Handoff (newest first, keep the last 3)
+
+### 2027-01-01, A0.1
+- Done: Vite, TypeScript, three.js, Vitest, `npm run check`, CI on every pull request. Placeholder scene in `src/scene.ts`.
+- Not done: CI is not yet a required check on `main`. The human has to approve that.
+- Next step: A0.2. The human confirms the village centre first.
 
 ### YYYY-MM-DD, task ID
 - Done:
