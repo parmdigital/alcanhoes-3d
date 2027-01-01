@@ -44,8 +44,10 @@ export function isInArea(outline: readonly Point[], area: Bounds): boolean {
   return outline.some((a, i) => clip(a, outline[(i + 1) % outline.length]!, area) !== undefined);
 }
 
-/** Distance between a line and an outline. 0 if the line goes through it. */
+/** Distance between a line and an outline. 0 if any part of the line is inside it. */
 export function distanceBetween(line: readonly Point[], outline: readonly Point[]): number {
+  // Without a side in between, all of the line is inside or none of it.
+  if (isInside(line[0]!, outline)) return 0;
   let nearest = Infinity;
   for (let i = 1; i < line.length; i++) {
     const a = line[i - 1]!;
@@ -58,6 +60,15 @@ export function distanceBetween(line: readonly Point[], outline: readonly Point[
     });
   }
   return nearest;
+}
+
+export function isInside(p: Point, outline: readonly Point[]): boolean {
+  let inside = false;
+  outline.forEach((a, i) => {
+    const b = outline[(i + 1) % outline.length]!;
+    if (a.z > p.z !== b.z > p.z && p.x < a.x + ((b.x - a.x) * (p.z - a.z)) / (b.z - a.z)) inside = !inside;
+  });
+  return inside;
 }
 
 function side(a: Point, b: Point, p: Point): boolean {

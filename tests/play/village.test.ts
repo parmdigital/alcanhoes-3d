@@ -30,9 +30,24 @@ function gap({ footprint }: Collider, p: Point): number {
   return inside ? -nearest : nearest;
 }
 
+const boxes = new Map(
+  village.colliders.map((c) => {
+    const xs = c.footprint.map((p) => p.x);
+    const zs = c.footprint.map((p) => p.z);
+    return [c, { x1: Math.min(...xs), x2: Math.max(...xs), z1: Math.min(...zs), z2: Math.max(...zs) }];
+  }),
+);
+
+/** Looks at the box around the building first, to keep the tests fast. */
+function isCloser(c: Collider, p: Point, metres: number): boolean {
+  const { x1, x2, z1, z2 } = boxes.get(c)!;
+  if (p.x < x1 - metres || p.x > x2 + metres || p.z < z1 - metres || p.z > z2 + metres) return false;
+  return gap(c, p) < metres;
+}
+
 /** Only the buildings close to a place, to keep the tests fast. */
 function around(p: Point, distance: number): World {
-  return { ...village, colliders: village.colliders.filter((c) => gap(c, p) < distance) };
+  return { ...village, colliders: village.colliders.filter((c) => isCloser(c, p, distance)) };
 }
 
 /** Free places at 1.5 m from each side of a building, with the heading towards it. */
@@ -46,7 +61,7 @@ function approaches({ footprint }: Collider): (Point & { heading: number })[] {
       const z = (side * (b.x - a.x)) / length;
       const p = { x: (a.x + b.x) / 2 + x * 1.5, z: (a.z + b.z) / 2 + z * 1.5 };
       if (p.x < minX + 1 || p.x > maxX - 1 || p.z < minZ + 1 || p.z > maxZ - 1) return [];
-      if (village.colliders.some((c) => gap(c, p) < PERSON.radius + 0.01)) return [];
+      if (village.colliders.some((c) => isCloser(c, p, PERSON.radius + 0.01))) return [];
       return [{ ...p, heading: Math.atan2(-x, z) }];
     });
   });
@@ -73,11 +88,10 @@ test("running at any of the buildings ends at its wall", () => {
     if (starts.length > 0 && !touched) notReached.push(building.id);
   }
   expect(entered).toEqual([]);
-  // The only free place next to this one is a corner that another building closes off.
-  expect(notReached).toEqual(["b23,220/1"]);
+  expect(notReached).toEqual([]);
   // The others are closed in by their neighbours, or are on the edge of the area.
-  expect(village.colliders).toHaveLength(601);
-  expect(tested).toBe(571);
+  expect(village.colliders).toHaveLength(594);
+  expect(tested).toBe(564);
 });
 
 test("the camera is never in a building, with the back to any wall", () => {
@@ -121,8 +135,6 @@ test("on all streets the camera stays above the ground, and the feet on it", () 
       const heading = Math.atan2(b.x - a.x, a.z - b.z);
       for (let d = 0; d < length; d += 2) {
         const p = { x: a.x + ((b.x - a.x) * d) / length, z: a.z + ((b.z - a.z) * d) / length };
-        // Some roads still pass under a building, where nobody can stand.
-        if (village.colliders.some((c) => gap(c, p) < PERSON.radius)) continue;
         metres += 2;
         const world = around(p, 8);
         const person = createWalker(world, { ...p, heading }).update(

@@ -50,6 +50,7 @@
 | A2.1 | Terreno a partir do modelo do solo do LiDAR | Alturas com erro até 0,5 m em 10 pontos de teste |
 | A2.2 | Altura dos edifícios (superfície menos solo) e telhados simples | Nenhuma casa a flutuar ou enterrada |
 | A2.3 | Comparar os contornos do mapa com o LiDAR e listar edifícios em falta | Lista entregue a ti |
+| A2.4 | Corrigir as ruas com o LiDAR e a fotografia aérea | Nenhuma casa em cima de uma rua, e um carro cabe em todas menos nos becos verdadeiros |
 | B2.1 | Um carro: entrar, conduzir, travar, sair | Sobe a encosta do mundo falso |
 | B2.2 | Minimapa com norte e marcos | A posição está certa |
 | B2.3 | Medidor no ecrã: imagens por segundo, chamadas de desenho, triângulos | Funciona no telemóvel |
