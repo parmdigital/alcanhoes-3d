@@ -1,6 +1,6 @@
 import { beforeAll, expect, test } from "vitest";
 import type { Collider, Point, World } from "../../src/contracts/world";
-import { CLEARANCE, createFollowCamera, EYE_HEIGHT, FULL_DISTANCE } from "../../src/play/camera";
+import { BEHIND_CAR, CLEARANCE, createFollowCamera, EYE_HEIGHT, FULL_DISTANCE } from "../../src/play/camera";
 import { PERSON } from "../../src/play/walk";
 import { loadMockWorld } from "../../src/world/mock";
 
@@ -114,6 +114,19 @@ test("with the back against a wall the person is not drawn", () => {
   const camera = createFollowCamera(flatWorld(wall));
   const view = camera.update(1 / 60, { x: 0, y: 0, z: 2 - PERSON.radius }, north);
   expect(view.showPerson).toBe(false);
+});
+
+test("a new list of colliders counts at once, such as when a car has moved", () => {
+  const changing = { ...flatWorld() };
+  const camera = createFollowCamera(changing);
+  expect(camera.update(1 / 60, { x: 0, y: 0, z: 0 }, north).z).toBeCloseTo(FULL_DISTANCE);
+  Object.assign(changing, { colliders: [wall] });
+  expect(camera.update(1 / 60, { x: 0, y: 0, z: 0 }, north).z).toBeCloseTo(2 - CLEARANCE, 2);
+});
+
+test("behind a car it keeps further away", () => {
+  const view = createFollowCamera(flatWorld(), BEHIND_CAR).update(1 / 60, { x: 0, y: 0, z: 0 }, north);
+  expect(view.z).toBeCloseTo(BEHIND_CAR.distance);
 });
 
 test("the camera looks over a low wall", () => {

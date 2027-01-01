@@ -1,10 +1,16 @@
 import * as THREE from "three";
 import { BIRD_PITCH, createBirdCamera, listenToKey, listenToWheel } from "./play/bird";
-import { createFollowCamera } from "./play/camera";
+import { BEHIND_CAR, createFollowCamera } from "./play/camera";
+import { createCar, driveIntent, PARKED } from "./play/car";
+import { carCollider } from "./play/car-body";
+import { createCarModel } from "./play/car-model";
 import { createCharacter } from "./play/character";
+import { createChase } from "./play/chase";
 import { listenToKeyboard } from "./play/keyboard";
 import { listenToDrag } from "./play/look";
+import { canEnter, placeToLeave } from "./play/ride";
 import { createWalker } from "./play/walk";
+import { createCarButton } from "./ui/car-button";
 import { createMinimap } from "./ui/minimap";
 import { createPerfPanel } from "./ui/perf-panel";
 import { createStickView, isForStick, listenToStick } from "./ui/touch";
@@ -23,17 +29,24 @@ const world = await (isMock ? loadMockWorld() : loadVillage()).catch((error: unk
 document.querySelector<HTMLElement>("#credits")!.hidden = isMock;
 
 const start = world.spawnPoints.find((spawn) => spawn.kind === "player");
-if (!start) throw new Error("the world has no starting point for the player");
+const carStart = world.spawnPoints.find((spawn) => spawn.kind === "car");
+if (!start || !carStart) throw new Error("the world has no starting point for the player or the car");
 
-const walker = createWalker(world, start);
+const car = createCar(world, carStart);
+const carModel = createCarModel();
+let carState = car.update(0, PARKED);
+/** For a person on foot, the car is as solid as a building. */
+const onFoot = { ...world, colliders: [...world.colliders, carCollider(carState)] };
+const walker = createWalker(onFoot, start);
 const character = createCharacter();
-const readKeyboard = listenToKeyboard();
+const keyboard = listenToKeyboard();
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xbfdcf0);
 const sun = new THREE.DirectionalLight(0xffffff, 2.5);
 sun.position.set(60, 100, 40);
-scene.add(world.object, character.object, sun, new THREE.HemisphereLight(0xffffff, 0x8a9a5b, 1));
+scene.add(world.object, character.object, carModel.object);
+scene.add(sun, new THREE.HemisphereLight(0xffffff, 0x8a9a5b, 1));
 
 const camera = new THREE.PerspectiveCamera(60);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -64,12 +77,32 @@ const birdLook = listenToDrag(
   BIRD_PITCH,
 );
 const readStick = listenToStick(canvas, createStickView(document.body));
-const followCamera = createFollowCamera(world);
+const followCamera = createFollowCamera(onFoot);
+const carCamera = createFollowCamera(world, BEHIND_CAR);
+const chase = createChase();
 const birdCamera = createBirdCamera(world);
 listenToWheel(canvas, () => fromAbove, birdCamera.zoom);
 
 const STILL = { forward: 0, right: 0, run: false };
 let person = walker.update(0, STILL, start.heading);
+let driving = false;
+
+function enterOrLeave(): void {
+  if (fromAbove) return;
+  if (!driving) {
+    driving = canEnter(carState, person);
+    return;
+  }
+  const place = placeToLeave(world, carState);
+  if (!place) return;
+  driving = false;
+  onFoot.colliders = [...world.colliders, carCollider(carState)];
+  walker.placeAt({ ...place, heading: carState.heading });
+}
+listenToKey("KeyE", enterOrLeave);
+const hasKeyboard = window.matchMedia("(pointer: fine)").matches;
+const carButton = createCarButton(document.body, enterOrLeave, hasKeyboard ? "E" : undefined);
+carButton.element.id = "car-button";
 
 // Their places on the screen are in index.html.
 const minimap = createMinimap(document.body, world);
@@ -84,7 +117,7 @@ function switchView(): void {
   fromAbove = !fromAbove;
   viewButton.setOpen(fromAbove);
   if (!fromAbove) return;
-  birdCamera.centre(person);
+  birdCamera.centre(driving ? carState : person);
   birdLook.heading = look.heading;
 }
 listenToKey("KeyV", switchView);
@@ -104,34 +137,49 @@ function setRange(near: number, far: number): void {
   camera.updateProjectionMatrix();
 }
 
+function showCarButton(): void {
+  const canLeave = driving && placeToLeave(world, carState) !== undefined;
+  const action = canLeave ? "leave" : !driving && canEnter(carState, person) ? "enter" : undefined;
+  carButton.show(fromAbove ? undefined : action);
+}
+
 let lastTime: number | undefined;
 renderer.setAnimationLoop((timeMs) => {
   const seconds = (timeMs - (lastTime ?? timeMs)) / 1000;
   lastTime = timeMs;
 
-  const intent = readStick() ?? readKeyboard();
-  person = walker.update(seconds, fromAbove ? STILL : intent, look.heading);
-  character.show(person);
+  const intent = readStick() ?? keyboard.walk();
+  const isActive = !fromAbove;
+  const drive = driving && isActive ? driveIntent(intent, keyboard.isHeld("Space")) : PARKED;
+  carState = car.update(seconds, drive);
+  carModel.show(carState);
+  if (!driving) {
+    person = walker.update(seconds, isActive ? intent : STILL, look.heading);
+    character.show(person);
+  }
+  showCarButton();
 
   if (fromAbove) {
     const view = birdCamera.update(seconds, intent, birdLook);
     world.update(view.target.x, view.target.z);
-    character.object.visible = true;
+    character.object.visible = !driving;
     // Roads are only 3 cm above the ground. With a small `near` they would flicker from far away.
     setRange(view.distance / 50, 3000);
     camera.position.set(view.x, view.y, view.z);
     camera.lookAt(view.target.x, view.target.y, view.target.z);
   } else {
-    const view = followCamera.update(seconds, person, look);
-    world.update(person.x, person.z);
-    character.object.visible = view.showPerson;
+    if (driving) chase.update(seconds, look, carState);
+    const followed = driving ? carState : person;
+    const view = (driving ? carCamera : followCamera).update(seconds, followed, look);
+    world.update(followed.x, followed.z);
+    character.object.visible = !driving && view.showPerson;
     setRange(0.1, 1000);
     camera.position.set(view.x, view.y, view.z);
-    camera.lookAt(person.x, view.targetY, person.z);
+    camera.lookAt(followed.x, view.targetY, followed.z);
   }
   renderer.render(scene, camera);
 
-  minimap.update(timeMs, person);
+  minimap.update(timeMs, driving ? carState : person);
   const { calls, triangles } = renderer.info.render;
   perfPanel.update(timeMs, calls, triangles);
 });

@@ -59,6 +59,8 @@ export function createVillage(
     spawnPoints: [
       // On Rua Paulino da Cunha e Silva, next to the centre, looking along the street.
       { id: "start", kind: "player", x: 3, z: -7.6, heading: -0.38 },
+      // Parked on the right of the same street, a few steps ahead.
+      { id: "car", kind: "car", x: 3.71, z: -16.4, heading: -0.536 },
     ],
     landmarks: [], // A4.1 and A4.2
     roads,

@@ -29,6 +29,8 @@ export interface WalkState extends Point {
 export interface Walker {
   /** Moves for `seconds` and returns where to draw the person. */
   update(seconds: number, intent: WalkIntent, viewHeading: number): WalkState;
+  /** Puts the person somewhere else at once, such as next to a car. */
+  placeAt(place: Point & { heading: number }): void;
 }
 
 export function createWalker(world: World, start: Point & { heading: number }): Walker {
@@ -52,6 +54,9 @@ export function createWalker(world: World, start: Point & { heading: number }): 
         waiting -= STEP;
       }
       return between(world, previous, current, waiting / STEP);
+    },
+    placeAt({ x, z, heading }) {
+      previous = current = { x, y: world.heightAt(x, z), z, heading, walked: current.walked };
     },
   };
 }

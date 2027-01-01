@@ -1,4 +1,4 @@
-import type { Point, World } from "../contracts/world";
+import type { Collider, Point, World } from "../contracts/world";
 import { isFree } from "./collide";
 import type { Look } from "./look";
 
@@ -6,6 +6,14 @@ export const FULL_DISTANCE = 5;
 export const EYE_HEIGHT = 1.5;
 /** Room kept around the camera. It must be less than the radius of a person. */
 export const CLEARANCE = 0.25;
+
+/** How far behind, and how high above the ground it looks. */
+export interface CameraShape {
+  readonly distance: number;
+  readonly eyes: number;
+}
+export const BEHIND_PERSON: CameraShape = { distance: FULL_DISTANCE, eyes: EYE_HEIGHT };
+export const BEHIND_CAR: CameraShape = { distance: 7.5, eyes: 1.8 };
 
 const SEARCH_STEP = 0.1;
 const RETURN_SPEED = 3; // higher is faster
@@ -23,20 +31,22 @@ export interface FollowCamera {
   update(seconds: number, person: Point & { y: number }, look: Look): CameraView;
 }
 
-export function createFollowCamera(world: World): FollowCamera {
-  const reach = FULL_DISTANCE + CLEARANCE;
-  const buildings = world.colliders.map((collider) => ({
-    collider,
-    minX: Math.min(...collider.footprint.map((p) => p.x)) - reach,
-    maxX: Math.max(...collider.footprint.map((p) => p.x)) + reach,
-    minZ: Math.min(...collider.footprint.map((p) => p.z)) - reach,
-    maxZ: Math.max(...collider.footprint.map((p) => p.z)) + reach,
-  }));
-  let distance = FULL_DISTANCE;
+/** `world.colliders` may become another list later, for example when a car has moved. */
+export function createFollowCamera(
+  world: Pick<World, "colliders" | "heightAt">,
+  shape = BEHIND_PERSON,
+): FollowCamera {
+  let known = world.colliders;
+  let buildings = withBoxes(known, shape.distance + CLEARANCE);
+  let distance = shape.distance;
 
   return {
     update(seconds, person, look) {
-      const eyes = person.y + EYE_HEIGHT;
+      if (known !== world.colliders) {
+        known = world.colliders;
+        buildings = withBoxes(known, shape.distance + CLEARANCE);
+      }
+      const eyes = person.y + shape.eyes;
       const flat = Math.cos(look.pitch);
       const at = (d: number): Point & { y: number } => ({
         x: person.x - Math.sin(look.heading) * flat * d,
@@ -47,7 +57,7 @@ export function createFollowCamera(world: World): FollowCamera {
       const near = buildings
         .filter((b) => person.x > b.minX && person.x < b.maxX && person.z > b.minZ && person.z < b.maxZ)
         .map((b) => b.collider);
-      const allowed = freeDistance((d) => {
+      const allowed = freeDistance(shape.distance, (d) => {
         const p = at(d);
         return (
           p.y - CLEARANCE >= world.heightAt(p.x, p.z) &&
@@ -65,9 +75,20 @@ export function createFollowCamera(world: World): FollowCamera {
   };
 }
 
+/** With the box from which the camera can reach each one. */
+function withBoxes(colliders: readonly Collider[], reach: number) {
+  return colliders.map((collider) => ({
+    collider,
+    minX: Math.min(...collider.footprint.map((p) => p.x)) - reach,
+    maxX: Math.max(...collider.footprint.map((p) => p.x)) + reach,
+    minZ: Math.min(...collider.footprint.map((p) => p.z)) - reach,
+    maxZ: Math.max(...collider.footprint.map((p) => p.z)) + reach,
+  }));
+}
+
 /** How far back the camera can go before something is in the way. */
-function freeDistance(free: (distance: number) => boolean): number {
-  const steps = Math.round(FULL_DISTANCE / SEARCH_STEP);
+function freeDistance(full: number, free: (distance: number) => boolean): number {
+  const steps = Math.round(full / SEARCH_STEP);
   for (let i = 1; i <= steps; i++) {
     if (free(i * SEARCH_STEP)) continue;
     // Narrow it down, so that the camera glides along a wall instead of jumping in steps.
@@ -80,5 +101,5 @@ function freeDistance(free: (distance: number) => boolean): number {
     }
     return clear;
   }
-  return FULL_DISTANCE;
+  return full;
 }
