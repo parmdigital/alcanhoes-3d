@@ -9,7 +9,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S1 | Sun position over the village | `src/play/sun.ts`, `tests/play/sun.test.ts` | `npx vitest run tests/play/sun.test.ts` | Sonnet | done |
 | S2 | Performance meter text | `src/ui/perf.ts`, `tests/play/perf.test.ts` | `npx vitest run tests/play/perf.test.ts` | Sonnet | done |
 | S3 | Clean building outlines | `tools/outline.ts`, `tests/world/outline.test.ts` | `npx vitest run tests/world/outline.test.ts` | Sonnet | done |
-| S4 | Minimap positions | `src/ui/minimap-view.ts`, `tests/play/minimap-view.test.ts` | `npx vitest run tests/play/minimap-view.test.ts` | Sonnet | todo |
+| S4 | Minimap positions | `src/ui/minimap-view.ts`, `tests/play/minimap-view.test.ts` | `npx vitest run tests/play/minimap-view.test.ts` | Sonnet | done |
 | S5 | When a footstep sounds | `src/play/steps.ts`, `tests/play/steps.test.ts` | `npx vitest run tests/play/steps.test.ts` | Sonnet | todo |
 
 One task at a time, in this order. New files only, no new library, no change to `src/main.ts` or `src/contracts/`. Account A connects them later.
@@ -40,6 +40,11 @@ One task at a time, in this order. New files only, no new library, no change to 
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, S4
+- Done: `minimapPosition(place, player, widthPixels, widthMetres)` in `src/ui/minimap-view.ts` returns `{ x, y, onMap }`.
+- Not done: nothing is drawn; that is B2.2.
+- Account A needs to know: a place exactly on the edge counts as on the map. Far places land exactly on the edge, so an icon drawn there is half outside unless the drawing leaves a margin.
+
 ### 2027-01-01, S3
 - Done: `cleanOutline(corners)` in `tools/outline.ts` returns the clean outline or `undefined`.
 - Not done: outlines that cross themselves are not detected.
@@ -49,11 +54,6 @@ One task at a time, in this order. New files only, no new library, no change to 
 - Done: `sunPosition(date)` in `src/play/sun.ts` returns `{ height, heading }` in radians. Checked against NASA JPL Horizons.
 - Not done: no light or sky; that is B3.1. The bending of light by the air is ignored (about half a degree at sunset).
 - Account A needs to know: height is negative at night. In game axes, the direction towards the sun is x = cos(height) * sin(heading), y = sin(height), z = -cos(height) * cos(heading).
-
-### 2027-01-01, S2
-- Done: `createPerfMeter()` in `src/ui/perf.ts`. Call `frame(durationMs, drawCalls, triangles)` once per frame and `text()` when the line on screen is refreshed.
-- Not done: nothing is connected to the page; that is B2.3.
-- Account A needs to know: durations are in milliseconds. Pass the real time between frames, not a value already capped for the movement, or pauses will not show. Missing data shows as `--`.
 
 ### YYYY-MM-DD, task ID
 - Done:
