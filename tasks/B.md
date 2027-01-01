@@ -21,7 +21,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S13 | Routes from anywhere on a road | `src/play/routes.ts`, `tests/play/routes.test.ts` | `npx vitest run tests/play/routes.test.ts` | Sonnet | done |
 | S14 | Moving along a route | `src/play/follow.ts`, `tests/play/follow.test.ts` | `npx vitest run tests/play/follow.test.ts` | Sonnet | done |
 | S15 | Minimap on the page | `src/ui/minimap.ts`, `tests/play/minimap.test.ts` | `npx vitest run tests/play/minimap.test.ts` | Sonnet | done |
-| S16 | Performance meter on the page | `src/ui/perf-panel.ts`, `tests/play/perf-panel.test.ts` | `npx vitest run tests/play/perf-panel.test.ts` | Sonnet | todo |
+| S16 | Performance meter on the page | `src/ui/perf-panel.ts`, `tests/play/perf-panel.test.ts` | `npx vitest run tests/play/perf-panel.test.ts` | Sonnet | done |
 | S17 | Button for the view from above | `src/ui/view-button.ts`, `tests/play/view-button.test.ts` | `npx vitest run tests/play/view-button.test.ts` | Sonnet | todo |
 
 One task at a time, in this order. Only the files in the table, no new library, no change to `src/main.ts`, `index.html` or `src/contracts/`. Account A connects them later.
@@ -60,6 +60,12 @@ For all three:
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, S16
+- Done: `createPerfPanel(parent)` in `src/ui/perf-panel.ts` returns `{ element, setVisible(visible), update(timeMs, drawCalls, triangles) }`. It is hidden at first.
+- Not done: it is not in the game yet. Account A chooses its place and the key that shows it.
+- What I saw, over the real village in Edge, at 360 x 640 and 1100 x 620: one line of 296 x 21 CSS pixels that fits on the phone and keeps its width while the numbers change. A touch on it reaches the game.
+- Account A needs to know: call `update` in every frame, also while hidden, after `renderer.render`, with `renderer.info.render.calls` and `.triangles`. `perf.ts` gives its text in English, so the panel writes the same numbers in Portuguese; if the order of the text in `perf.ts` changes, change `PARTS` too.
+
 ### 2027-01-01, S15
 - Done: `createMinimap(parent, world)` in `src/ui/minimap.ts` returns `{ element, update(timeMs, player) }`. Give `update` the time of `setAnimationLoop`.
 - Not done: it is not in the game yet. Account A chooses its place.
@@ -70,11 +76,6 @@ For all three:
 - Done: `createFollower(route)` in `src/play/follow.ts` gives `metres` and `at(travelled)`, which returns `{ x, z, heading }`.
 - Not done: nobody moves in the game yet; that is B4.3.
 - Account A needs to know: `heading` goes from 0 up to 2 PI, so it can go from almost 2 PI to 0 between two frames. That is fine for turning a model, but mix two headings only the short way round. The place follows the centre line of the road: keeping to one side is for B4.3. A route with one point has heading 0.
-
-### 2027-01-01, S13
-- Done: `between` in `src/play/routes.ts` now starts and ends at the nearest place along a road. The names and types are the same.
-- Not done: one-way streets, which are not in the contract yet.
-- Account A needs to know: the route starts on the centre line of the road, not where the person stands, so they still have to walk there. The first and last steps can be very short.
 
 ### YYYY-MM-DD, task ID
 - Done:
