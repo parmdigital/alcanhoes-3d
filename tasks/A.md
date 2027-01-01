@@ -53,8 +53,8 @@ From the review of S23, S24 and S25. Details of each function: the handoff in `t
 
 ### 2027-01-01, B4.3b
 - Done: eight people walk up and down, each on their own part of the calçada (`src/play/strolls.ts`, `src/play/people.ts`). They never meet, never cross a road and are never where a car drives. They stop for the player, and turn back after 4 s. The car of the player brakes by itself before a person, forwards, backwards and in bends (`slowForPeople` in `src/play/car.ts`). A person is 6 draw calls now, not 8. `?people=off` leaves them out. The human saw 30 fps or more on the phone with the cars of B4.3a.
-- The human tried it on the phone with cars and people: 30 fps or more.
-- Not done: the braking has only been tested by numbers. Nobody has said yet that they watched it in the game. No talking, no children or animals, and not fewer people at night.
+- The human tried it on the phone with cars and people: 30 fps or more, and the car brakes before a person.
+- Not done: no talking, no children or animals, and not fewer people at night.
 - Next step: A4.1 and B4.1 wait for G3 (a neighbour recognises the village) and A4.1 also for H4 (landmark photos).
 
 ### 2027-01-01, B4.3a
