@@ -42,7 +42,7 @@ export function drawGround({ grid, heightAt }: Terrain): THREE.Mesh {
   }
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
-  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: 0x8a9a5b }));
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ color: 0x8a9a5b }));
   mesh.name = "ground";
   return mesh;
 }

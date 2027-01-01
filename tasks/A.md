@@ -15,7 +15,8 @@ Details of each task: `docs/en/02_PLAN.md`.
 | A2.3 | Missing buildings report | A2.2 | Sonnet | done |
 | A2.4 | Correct the roads with LiDAR and photo | A2.3 | Opus | done |
 | A3.1 | Facade materials | G2, H3 | Sonnet | done |
-| A3.2 | Roof tiles, calçada, walls | A3.1 | Sonnet | todo |
+| A3.2a | Roof tiles, eaves and calçada | A3.1 | Opus | done |
+| A3.2b | Garden walls | A3.2a | Opus | todo |
 | A3.3 | Trees and vines | G2 | Sonnet | todo |
 | A4.1 | First landmark, end to end | G3, H4 | Opus | todo |
 | A4.2 | Remaining landmarks | A4.1 | Sonnet | todo |
@@ -40,6 +41,11 @@ Details of each task: `docs/en/02_PLAN.md`.
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, A3.2a
+- Done: sloping roofs have clay tiles (`src/world/tiles.ts`) and eaves (`src/world/eaves.ts`). Streets that are 5 m wide or more have a strip of calçada on both sides, inside the measured width and level with the asphalt (`src/world/roads.ts`). The human saw the colours and the frame rate of A3.1 on the phone, and both were fine.
+- Not done: flat roofs are plain, because the data does not say what is on them. Which roof has which colour is invented. The frame rate on a real phone is not known yet.
+- Next step: A3.2b. In the LiDAR, 74 pieces of wall along the streets are clear, about 360 m. Compare them with the aerial photo, because hedges and cars look alike. Walls are solid, so the car has to be tested on every street again.
+
 ### 2027-01-01, A3.1
 - Done: each house has its own wall colour, painted band, doors and windows. Everything about how they look is in `src/world/styles.ts`, and where doors and windows go is in `src/world/openings.ts`. The colours come from 21 photos on Mapillary, looked at by hand. Nothing was downloaded for the project.
 - Not done: the photos show only the main street, so the colours of the other streets are a guess. H3 is still open. The church and the market are plain until A4. Roofs and pavements are A3.2. The frame rate on a real phone is not known yet.
@@ -50,11 +56,6 @@ Details of each task: `docs/en/02_PLAN.md`.
 - Not done: all houses still look alike, which is the real reason to get lost: A3.1 and A4.1.
 - G2 is done: the human saw 30 frames per second or more on their phone, and drove up Rua Cidade de Santarém.
 - Next step: A3.1, which needs the photos of H3.
-
-### 2027-01-01, B2.1
-- Done: one car, parked near the start. E or a button gets in and out, the walking keys and the stick drive it, and the space bar brakes. Everything about how it feels is in `DRIVING` in `src/play/car.ts`. In the tests a driver goes along every street in both directions, and through every corner, except Beco do Forno.
-- Not done: no sound, no traffic, no driver to be seen in the car. People on foot are never in its way, because there are none yet. Nobody has felt it on a real phone.
-- Next step: G2, with the human at the wheel, also on a phone. The car button is under the right thumb, in `index.html`. The minimap follows the car while the player drives.
 
 ### YYYY-MM-DD, task ID
 - Done:

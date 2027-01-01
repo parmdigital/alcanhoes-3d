@@ -34,6 +34,15 @@ const WOODS = {
   iron: [0x4b5254, 1],
 } as const;
 
+/** Clay tiles, from new to old. */
+const TILES = {
+  orange: [0xc97a50, 2],
+  clay: [0xb9694a, 4],
+  red: [0xa65a42, 2],
+  faded: [0xb98a6c, 2],
+  old: [0x94695a, 1],
+} as const;
+
 const WINDOWS = { glass: [0, 3], shutters: [0, 3], blind: [0, 2] } as const;
 
 type Choices = Readonly<Record<string, readonly [value: number, share: number]>>;
@@ -85,6 +94,11 @@ export function differences(a: Style, b: Style): number {
 
 function closest(style: Style, others: readonly Style[]): number {
   return Math.min(...others.map((other) => differences(style, other)));
+}
+
+/** Neighbours may have the same tiles, as in a real street. */
+export function chooseTiles(id: string): number {
+  return TILES[pick(TILES, createRandom(`${id} tiles`))][0];
 }
 
 function createStyle(random: () => number): Style {

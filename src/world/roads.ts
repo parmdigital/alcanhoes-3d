@@ -9,17 +9,30 @@ const COLORS: Record<Surface, number> = {
   grass: 0x8a9a5b,
 };
 const LIFT = 0.03; // above the ground, in metres
+/** Asphalt lies on top of the calçada, so that it stays open where a street comes in. */
+const ASPHALT_LIFT = LIFT + 0.01;
+/** Wide streets have a strip of calçada on both sides, level with the asphalt and part of the width. */
+const WIDE_STREET = 5;
+const CALCADA_WIDTH = 0.6;
 const CORNERS_OF_CIRCLE = 16;
 
-/** What is under the feet: the road there, or grass. */
+function hasCalcada({ surface, width }: Pick<Road, "surface" | "width">): boolean {
+  return surface === "road" && width >= WIDE_STREET;
+}
+
+/** What is under the feet: the road there, the calçada at its side, or grass. */
 export function surfaceOn(roads: readonly Road[], p: Point): Surface {
+  let beside: Surface = "grass";
   for (const road of roads) {
     for (const [i, end] of road.points.entries()) {
       const start = road.points[i - 1];
-      if (start && distanceToSegment(p, start, end) <= road.width / 2) return road.surface;
+      if (!start) continue;
+      const toEdge = road.width / 2 - distanceToSegment(p, start, end);
+      if (toEdge >= (hasCalcada(road) ? CALCADA_WIDTH : 0)) return road.surface;
+      if (toEdge >= 0) beside = "calcada";
     }
   }
-  return "grass";
+  return beside;
 }
 
 export function distanceToSegment(p: Point, a: Point, b: Point): number {
@@ -36,14 +49,20 @@ export function distanceToSegment(p: Point, a: Point, b: Point): number {
  */
 export function drawRoads(roads: readonly Road[], terrain: Terrain): THREE.Mesh[] {
   const drawn = new Map<Surface, { positions: number[]; normals: number[] }>();
-  for (const road of roads) {
+  const strips = roads.flatMap(({ points, width, surface }) => {
+    const whole = { points, width, surface };
+    if (!hasCalcada(whole)) return [whole];
+    return [{ ...whole, surface: "calcada" as const }, { ...whole, width: width - 2 * CALCADA_WIDTH }];
+  });
+  for (const road of strips) {
     const { positions, normals } = drawn.get(road.surface) ?? { positions: [], normals: [] };
     drawn.set(road.surface, { positions, normals });
+    const lift = road.surface === "road" ? ASPHALT_LIFT : LIFT;
     const add = (shape: readonly Point[]): void => {
       for (const piece of cutAlongGround(shape, terrain)) {
         for (let i = 2; i < piece.length; i++) {
           for (const p of [piece[0]!, piece[i - 1]!, piece[i]!]) {
-            positions.push(p.x, terrain.heightAt(p.x, p.z) + LIFT, p.z);
+            positions.push(p.x, terrain.heightAt(p.x, p.z) + lift, p.z);
             normals.push(...upFrom(p, terrain));
           }
         }
@@ -78,12 +97,14 @@ export function drawRoads(roads: readonly Road[], terrain: Terrain): THREE.Mesh[
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
     geometry.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
-    // The offset keeps far roads from flickering through the ground.
-    const material = new THREE.MeshStandardMaterial({
+    // The offset keeps far roads from flickering through the ground, and the calçada from coming
+    // through the asphalt. A factor would do that: it lifts very thin triangles far too much.
+    const isAsphalt = surface === "road";
+    const material = new THREE.MeshLambertMaterial({
       color: COLORS[surface],
       polygonOffset: true,
-      polygonOffsetFactor: -2,
-      polygonOffsetUnits: -2,
+      polygonOffsetFactor: isAsphalt ? -2 : 0,
+      polygonOffsetUnits: isAsphalt ? -40 : -20,
     });
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = `roads-${surface}`;
