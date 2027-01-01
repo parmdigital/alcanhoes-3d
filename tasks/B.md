@@ -1,4 +1,4 @@
-# Helper tasks (Account B)
+# Tasks for Servente (Account B, helper)
 
 Account A writes the tasks here. Account B changes only the status and the handoff.
 Status: `todo`, `doing`, `done`, `blocked`. Set `done` inside the pull request: merged means done.

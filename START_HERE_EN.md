@@ -1,21 +1,21 @@
 # Start here
 
-One Claude account (A) coordinates and builds. A second one (B) is optional and only does small tasks that A writes in `tasks/B.md`.
+One Claude account, **Mestre** (A), coordinates and builds. A second one, **Servente** (B), is optional and only does small tasks that A writes in `tasks/B.md`.
 
 ## Already done
 - Public repo on GitHub, with `main` protected: every change needs a pull request.
 
-## 1. Coordinator (Account A)
+## 1. Mestre (Account A, coordinator)
 1. Work in local Claude Code, in the folder of this repo.
 2. Create `CLAUDE.local.md` with one line. Git ignores it:
    ```
-   I am Account A (coordinator).
+   I am Mestre, Account A (coordinator).
    ```
 3. Say which task to do, for example: `Do task A0.2. Show me the plan first.`
 
 Create the folder `data/raw` before A1.1 and A2.1, and save the map and height files there (tasks H1 and H2 in `docs/en/02_PLAN.md`).
 
-## 2. Helper (Account B), only when `tasks/B.md` has a task
+## 2. Servente (Account B, helper), only when `tasks/B.md` has a task
 1. If it uses another GitHub user, invite that user to the repo with write access.
 2. **On this computer:** make a second clone with its own login folder:
    ```
@@ -25,7 +25,7 @@ Create the folder `data/raw` before A1.1 and A2.1, and save the map and height f
    $env:CLAUDE_CONFIG_DIR="$HOME\.claude-b"
    claude
    ```
-   Create `CLAUDE.local.md` there with `I am Account B (helper).`
+   Create `CLAUDE.local.md` there with `I am Servente, Account B (helper).`
 3. **In the cloud:** create a Project at claude.ai/code/projects/browse, add this repo under **Context**, and paste `project-instructions/HELPER_EN.md` into **Project settings > General > Project instructions**. In the same place, turn **off** "Continue threads automatically when usage limits reset".
 4. Tell it: `Do task <ID> from tasks/B.md.`
 
