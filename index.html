@@ -21,6 +21,26 @@
         display: block;
         touch-action: none;
       }
+      #message {
+        position: fixed;
+        inset: 40% 24px auto;
+        margin: 0;
+        text-align: center;
+        font: 18px/1.5 system-ui, sans-serif;
+      }
+      #credits {
+        position: fixed;
+        top: env(safe-area-inset-top, 0);
+        right: 0;
+        margin: 0;
+        padding: 2px 6px;
+        font: 11px/1.5 system-ui, sans-serif;
+        color: #222;
+        background: rgb(255 255 255 / 70%);
+      }
+      #credits a {
+        color: inherit;
+      }
       .stick {
         display: none;
         position: fixed;
@@ -51,6 +71,14 @@
     </style>
   </head>
   <body>
+    <p id="message" role="alert"></p>
+    <p id="credits" hidden>
+      ©
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+        >OpenStreetMap contributors</a
+      >
+      · Microsoft Building Footprints
+    </p>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
