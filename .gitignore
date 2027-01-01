@@ -1,0 +1,25 @@
+node_modules/
+dist/
+coverage/
+
+# Secrets and personal settings
+.env
+.env.*
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Large original downloads: recreate them with the scripts in tools/
+data/raw/
+
+# Original photos: may show faces, number plates and GPS position
+data/private/
+
+# Cleaned photo copies that Claude may read
+data/reference/
+
+*.laz
+*.las
+*.tif
+*.tiff
+*.heic
+*.blend1
