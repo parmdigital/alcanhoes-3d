@@ -11,9 +11,42 @@
         margin: 0;
         height: 100%;
         overflow: hidden;
+        /* A game is not a page: no scrolling, no zooming, no selecting text. */
+        overscroll-behavior: none;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
       }
       canvas {
         display: block;
+        touch-action: none;
+      }
+      .stick {
+        display: none;
+        position: fixed;
+        left: 32px;
+        top: calc(100% - 152px);
+        box-sizing: border-box;
+        border: 2px solid rgb(255 255 255 / 70%);
+        border-radius: 50%;
+        background: rgb(0 0 0 / 25%);
+        opacity: 0.5;
+        pointer-events: none;
+      }
+      .stick-knob {
+        position: absolute;
+        inset: 30%;
+        border-radius: 50%;
+        background: rgb(255 255 255 / 85%);
+      }
+      .stick.held {
+        display: block;
+        opacity: 1;
+      }
+      @media (pointer: coarse) {
+        .stick {
+          display: block;
+        }
       }
     </style>
   </head>

@@ -22,7 +22,7 @@ Details of each task: `docs/en/02_PLAN.md`.
 | B0.1 | Review the world contract | A0.2 pull request open | Opus | done |
 | B1.1 | Walking character on the mock world | G0 | Sonnet | done |
 | B1.2 | Third-person camera | B1.1 | Sonnet | done |
-| B1.3 | Touch controls | B1.1 | Sonnet | todo |
+| B1.3 | Touch controls | B1.1 | Sonnet | done |
 | B2.1 | Car | G1 | Opus | todo |
 | B2.2 | Minimap | G1 | Sonnet | todo |
 | B2.3 | Performance meter | G1 | Sonnet | todo |
@@ -37,6 +37,11 @@ Details of each task: `docs/en/02_PLAN.md`.
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, B1.3
+- Done: left thumb walks and runs, right thumb turns the view. `npm run dev:phone` opens the game to a phone on the same network.
+- Not done: the human still has to play it on a real phone with two thumbs.
+- Next step: A1.1 once H1 is done. The play tasks of phase 1 are complete.
+
 ### 2027-01-01, B1.2
 - Done: the camera stops before walls, roofs and the ground, and moves back gently.
 - Not done: it does not turn by itself behind the person, on purpose. Decide again for the car in B2.1.
@@ -46,11 +51,6 @@ Details of each task: `docs/en/02_PLAN.md`.
 - Done: walking and running with the keyboard, collisions with building outlines, a stand-in figure.
 - Not done: the camera in `src/main.ts` is temporary and can go through walls (B1.2). The figure is made of basic shapes.
 - Next step: B1.2 or B1.3. Touch controls only need to produce a `WalkIntent`.
-
-### 2027-01-01, A0.2 and B0.1
-- Done: contract, origin and mock world. The review asked for clearer promises on loading, junctions, altitude, colliders and landmarks; all are in the contract.
-- Not done, left for later `[CONTRACT]` pull requests: in A1.1 decide how to mark footpaths, steps and one-way streets (needed by B4.3); in B3.1 the world sets shadow flags on its own meshes; in B3.3 add a way to ask the world for lower quality.
-- Next step: B1.1 on the mock world, or A1.1 once H1 is done.
 
 ### YYYY-MM-DD, task ID
 - Done:
