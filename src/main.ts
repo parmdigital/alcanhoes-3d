@@ -4,6 +4,7 @@ import { createCharacter } from "./play/character";
 import { listenToKeyboard } from "./play/keyboard";
 import { listenToDrag } from "./play/look";
 import { createWalker } from "./play/walk";
+import { createStickView, isForStick, listenToStick } from "./ui/touch";
 import { loadMockWorld } from "./world/mock";
 
 const world = await loadMockWorld();
@@ -35,7 +36,8 @@ function resize(): void {
 window.addEventListener("resize", resize);
 resize();
 
-const look = listenToDrag(canvas, start.heading);
+const look = listenToDrag(canvas, start.heading, (event) => isForStick(event, canvas));
+const readStick = listenToStick(canvas, createStickView(document.body));
 const followCamera = createFollowCamera(world);
 
 let lastTime: number | undefined;
@@ -43,7 +45,7 @@ renderer.setAnimationLoop((timeMs) => {
   const seconds = (timeMs - (lastTime ?? timeMs)) / 1000;
   lastTime = timeMs;
 
-  const person = walker.update(seconds, readKeyboard(), look.heading);
+  const person = walker.update(seconds, readStick() ?? readKeyboard(), look.heading);
   character.show(person);
   world.update(person.x, person.z);
 
