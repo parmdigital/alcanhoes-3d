@@ -1,4 +1,4 @@
-# Coordinator tasks (Account A)
+# Tasks for Mestre (Account A, coordinator)
 
 Only Account A edits this file. The letter in an ID says the area, not who does it: A = world, B = play. Status: `todo`, `doing`, `done`, `blocked`. Set `done` inside the pull request: merged means done.
 Details of each task: `docs/en/02_PLAN.md`.

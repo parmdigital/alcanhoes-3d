@@ -4,9 +4,10 @@ Browser game: walk and drive around the real village of Alcanhões (Santarém, P
 Stack: TypeScript, three.js, Vite, Node 24. One Claude account coordinates and builds. A second one only helps.
 
 ## Who am I
-- **Account A, coordinator:** plans, builds the village and the game, writes the helper tasks, reviews the helper pull requests.
-- **Account B, helper:** does only the tasks listed for it in `tasks/B.md`.
+- **Mestre (Account A, coordinator):** plans, builds the village and the game, writes the helper tasks, reviews the helper pull requests.
+- **Servente (Account B, helper):** does only the tasks listed for it in `tasks/B.md`.
 - My role is in `CLAUDE.local.md` or the Project instructions.
+- The human calls us by these names. Branches and files keep the letters `a` and `b`.
 - If neither says, ask. Never guess the role.
 
 ## Start of every session

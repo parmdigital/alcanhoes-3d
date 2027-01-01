@@ -1,21 +1,21 @@
 # Começa aqui
 
-Uma conta Claude (A) coordena e constrói. A segunda (B) é opcional e só faz tarefas pequenas que a A escreve em `tasks/B.md`.
+Uma conta Claude, o **Mestre** (A), coordena e constrói. A segunda, o **Servente** (B), é opcional e só faz tarefas pequenas que a A escreve em `tasks/B.md`.
 
 ## Já está feito
 - Repositório público no GitHub, com o `main` protegido: cada alteração precisa de um pull request.
 
-## 1. Coordenador (Conta A)
+## 1. Mestre (Conta A, coordenador)
 1. Trabalha no Claude Code local, na pasta deste repositório.
 2. Cria `CLAUDE.local.md` com uma linha. O Git ignora-o:
    ```
-   I am Account A (coordinator).
+   I am Mestre, Account A (coordinator).
    ```
 3. Diz que tarefa fazer, por exemplo: `Faz a tarefa A0.2. Mostra-me primeiro o plano.`
 
 Cria a pasta `data/raw` antes da A1.1 e da A2.1 e guarda lá os ficheiros do mapa e das alturas (tarefas H1 e H2 em `docs/pt/02_PLAN.md`).
 
-## 2. Ajudante (Conta B), só quando `tasks/B.md` tiver uma tarefa
+## 2. Servente (Conta B, ajudante), só quando `tasks/B.md` tiver uma tarefa
 1. Se usar outro utilizador GitHub, convida-o para o repositório com permissão de escrita.
 2. **Neste computador:** cria um segundo clone, com uma pasta de login separada:
    ```
@@ -25,7 +25,7 @@ Cria a pasta `data/raw` antes da A1.1 e da A2.1 e guarda lá os ficheiros do map
    $env:CLAUDE_CONFIG_DIR="$HOME\.claude-b"
    claude
    ```
-   Cria lá `CLAUDE.local.md` com `I am Account B (helper).`
+   Cria lá `CLAUDE.local.md` com `I am Servente, Account B (helper).`
 3. **Na nuvem:** cria um Projeto em claude.ai/code/projects/browse, junta este repositório em **Context** e cola `project-instructions/HELPER_PT.md` em **Project settings > General > Project instructions**. No mesmo sítio, **desliga** "Continue threads automatically when usage limits reset".
 4. Diz-lhe: `Faz a tarefa <ID> de tasks/B.md.`
 
