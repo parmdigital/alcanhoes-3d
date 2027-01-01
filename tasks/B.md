@@ -26,7 +26,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S18 | Lighter tests | `tests/play/step-sound.test.ts`, `tests/play/routes.test.ts` | `npx vitest run tests/play/step-sound.test.ts tests/play/routes.test.ts` | Sonnet | done |
 | S19 | Zoom with two fingers | `src/play/pinch.ts`, `tests/play/pinch.test.ts` | `npx vitest run tests/play/pinch.test.ts` | Sonnet | done |
 | S20 | Keep to the right of the road | `src/play/side.ts`, `tests/play/side.test.ts` | `npx vitest run tests/play/side.test.ts` | Sonnet | done |
-| S21 | Button for the sound | `src/ui/sound-button.ts`, `tests/play/sound-button.test.ts` | `npx vitest run tests/play/sound-button.test.ts` | Sonnet | todo |
+| S21 | Button for the sound | `src/ui/sound-button.ts`, `tests/play/sound-button.test.ts` | `npx vitest run tests/play/sound-button.test.ts` | Sonnet | done |
 | S22 | Play the footsteps | `src/play/step-player.ts`, `tests/play/step-player.test.ts` | `npx vitest run tests/play/step-player.test.ts` | Sonnet | todo |
 | S23 | Keep right on roads of any width | `src/play/lane.ts`, `src/play/side.ts`, `tests/play/lane.test.ts`, `tests/play/side.test.ts` | `npx vitest run tests/play/lane.test.ts tests/play/side.test.ts` | Sonnet | todo |
 
@@ -57,6 +57,11 @@ One task at a time, in this order. Only the files in the table, no new library, 
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, S21
+- Done: `createSoundButton(parent, press)` in `src/ui/sound-button.ts` returns `{ element, show(on) }`.
+- Not done: it is not in the game yet. Account A chooses its place.
+- Account A needs to know: it starts as on, with the text "Desligar som". If the sound starts off, call `show(false)` at once. It is 144 px wide.
+
 ### 2027-01-01, S20
 - Done: `keepRight(route, metres)` in `src/play/side.ts`. The result works with `createFollower`.
 - Not done: it is not in the game yet, and nobody has seen a car follow it.
@@ -66,11 +71,6 @@ One task at a time, in this order. Only the files in the table, no new library, 
 - Done: `listenToPinch(element, isActive, zoom)` in `src/play/pinch.ts`. Connect it like `listenToWheel`. The function it returns says whether two fingers are zooming now.
 - Not done: it is not in the game yet. With a real pinch over the game in Edge, at 360 x 640, the zoom was right, but the view also turned, because nothing stops it yet.
 - Account A needs to know: (1) `listenToDrag` has no way to stop in the middle of a touch, so the turning has to be stopped there or undone. (2) In the view from above, the left thumb on the stick and the right thumb turning the view are also two fingers, so they would zoom. Decide which one wins.
-
-### 2027-01-01, S18
-- Done: the test of the high sound is 5 times faster, and the one on the real roads 4 times. Times and mistakes made on purpose are in the pull request.
-- Not done: other slow tests, which are not in this task.
-- Account A needs to know: the test on the real roads now checks each pair of road ends once, half of them in each direction, instead of every pair in both. Almost all of its time was the search itself.
 
 ### YYYY-MM-DD, task ID
 - Done:
