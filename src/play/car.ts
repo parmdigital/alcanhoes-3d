@@ -57,6 +57,8 @@ export interface CarState extends Placed {
 export interface Car {
   /** Moves for `seconds` and returns where to draw the car. */
   update(seconds: number, intent: DriveIntent): CarState;
+  /** Parks it somewhere else at once. */
+  placeAt(place: Placed): void;
 }
 
 /** The keys and the stick that make the person walk also drive the car. */
@@ -67,9 +69,11 @@ export function driveIntent({ forward, right }: WalkIntent, brake: boolean): Dri
 
 export function createCar(world: World, start: Placed): Car {
   const nearby = createNearby(world.colliders);
-  const { x, z, heading } = start;
-  const still = { x, z, heading, speed: 0, steer: 0, driven: 0 };
-  let current: CarState = { ...still, ...onGround(world, start) };
+  const parkedAt = ({ x, z, heading }: Placed): CarState => {
+    const place = { x, z, heading };
+    return { ...place, speed: 0, steer: 0, driven: 0, ...onGround(world, place) };
+  };
+  let current = parkedAt(start);
   let previous = current;
   let waiting = 0;
 
@@ -83,6 +87,9 @@ export function createCar(world: World, start: Placed): Car {
         waiting -= STEP;
       }
       return between(previous, current, waiting / STEP);
+    },
+    placeAt(place) {
+      previous = current = parkedAt(place);
     },
   };
 

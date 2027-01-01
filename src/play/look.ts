@@ -18,7 +18,7 @@ export interface PitchLimits {
 /**
  * Dragging on the element turns the view. The returned object always holds the latest direction.
  * The caller may also turn it. `ignore` says which touches belong to something else, such as the
- * walking stick.
+ * walking stick. While `isPaused`, the finger moves without turning the view.
  */
 export function listenToDrag(
   element: HTMLElement,
@@ -26,6 +26,7 @@ export function listenToDrag(
   ignore: (event: PointerEvent) => boolean,
   pitch = 0.3,
   limits = WALKING_PITCH,
+  isPaused = (): boolean => false,
 ): { heading: number; pitch: number } {
   const look = { heading, pitch };
   // One finger at a time, or two fingers would turn the view twice as fast.
@@ -38,9 +39,11 @@ export function listenToDrag(
   });
   element.addEventListener("pointermove", (event) => {
     if (event.pointerId !== drag?.id) return;
-    look.heading += (event.clientX - drag.x) * RADIANS_PER_PIXEL;
-    const pitch = look.pitch + (event.clientY - drag.y) * RADIANS_PER_PIXEL;
-    look.pitch = Math.min(limits.max, Math.max(limits.min, pitch));
+    if (!isPaused()) {
+      look.heading += (event.clientX - drag.x) * RADIANS_PER_PIXEL;
+      const pitch = look.pitch + (event.clientY - drag.y) * RADIANS_PER_PIXEL;
+      look.pitch = Math.min(limits.max, Math.max(limits.min, pitch));
+    }
     drag = { id: drag.id, x: event.clientX, y: event.clientY };
   });
   const release = (event: PointerEvent): void => {

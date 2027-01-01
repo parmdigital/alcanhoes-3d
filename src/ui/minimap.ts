@@ -1,6 +1,6 @@
-import type { Landmark, Point, World } from "../contracts/world";
+import type { Point, World } from "../contracts/world";
 import { createStreetNames } from "../play/street-name";
-import { drawMinimap } from "./minimap-draw";
+import { drawMinimap, type Mark } from "./minimap-draw";
 
 const WIDTH = 120; // CSS pixels
 const WIDTH_METRES = 150;
@@ -9,14 +9,16 @@ const MS_BETWEEN_DRAWINGS = 100;
 const MAX_PIXEL_RATIO = 2;
 // Far landmarks stay this far from the middle, so that their whole icon is inside the circle.
 const LANDMARK_METRES = 0.45 * WIDTH_METRES;
+// Marks are larger.
+const MARK_METRES = 0.43 * WIDTH_METRES;
 
 export type MinimapPlayer = Point & { readonly heading: number };
 
 export interface MinimapView {
   /** Has no position of its own on the page. */
   readonly element: HTMLElement;
-  /** Call once per frame, with the time that `setAnimationLoop` gives. */
-  update(timeMs: number, player: MinimapPlayer): void;
+  /** Call once per frame, with the time that `setAnimationLoop` gives. Far marks stay on the edge. */
+  update(timeMs: number, player: MinimapPlayer, marks?: readonly Mark[]): void;
 }
 
 /** A round map with north up, and the name of the street below it. */
@@ -37,28 +39,29 @@ export function createMinimap(
   const context = canvas.getContext("2d");
   const names = createStreetNames(roads);
   let shownName = "";
-  let drawn: { timeMs: number; player: MinimapPlayer } | undefined;
+  let drawn: { timeMs: number; player: MinimapPlayer; marks: readonly Mark[] } | undefined;
 
   return {
     element,
-    update(timeMs, player) {
+    update(timeMs, player, marks = []) {
       const pixels = Math.round(WIDTH * Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
       if (canvas.width !== pixels) {
         // This also erases the canvas, so draw again at once.
         canvas.width = canvas.height = pixels;
       } else if (drawn) {
         if (timeMs - drawn.timeMs < MS_BETWEEN_DRAWINGS) return;
-        if (isSame(player, drawn.player)) return;
+        if (isSame(player, drawn.player) && areSame(marks, drawn.marks)) return;
       }
       const { x, z, heading } = player;
-      drawn = { timeMs, player: { x, z, heading } };
+      drawn = { timeMs, player: { x, z, heading }, marks: marks.map((mark) => ({ ...mark })) };
 
       if (context) {
         drawMinimap(context, {
           widthPixels: pixels,
           widthMetres: WIDTH_METRES,
           roads,
-          landmarks: landmarks.map((landmark) => insideCircle(landmark, player)),
+          landmarks: landmarks.map((landmark) => insideCircle(landmark, player, LANDMARK_METRES)),
+          marks: marks.map((mark) => insideCircle(mark, player, MARK_METRES)),
           player,
         });
       }
@@ -72,14 +75,20 @@ function isSame(a: MinimapPlayer, b: MinimapPlayer): boolean {
   return a.x === b.x && a.z === b.z && a.heading === b.heading;
 }
 
-/** `drawMinimap` keeps far landmarks inside a square. In the corners, the circle would hide them. */
-function insideCircle(landmark: Landmark, player: Point): Landmark {
-  const east = landmark.x - player.x;
-  const south = landmark.z - player.z;
+function areSame(a: readonly Mark[], b: readonly Mark[]): boolean {
+  const isLike = (mark: Mark, other?: Mark): boolean =>
+    mark.kind === other?.kind && mark.x === other.x && mark.z === other.z;
+  return a.length === b.length && a.every((mark, i) => isLike(mark, b[i]));
+}
+
+/** `drawMinimap` keeps far places inside a square. In the corners, the circle would hide them. */
+function insideCircle<T extends Point>(place: T, player: Point, radius: number): T {
+  const east = place.x - player.x;
+  const south = place.z - player.z;
   const metres = Math.hypot(east, south);
-  if (metres <= LANDMARK_METRES) return landmark;
-  const share = LANDMARK_METRES / metres;
-  return { ...landmark, x: player.x + east * share, z: player.z + south * share };
+  if (metres <= radius) return place;
+  const share = radius / metres;
+  return { ...place, x: player.x + east * share, z: player.z + south * share };
 }
 
 function setLook(

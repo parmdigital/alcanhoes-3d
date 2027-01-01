@@ -177,3 +177,29 @@ test("the settings of the context stay as they were", () => {
   expect(settings()).toEqual(before);
   expect(stack).toHaveLength(0);
 });
+
+test("a mark is drawn around its place, with its own colour, below the player", () => {
+  const draw = (kind: "home" | "car", x: number, z: number) => {
+    const { context, calls } = createContext();
+    drawMinimap(context, { ...EMPTY, marks: [{ kind, x, z }] });
+    const fills = calls.filter(({ name }) => name === "fill").map(({ settings }) => settings.fillStyle);
+    // Everything before the first fill belongs to the mark: there are no roads.
+    const corners = calls
+      .slice(0, calls.findIndex(({ name }) => name === "fill"))
+      .filter(({ name }) => name === "moveTo" || name === "lineTo")
+      .map(({ args }) => args);
+    return { fills, xs: corners.map(([px]) => px!), ys: corners.map(([, py]) => py!) };
+  };
+  // 20 m east and 10 m north of the player, at 2 pixels per metre.
+  const home = draw("home", 50, -30);
+  expect(home.fills).toHaveLength(2);
+  expect(home.fills[1]).toBe("#1f5fbf");
+  expect((Math.min(...home.xs) + Math.max(...home.xs)) / 2).toBeCloseTo(140);
+  expect(Math.min(...home.ys)).toBeLessThan(80);
+  expect(Math.max(...home.ys)).toBeGreaterThan(80);
+  expect(draw("car", 50, -30).fills[0]).not.toBe(home.fills[0]);
+  // Very far away, the whole mark is still on the map.
+  const far = draw("car", 9000, -9000);
+  expect(Math.max(...far.xs)).toBeLessThanOrEqual(200);
+  expect(Math.min(...far.ys)).toBeGreaterThanOrEqual(0);
+});
