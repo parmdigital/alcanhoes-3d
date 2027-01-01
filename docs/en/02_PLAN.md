@@ -50,6 +50,7 @@
 | A2.1 | Terrain from the LiDAR ground model | Heights within 0.5 m at 10 test points |
 | A2.2 | Building heights from surface minus ground, simple roofs | No floating or buried houses |
 | A2.3 | Compare map outlines with LiDAR and list missing buildings | List handed to you |
+| A2.4 | Correct the streets with the LiDAR and the aerial photo | No building on a street, and a car fits on all except real alleys |
 | B2.1 | One car: enter, drive, brake, leave | Drives up the slope of the mock world |
 | B2.2 | Minimap with north and landmarks | Position is correct |
 | B2.3 | On-screen meter: frames, draw calls, triangles | Works on a phone |

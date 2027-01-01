@@ -13,6 +13,7 @@ Details of each task: `docs/en/02_PLAN.md`.
 | A2.1 | Real terrain from LiDAR | G1, H2 | Opus | done |
 | A2.2 | Building heights and roofs | A2.1 | Sonnet | done |
 | A2.3 | Missing buildings report | A2.2 | Sonnet | done |
+| A2.4 | Correct the roads with LiDAR and photo | A2.3 | Opus | done |
 | A3.1 | Facade materials | G2, H3 | Sonnet | todo |
 | A3.2 | Roof tiles, calçada, walls | A3.1 | Sonnet | todo |
 | A3.3 | Trees and vines | G2 | Sonnet | todo |
@@ -23,7 +24,7 @@ Details of each task: `docs/en/02_PLAN.md`.
 | B1.1 | Walking character on the mock world | G0 | Sonnet | done |
 | B1.2 | Third-person camera | B1.1 | Sonnet | done |
 | B1.3 | Touch controls | B1.1 | Sonnet | done |
-| B2.1 | Car | G1 | Opus | todo |
+| B2.1 | Car | G1, A2.4 | Opus | todo |
 | B2.2 | Minimap | G1 | Sonnet | todo |
 | B2.3 | Performance meter | G1 | Sonnet | todo |
 | B2.4 | View from above, asked by the human | G1 | Opus | done |
@@ -38,6 +39,11 @@ Details of each task: `docs/en/02_PLAN.md`.
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, A2.4
+- Done: all 23 roads have a measured centre line and width, in `data/road-corrections.json`. `npm run map` applies them, and stops if the map has changed. `npm run buildings` cuts away the parts of outlines that are on a road (`tools/trim.ts`), because many outlines on the map reach over the street. 594 buildings now.
+- Not done: the car park and the squares are still grass. Each road has one width, so it can be narrower or wider in places. Two roads meet 3 m outside the area, so the game joins them on its edge, at -90, -249.9.
+- Next step: B2.1. A car with a radius of 1 m reaches everything except 33 m of Beco do Forno, which is about 2 m wide in reality.
+
 ### 2027-01-01, B2.4
 - Done: V opens and closes a view from above. Drag turns it, the wheel zooms, and the walking keys move it while the person stands still.
 - Not done: no button for phones, and nothing on the screen tells the player about the key.
@@ -47,16 +53,6 @@ Details of each task: `docs/en/02_PLAN.md`.
 - Done: `npm run missing` lists the roofs of the LiDAR that are not on the map, in `data/missing.json`. 40 were checked on the aerial photo and are in the game, so it now has 601 buildings. Decisions by people are in `tools/decisions.ts`.
 - Not done: the human left out `m-35,151` and `m45,129`. 62 roofs under 30 square metres are only on the list.
 - Next step: correct the roads with the aerial photo before B2.1. Some are drawn a few metres off, so 8 added buildings touch the edge of a road. The closest is `m28,113`, 0.69 m from the centre line of Rua Franscisco Pepino Tomás do Coito. A car could already not reach about 186 m of road, mostly there and around Beco do Forno, and `w154734631` is not joined to the others.
-
-### 2027-01-01, A2.2
-- Done: `npm run buildings` gives every outline a measured height and a simple roof, and cuts it where the roof changes: 283 outlines become 538 buildings. The cuts are not property borders. Parts are called `<outline>/1`, `/2` and so on.
-- Not done: 8 outlines without a building are left out, as the human agreed. The list is `NO_BUILDING` in `tools/convert-buildings.ts`. `b-193,68` is newer than the LiDAR, so its height is only a usual one.
-- Next step: A2.3, the buildings that are on the photo and not on the map. Before B2.1, use the aerial photo to correct the roads: a car could not reach about 186 m of them, mostly around Beco do Forno, and `w154734631` is not joined to the others.
-
-### 2027-01-01, A2.1
-- Done: `npm run terrain` writes one ground height every 2 m. Ground, roads, buildings and feet all follow it. The DGT credit is on screen.
-- Not done: buildings are still 4 m high, now from the highest ground around them. Past the 500 m area the ground is invented.
-- Next step: A2.2, with the MDS files. 27 outlines have a median height under 1.5 m: compare them with the aerial photo and ask the human before removing any.
 
 ### YYYY-MM-DD, task ID
 - Done:

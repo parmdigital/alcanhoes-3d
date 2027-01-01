@@ -180,8 +180,34 @@ test("the church is where OpenStreetMap has it", () => {
   expect(seenFromAbove(church.x, church.z)?.name).toBe("buildings");
 });
 
+/** Only the triangles around a place, because looking through all of them for every wall is slow. */
+function inSquares(mesh: THREE.Mesh): (place: THREE.Vector3) => THREE.Mesh {
+  const SIZE = 10;
+  const corners = mesh.geometry.getAttribute("position");
+  const squares = new Map<string, number[]>();
+  for (let i = 0; i < corners.count; i += 3) {
+    const [a, b, c] = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(corners, i + k));
+    const box = new THREE.Box3().setFromPoints([a!, b!, c!]).expandByScalar(0.1);
+    for (let x = Math.floor(box.min.x / SIZE); x <= Math.floor(box.max.x / SIZE); x++) {
+      for (let z = Math.floor(box.min.z / SIZE); z <= Math.floor(box.max.z / SIZE); z++) {
+        const square = squares.get(`${x},${z}`) ?? [];
+        squares.set(`${x},${z}`, square);
+        square.push(...a!.toArray(), ...b!.toArray(), ...c!.toArray());
+      }
+    }
+  }
+  const meshes = new Map(
+    [...squares].map(([key, positions]) => {
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      return [key, new THREE.Mesh(geometry, mesh.material)];
+    }),
+  );
+  return ({ x, z }) => meshes.get(`${Math.floor(x / SIZE)},${Math.floor(z / SIZE)}`) ?? new THREE.Mesh();
+}
+
 test("all walls can be seen from outside", () => {
-  const mesh = village.object.getObjectByName("buildings") as THREE.Mesh;
+  const near = inSquares(village.object.getObjectByName("buildings") as THREE.Mesh);
   const hidden: string[] = [];
   for (const { id, footprint, bottom } of village.colliders) {
     footprint.forEach((a, i) => {
@@ -193,7 +219,7 @@ test("all walls can be seen from outside", () => {
       const out = isInside({ x: middle.x + side.x, z: middle.z + side.z }, footprint) ? -1 : 1;
       const eye = new THREE.Vector3(middle.x + out * side.x, bottom + 1, middle.z + out * side.z);
       const towards = new THREE.Vector3(-out * side.x, 0, -out * side.z).normalize();
-      if (new THREE.Raycaster(eye, towards, 0, 0.05).intersectObject(mesh).length === 0) hidden.push(id);
+      if (new THREE.Raycaster(eye, towards, 0, 0.05).intersectObject(near(eye)).length === 0) hidden.push(id);
     });
   }
   expect(hidden).toEqual([]);
