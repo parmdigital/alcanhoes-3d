@@ -14,6 +14,7 @@ import { listenToKeyboard } from "./play/keyboard";
 import { listenToDrag } from "./play/look";
 import { listenToPinch } from "./play/pinch";
 import { canEnter, placeToLeave } from "./play/ride";
+import { createShadows } from "./play/shadows";
 import { createWalker } from "./play/walk";
 import { createCarButton } from "./ui/car-button";
 import { createHomeButton } from "./ui/home-button";
@@ -27,6 +28,7 @@ import { loadMockWorld } from "./world/mock";
 import { loadVillage } from "./world/village";
 
 // ?world=mock opens the small invented world. ?perf shows the meter, for phones without a P key.
+// ?shadows=off leaves the shadows of the sun out, to compare the frame rate.
 const options = new URLSearchParams(location.search);
 const isMock = options.get("world") === "mock";
 const world = await (isMock ? loadMockWorld() : loadVillage()).catch((error: unknown) => {
@@ -52,7 +54,7 @@ let carState = car.update(0, PARKED);
 /** For a person on foot, the car is as solid as a building. */
 const onFoot = { ...world, colliders: [...world.colliders, carCollider(carState)] };
 const walker = createWalker(onFoot, home);
-const character = createCharacter();
+const character = createCharacter(world.heightAt);
 const keyboard = listenToKeyboard();
 
 const scene = new THREE.Scene();
@@ -62,9 +64,11 @@ scene.fog = daylight.fog;
 const hereArrow = createHereArrow();
 scene.add(world.object, character.object, carModel.object, hereArrow.object);
 scene.add(daylight.object);
+const shadows = options.get("shadows") === "off" ? undefined : createShadows(daylight.sun);
 
 const camera = new THREE.PerspectiveCamera(60);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.shadowMap.enabled = shadows !== undefined;
 const canvas = renderer.domElement;
 document.body.append(canvas);
 
@@ -217,6 +221,7 @@ renderer.setAnimationLoop((timeMs) => {
     camera.position.set(view.x, view.y, view.z);
     camera.lookAt(view.target.x, view.target.y, view.target.z);
     daylight.show(clock.hour, view.distance);
+    shadows?.update(seconds);
   } else {
     if (driving) chase.update(seconds, look, carState);
     const followed = driving ? carState : person;
@@ -227,6 +232,7 @@ renderer.setAnimationLoop((timeMs) => {
     camera.position.set(view.x, view.y, view.z);
     camera.lookAt(followed.x, view.targetY, followed.z);
     daylight.show(clock.hour);
+    shadows?.update(seconds, followed);
   }
   renderer.render(scene, camera);
 

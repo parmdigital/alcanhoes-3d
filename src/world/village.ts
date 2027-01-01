@@ -19,6 +19,9 @@ const NEIGHBOUR_METRES = 3;
 /** A person who leaves a house needs this much room beside a trunk. */
 const BESIDE_TRUNK = 0.35;
 
+/** The names of what is high enough. Doors and windows are flat, and hills are too wide to matter. */
+const CASTS_SHADOW = new Set(["buildings", "eaves", "garden-walls", "trees"]);
+
 /** The real village, from the files that the tools write (see map-file.ts). */
 export const loadVillage: LoadWorld = async (onProgress) => {
   const [roads, buildings, walls, trees, terrain] = await Promise.all([
@@ -94,6 +97,10 @@ export function createVillage(files: VillageFiles, terrain: Terrain): World {
     ...drawTrees(trees),
     ...drawFacades(houses),
   );
+  object.children.forEach((part) => {
+    part.receiveShadow = true;
+    part.castShadow = CASTS_SHADOW.has(part.name);
+  });
 
   return {
     object,
