@@ -11,7 +11,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S3 | Clean building outlines | `tools/outline.ts`, `tests/world/outline.test.ts` | `npx vitest run tests/world/outline.test.ts` | Sonnet | done |
 | S4 | Minimap positions | `src/ui/minimap-view.ts`, `tests/play/minimap-view.test.ts` | `npx vitest run tests/play/minimap-view.test.ts` | Sonnet | done |
 | S5 | When a footstep sounds | `src/play/steps.ts`, `tests/play/steps.test.ts` | `npx vitest run tests/play/steps.test.ts` | Sonnet | done |
-| S6 | Ground height from a grid | `src/world/height-grid.ts`, `tests/world/height-grid.test.ts` | `npx vitest run tests/world/height-grid.test.ts` | Sonnet | todo |
+| S6 | Ground height from a grid | `src/world/height-grid.ts`, `tests/world/height-grid.test.ts` | `npx vitest run tests/world/height-grid.test.ts` | Sonnet | done |
 | S7 | Choose the drawing quality | `src/play/quality.ts`, `tests/play/quality.test.ts` | `npx vitest run tests/play/quality.test.ts` | Sonnet | todo |
 | S8 | Footstep sounds without recordings | `src/play/step-sound.ts`, `tests/play/step-sound.test.ts` | `npx vitest run tests/play/step-sound.test.ts` | Sonnet | todo |
 
@@ -45,6 +45,11 @@ One task at a time, in this order. New files only, no new library, no change to 
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, S6
+- Done: `createHeightAt(grid)` in `src/world/height-grid.ts` checks the grid once and returns `heightAt(x, z)`. It matches a `PlaneGeometry` by ray casting within 1 mm.
+- Not done: nothing reads the LiDAR data; that is A2.1.
+- Account A needs to know: heights are not copied, so do not change them afterwards. Holes in the LiDAR data must be filled first, because a height that is not finite throws an error; a "no data" number such as -9999 is not detected. The ground must be drawn with the same spacing as the grid, or the two will not match.
+
 ### 2027-01-01, S5
 - Done: `createFootsteps()` in `src/play/steps.ts`. Call `frame(walked, surface)` once per frame; it returns the surface when a foot lands, otherwise `undefined`.
 - Not done: no sound is played; that is B3.2.
@@ -54,11 +59,6 @@ One task at a time, in this order. New files only, no new library, no change to 
 - Done: `minimapPosition(place, player, widthPixels, widthMetres)` in `src/ui/minimap-view.ts` returns `{ x, y, onMap }`.
 - Not done: nothing is drawn; that is B2.2.
 - Account A needs to know: a place exactly on the edge counts as on the map. Far places land exactly on the edge, so an icon drawn there is half outside unless the drawing leaves a margin.
-
-### 2027-01-01, S3
-- Done: `cleanOutline(corners)` in `tools/outline.ts` returns the clean outline or `undefined`.
-- Not done: outlines that cross themselves are not detected.
-- Account A needs to know: convert to game metres first. If the first corner is removed because it lies on a straight wall, the outline starts at the next one.
 
 ### YYYY-MM-DD, task ID
 - Done:
