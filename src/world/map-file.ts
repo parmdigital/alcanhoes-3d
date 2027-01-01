@@ -3,7 +3,7 @@ import type { HeightGrid } from "./height-grid";
 
 /**
  * The files in public/data/, data/outlines.json and data/missing.json. Do not edit them by hand: they are written by
- * `npm run map`, `npm run terrain`, `npm run missing` and `npm run buildings`.
+ * `npm run map`, `npm run terrain`, `npm run missing`, `npm run buildings` and `npm run walls`.
  */
 
 /** The part of the village that is in the game: 500 by 500 metres around the centre. */
@@ -92,4 +92,24 @@ export interface RoofData {
   readonly at: Corner;
   /** How many metres the roof goes down for each metre east and for each metre south. */
   readonly fall: readonly [east: number, south: number];
+}
+
+/** In metres. The LiDAR shows where a garden wall is, but not how thick, so this is a usual value. */
+export const WALL_THICKNESS = 0.2;
+
+export interface WallsFile {
+  readonly credit: string;
+  readonly licence: string;
+  readonly walls: readonly WallData[];
+}
+
+/** A straight garden wall. It follows the ground. */
+export interface WallData {
+  /** Made from the position, as for buildings. */
+  readonly id: string;
+  /** The middle of both ends. */
+  readonly start: Corner;
+  readonly end: Corner;
+  /** Above the ground, in metres. */
+  readonly height: number;
 }

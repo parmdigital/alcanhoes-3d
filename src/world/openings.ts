@@ -1,3 +1,4 @@
+import type { Point } from "../contracts/world";
 import type { Building } from "./buildings";
 import { roofHeight } from "./roofs";
 import { createRandom, type Style } from "./styles";
@@ -19,11 +20,15 @@ export interface Opening {
 
 export interface Surroundings {
   readonly finder: Finder;
+  /** Is there a garden wall at this place? */
+  readonly isWalled: (p: Point) => boolean;
   readonly heightAt: (x: number, z: number) => number;
 }
 
 const DOOR = { width: 1, height: 2.15, lowest: 1.8 };
 const GATE = { width: 2.5, height: 2.5, lowest: 2 };
+/** No garden wall may be this close in front of a door, unless a street is in between. */
+const DOOR_ROOM = 2.5;
 const DOOR_METRES = 9;
 const WINDOW_WIDTH = 0.95;
 const SILL = 0.95; // above the floor
@@ -120,6 +125,15 @@ export function planOpenings(building: Building, style: Style, around: Surroundi
   return openings;
 }
 
+function isBlocked(wall: Wall, along: number, { finder, isWalled }: Surroundings): boolean {
+  for (let out = 0.1; out <= DOOR_ROOM; out += 0.1) {
+    const p = placeOn(wall, along, out);
+    if (finder.isRoad(p)) return false;
+    if (isWalled(p)) return true;
+  }
+  return false;
+}
+
 interface Size {
   readonly width: number;
   readonly height: number;
@@ -142,6 +156,8 @@ function fitOpening(
   const edges = [along - half, along, along + half];
   // Open air, also a step away: a window onto the wall of a neighbour makes no sense.
   if (edges.some((edge) => [0.1, 0.4, 0.8].some((out) => around.finder.isBuilt(placeOn(wall, edge, out))))) return;
+  const isDoor = kind === "door" || kind === "gate";
+  if (isDoor && edges.some((place) => isBlocked(wall, place, around))) return;
 
   const roof = Math.min(...edges.map((edge) => roofHeight(building.roof, placeOn(wall, edge))));
   const ground = groundIn(wall, along, size.width, around);

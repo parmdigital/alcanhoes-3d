@@ -3,27 +3,28 @@ import type { Collider, LoadWorld, Point, Road, World } from "../contracts/world
 import { type Building, drawBuildings, roofPieces } from "./buildings";
 import { drawEaves } from "./eaves";
 import { drawFacades } from "./facades";
-import { AREA, type BuildingsFile, type Corner, type RoadsFile } from "./map-file";
+import { AREA, type BuildingsFile, type Corner, type RoadsFile, type WallsFile } from "./map-file";
+import { drawGardenWalls, toPieces } from "./garden-walls";
 import { planOpenings } from "./openings";
 import { drawRoads, surfaceOn } from "./roads";
 import { roofHeight } from "./roofs";
 import { chooseStyles, chooseTiles, LANDMARK_BUILDINGS } from "./styles";
 import { drawGround, readTerrain, type Terrain } from "./terrain";
+import { FOUNDATION, groundAlong } from "./ground-along";
 import { createFinder, isInside } from "./walls";
 
-/** How deep walls go into the ground, so that no gap shows on a slope. */
-const FOUNDATION = 0.3;
 /** Houses closer than this must not look the same. */
 const NEIGHBOUR_METRES = 3;
 
 /** The real village, from the files that the tools write (see map-file.ts). */
 export const loadVillage: LoadWorld = async (onProgress) => {
-  const [roads, buildings, terrain] = await Promise.all([
+  const [roads, buildings, walls, terrain] = await Promise.all([
     load("roads.json").then((file) => file.json() as Promise<RoadsFile>),
     load("buildings.json").then((file) => file.json() as Promise<BuildingsFile>),
+    load("walls.json").then((file) => file.json() as Promise<WallsFile>),
     load("terrain.bin").then((file) => file.arrayBuffer()),
   ]);
-  const village = createVillage(roads, buildings, readTerrain(terrain));
+  const village = createVillage(roads, buildings, walls, readTerrain(terrain));
   onProgress?.(1);
   return village;
 };
@@ -37,6 +38,7 @@ async function load(name: string): Promise<Response> {
 export function createVillage(
   roadsFile: RoadsFile,
   buildingsFile: BuildingsFile,
+  wallsFile: WallsFile,
   terrain: Terrain,
 ): World {
   const roads: Road[] = roadsFile.roads.map(({ id, name, surface, width, points }) => ({
@@ -61,6 +63,8 @@ export function createVillage(
     colliders.map(({ id }) => id),
     (index) => finder.buildingsNear(index, NEIGHBOUR_METRES),
   );
+  const garden = wallsFile.walls.flatMap((wall) => toPieces(wall, terrain));
+  const isWalled = createFinder(garden.map(({ collider }) => collider), []).isBuilt;
   const houses = shapes.map((shape, i) => {
     const style = styles[i]!;
     if (LANDMARK_BUILDINGS.some((p) => isInside(p, shape.collider.footprint))) {
@@ -68,7 +72,7 @@ export function createVillage(
     }
     const { wall, trim: band, bandHeight } = style;
     const bandTop = ({ x, z }: Point): number => heightAt(x, z) + bandHeight;
-    const openings = planOpenings(shape, style, { finder, heightAt });
+    const openings = planOpenings(shape, style, { finder, isWalled, heightAt });
     return { building: { ...shape, paint: { wall, band, bandTop } }, style, openings };
   });
 
@@ -79,13 +83,14 @@ export function createVillage(
     ...drawRoads(roads, terrain),
     drawBuildings(houses.map(({ building }) => building)),
     drawEaves(shapes, finder.isBuilt),
+    drawGardenWalls(garden),
     ...drawFacades(houses),
   );
 
   return {
     object,
     bounds: AREA,
-    colliders,
+    colliders: [...colliders, ...garden.map(({ collider }) => collider)],
     spawnPoints: [
       // On Rua Paulino da Cunha e Silva, next to the centre, looking along the street.
       { id: "start", kind: "player", x: 3, z: -7.6, heading: -0.38 },
@@ -98,18 +103,6 @@ export function createVillage(
     surfaceAt: (x, z) => surfaceOn(roads, { x, z }),
     update: () => {}, // Small enough to be loaded whole.
   };
-}
-
-/** Heights of the ground at least every half metre along the walls. */
-function groundAlong(footprint: readonly Point[], { heightAt }: Terrain): number[] {
-  return footprint.flatMap((a, i) => {
-    const b = footprint[(i + 1) % footprint.length]!;
-    const steps = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.5);
-    return Array.from({ length: steps }, (_, step) => {
-      const t = step / steps;
-      return heightAt(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t);
-    });
-  });
 }
 
 function toPoint([x, z]: Corner): Point {

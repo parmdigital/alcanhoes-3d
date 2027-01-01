@@ -13,6 +13,7 @@ const load = (name: string) => JSON.parse(readFileSync(`public/data/${name}.json
 const village = createVillage(
   load("roads"),
   load("buildings"),
+  load("walls"),
   readTerrain(new Uint8Array(readFileSync("public/data/terrain.bin")).buffer),
 );
 const routes = createRoutes(village.roads);
