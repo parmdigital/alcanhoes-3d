@@ -20,6 +20,8 @@ export interface Daylight {
   /** The sky and the lights. Add it to the scene once. */
   readonly object: THREE.Object3D;
   readonly fog: THREE.Fog;
+  /** For the shadows. Its light comes from its position to its target. */
+  readonly sun: THREE.DirectionalLight;
   /** `distance` is how far the camera is from what it shows, in the view from above only. */
   show(hour: number, distance?: number): void;
 }
@@ -30,11 +32,12 @@ export function createDaylight(): Daylight {
   const sky = new THREE.HemisphereLight(0xffffff, GROUND);
   const dome = createDome();
   const fog = new THREE.Fog(0xffffff, FOG.near, FOG.far);
-  object.add(sun, sky, dome.object);
+  object.add(sun, sun.target, sky, dome.object);
 
   return {
     object,
     fog,
+    sun,
     show(hour, distance) {
       const { height, heading } = sunPosition(toDate(hour));
       const colors = skyColors(height);
@@ -53,6 +56,7 @@ export function createDaylight(): Daylight {
       fog.near = distance === undefined ? FOG.near : Math.max(FOG.near, FOG_FROM_ABOVE.near * distance);
       fog.far = distance === undefined ? FOG.far : Math.max(FOG.far, FOG_FROM_ABOVE.far * distance);
       dome.show(colors.top, colors.horizon, colors.sun, sun.position);
+      sun.position.add(sun.target.position);
     },
   };
 }

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { CarState } from "./car";
+import { createBlob, receiveShadows } from "./blob";
 import { CAR } from "./car-body";
 
 const WHEEL = 0.3; // radius
@@ -50,6 +51,9 @@ export function createCarModel(): { object: THREE.Object3D; show(state: CarState
       return { wheel, steers: end === -1 };
     }),
   );
+
+  receiveShadows(object);
+  object.add(createBlob(CAR.width + 0.7, CAR.length + 0.7, 5));
 
   return {
     object,

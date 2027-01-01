@@ -271,3 +271,13 @@ test("loading gives the same village, or an error if a file is missing", async (
   vi.stubGlobal("fetch", async (url: string) => (url.includes("terrain") ? new Response("no") : files(url)));
   await expect(loadVillage()).rejects.toThrow("terrain.bin is damaged");
 });
+
+test("houses, eaves, walls and trees give shadows, and everything takes them", () => {
+  const casts = new Map<string, boolean>();
+  for (const part of village.object.children) {
+    expect(part.receiveShadow, part.name).toBe(true);
+    casts.set(part.name, part.castShadow);
+  }
+  expect([...casts].filter(([, cast]) => cast).map(([name]) => name).sort()).toEqual(["buildings", "eaves", "garden-walls", "trees"]);
+  expect(casts.size).toBeGreaterThan(6);
+});

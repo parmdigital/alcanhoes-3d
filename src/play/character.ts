@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import type { World } from "../contracts/world";
+import { createBlob, layOnGround, receiveShadows } from "./blob";
 import type { WalkState } from "./walk";
 
 const HIP_HEIGHT = 0.85;
@@ -7,7 +9,7 @@ const METRES_PER_CYCLE = 1.5; // one step with each leg
 const SWING = 0.6; // radians
 
 /** A simple stand-in made of basic shapes, 1.8 m tall and facing north. */
-export function createCharacter(): { object: THREE.Object3D; show(state: WalkState): void } {
+export function createCharacter(heightAt: World["heightAt"]): { object: THREE.Object3D; show(state: WalkState): void } {
   const shirt = new THREE.MeshStandardMaterial({ color: 0x2f6f9f });
   const trousers = new THREE.MeshStandardMaterial({ color: 0x3a3a44 });
   const skin = new THREE.MeshStandardMaterial({ color: 0xc98f6b });
@@ -27,6 +29,9 @@ export function createCharacter(): { object: THREE.Object3D; show(state: WalkSta
 
   const object = new THREE.Group();
   object.add(body, head, cap, leftLeg, rightLeg, leftArm, rightArm);
+  receiveShadows(object);
+  const blob = createBlob(1, 0.9);
+  object.add(blob);
 
   let lastWalked = 0;
   let swing = 0;
@@ -35,6 +40,7 @@ export function createCharacter(): { object: THREE.Object3D; show(state: WalkSta
     show(state) {
       object.position.set(state.x, state.y, state.z);
       object.rotation.y = -state.heading; // three.js turns the other way round
+      layOnGround(blob, state, heightAt);
       // Ease the legs in and out, so that stopping does not leave one in the air.
       const target = state.walked > lastWalked ? SWING : 0;
       lastWalked = state.walked;
