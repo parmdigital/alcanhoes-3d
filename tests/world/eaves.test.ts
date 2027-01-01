@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { expect, test } from "vitest";
 import type { Point, Road } from "../../src/contracts/world";
 import { drawEaves, type Eave, planEaves, THICKNESS } from "../../src/world/eaves";
-import type { BuildingsFile, RoadsFile, RoofData } from "../../src/world/map-file";
+import type { BuildingsFile, RoadsFile, RoofData, WallsFile } from "../../src/world/map-file";
 import { planOpenings } from "../../src/world/openings";
 import { drawRoads, surfaceOn } from "../../src/world/roads";
 import { roofHeight } from "../../src/world/roofs";
@@ -16,12 +16,15 @@ import { createFinder, isInside } from "../../src/world/walls";
 const read = (name: string) => new Uint8Array(readFileSync(`public/data/${name}`));
 const json = (name: string): unknown => JSON.parse(new TextDecoder().decode(read(name)));
 const file = json("buildings.json") as BuildingsFile;
-const { colliders, roads, heightAt } = createVillage(
+const { colliders: solid, roads, heightAt } = createVillage(
   json("roads.json") as RoadsFile,
   file,
+  json("walls.json") as WallsFile,
   readTerrain(read("terrain.bin").buffer),
 );
+const colliders = solid.slice(0, file.buildings.length); // the garden walls come after the houses
 const finder = createFinder(colliders, roads);
+const isWalled = createFinder(solid.slice(file.buildings.length), []).isBuilt;
 const roofs = file.buildings.map(({ roof }) => roof);
 const eaves = colliders.map(({ footprint }, i) => planEaves(footprint, roofs[i]!, finder.isBuilt));
 
@@ -68,7 +71,7 @@ test("no eave hangs in front of a door or a window", () => {
   let looked = 0;
   eaves.forEach((some, i) => {
     const roof = roofs[i]!;
-    const openings = planOpenings({ collider: colliders[i]!, roof }, styles[i]!, { finder, heightAt });
+    const openings = planOpenings({ collider: colliders[i]!, roof }, styles[i]!, { finder, isWalled, heightAt });
     for (const { start, outerStart, outerEnd } of some) {
       for (const o of openings.filter(({ wall }) => wall.start === start)) {
         const t = o.along / o.wall.length;

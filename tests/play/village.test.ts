@@ -11,6 +11,7 @@ const load = (name: string) => JSON.parse(readFileSync(`public/data/${name}.json
 const village = createVillage(
   load("roads"),
   load("buildings"),
+  load("walls"),
   readTerrain(new Uint8Array(readFileSync("public/data/terrain.bin")).buffer),
 );
 
@@ -90,8 +91,8 @@ test("running at any of the buildings ends at its wall", () => {
   expect(entered).toEqual([]);
   expect(notReached).toEqual([]);
   // The others are closed in by their neighbours, or are on the edge of the area.
-  expect(village.colliders).toHaveLength(594);
-  expect(tested).toBe(564);
+  expect(village.colliders).toHaveLength(762);
+  expect(tested).toBe(732);
 });
 
 test("the camera is never in a building, with the back to any wall", () => {

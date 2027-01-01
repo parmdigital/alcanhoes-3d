@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { expect, test } from "vitest";
 import { drawFacades } from "../../src/world/facades";
-import type { BuildingsFile, RoadsFile } from "../../src/world/map-file";
+import type { BuildingsFile, RoadsFile, WallsFile } from "../../src/world/map-file";
 import { type Opening, planOpenings } from "../../src/world/openings";
 import { roofHeight } from "../../src/world/roofs";
 import { chooseStyles, createRandom, differences } from "../../src/world/styles";
@@ -13,15 +13,17 @@ import { createFinder, isInside, placeOn, wallsOf } from "../../src/world/walls"
 const read = (name: string) => new Uint8Array(readFileSync(`public/data/${name}`));
 const json = (name: string): unknown => JSON.parse(new TextDecoder().decode(read(name)));
 const file = json("buildings.json") as BuildingsFile;
-const village = createVillage(json("roads.json") as RoadsFile, file, readTerrain(read("terrain.bin").buffer));
-const { colliders, roads, heightAt } = village;
+const village = createVillage(json("roads.json") as RoadsFile, file, json("walls.json") as WallsFile, readTerrain(read("terrain.bin").buffer));
+const { roads, heightAt } = village;
+const colliders = village.colliders.slice(0, file.buildings.length); // the garden walls come after the houses
 
 const finder = createFinder(colliders, roads);
+const isWalled = createFinder(village.colliders.slice(file.buildings.length), []).isBuilt;
 const near = (index: number): number[] => finder.buildingsNear(index, 3);
 const styles = chooseStyles(colliders.map(({ id }) => id), near);
 const houses = colliders.map((collider, i) => {
   const roof = file.buildings[i]!.roof;
-  return { collider, roof, openings: planOpenings({ collider, roof }, styles[i]!, { finder, heightAt }) };
+  return { collider, roof, openings: planOpenings({ collider, roof }, styles[i]!, { finder, isWalled, heightAt }) };
 });
 /** The id of each house with an opening for which something is wrong. */
 const housesWhere = (isWrong: (o: Opening, house: (typeof houses)[number]) => boolean): string[] =>
@@ -125,6 +127,7 @@ test("a house that stands back from the road or behind another is not on the str
   const road = { id: "r", surface: "road", width: 4, points: [{ x: -50, z: 0 }, { x: 50, z: 0 }] } as const;
   const plan = (...boxes: ReturnType<typeof box>[]): Opening[] =>
     planOpenings({ collider: boxes[0]!, roof: { kind: "flat", altitude: 4, at: [0, 0], fall: [0, 0] } }, styles[0]!, {
+      isWalled: () => false,
       finder: createFinder(boxes, [road]),
       heightAt: () => 0,
     });

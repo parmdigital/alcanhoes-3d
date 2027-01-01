@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { afterEach, expect, test, vi } from "vitest";
 import type { Point, Road } from "../../src/contracts/world";
-import type { BuildingsFile, RoadsFile } from "../../src/world/map-file";
+import type { BuildingsFile, RoadsFile, WallsFile } from "../../src/world/map-file";
 import { drawRoads, surfaceOn } from "../../src/world/roads";
 import { roofHeight } from "../../src/world/roofs";
 import { createTerrain, readTerrain } from "../../src/world/terrain";
@@ -13,6 +13,7 @@ const json = (name: string): unknown => JSON.parse(new TextDecoder().decode(read
 const village = createVillage(
   json("roads.json") as RoadsFile,
   json("buildings.json") as BuildingsFile,
+  json("walls.json") as WallsFile,
   readTerrain(read("terrain.bin").buffer),
 );
 village.object.updateMatrixWorld(true);
@@ -125,11 +126,13 @@ test.each([
   expect(Math.abs(village.heightAt(x, z) - altitude)).toBeLessThan(0.5);
 });
 
+// The garden walls come after the houses. They have their own tests.
+const houses = village.colliders.slice(0, (json("buildings.json") as BuildingsFile).buildings.length);
 const roofs = new Map((json("buildings.json") as BuildingsFile).buildings.map((b) => [b.id, b.roof]));
 
 test("no wall ends above the ground, and no ground comes through a roof", () => {
   const problems: string[] = [];
-  for (const { id, footprint, bottom, top } of village.colliders) {
+  for (const { id, footprint, bottom, top } of houses) {
     footprint.forEach((a, i) => {
       const b = footprint[(i + 1) % footprint.length]!;
       for (let t = 0; t < 1; t += 0.01) {
@@ -163,9 +166,9 @@ test("the roofs that are drawn are as high as the LiDAR measured them", () => {
 test("the camera can use the height of a building: no roof is higher than its top", () => {
   const mesh = village.object.getObjectByName("buildings") as THREE.Mesh;
   mesh.geometry.computeBoundingBox();
-  const tops = village.colliders.map((c) => c.top);
+  const tops = houses.map((c) => c.top);
   expect(mesh.geometry.boundingBox!.max.y).toBeCloseTo(Math.max(...tops), 2);
-  for (const c of village.colliders) {
+  for (const c of houses) {
     const middle = c.footprint.reduce((s, p) => ({ x: s.x + p.x, z: s.z + p.z }), { x: 0, z: 0 });
     const p = { x: middle.x / c.footprint.length, z: middle.z / c.footprint.length };
     if (isInside(p, c.footprint)) expect(roofHeight(roofs.get(c.id)!, p)).toBeLessThan(c.top + 0.001);
@@ -176,7 +179,7 @@ test("the church is where OpenStreetMap has it", () => {
   // The middle of the church in the street map. The buildings come from Microsoft, so if the two
   // agree, the village is not mirrored or moved.
   const church = { x: -16.7, z: -9.1 };
-  expect(village.colliders.filter((c) => isInside(church, c.footprint))).toHaveLength(1);
+  expect(houses.filter((c) => isInside(church, c.footprint))).toHaveLength(1);
   expect(seenFromAbove(church.x, church.z)?.name).toBe("buildings");
 });
 
@@ -209,7 +212,7 @@ function inSquares(mesh: THREE.Mesh): (place: THREE.Vector3) => THREE.Mesh {
 test("all walls can be seen from outside", () => {
   const near = inSquares(village.object.getObjectByName("buildings") as THREE.Mesh);
   const hidden: string[] = [];
-  for (const { id, footprint, bottom } of village.colliders) {
+  for (const { id, footprint, bottom } of houses) {
     footprint.forEach((a, i) => {
       const b = footprint[(i + 1) % footprint.length]!;
       const length = Math.hypot(b.x - a.x, b.z - a.z);

@@ -101,6 +101,20 @@ export function chooseTiles(id: string): number {
   return TILES[pick(TILES, createRandom(`${id} tiles`))][0];
 }
 
+export interface WallPaint {
+  readonly wall: number;
+  /** Most garden walls have no painted band. */
+  readonly band: number | undefined;
+}
+
+/** Garden walls are whitewashed. Which one has a band is invented, as for the houses. */
+export function chooseWallPaint(id: string): WallPaint {
+  const random = createRandom(`${id} paint`);
+  const wall = WALLS[random() < 0.6 ? "white" : "limewash"][0];
+  const band = random();
+  return { wall, band: band < 0.25 ? TRIMS.blue[0] : band < 0.5 ? TRIMS.ochre[0] : undefined };
+}
+
 function createStyle(random: () => number): Style {
   const trim = TRIMS[pick(TRIMS, random)][0];
   return {
