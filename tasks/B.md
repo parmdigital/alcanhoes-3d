@@ -29,31 +29,28 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S21 | Button for the sound | `src/ui/sound-button.ts`, `tests/play/sound-button.test.ts` | `npx vitest run tests/play/sound-button.test.ts` | Sonnet | done |
 | S22 | Play the footsteps | `src/play/step-player.ts`, `tests/play/step-player.test.ts` | `npx vitest run tests/play/step-player.test.ts` | Sonnet | done |
 | S23 | Keep right on roads of any width | `src/play/lane.ts`, `src/play/side.ts`, `tests/play/lane.test.ts`, `tests/play/side.test.ts` | `npx vitest run tests/play/lane.test.ts tests/play/side.test.ts` | Sonnet | done |
+| S24 | Does the whole car fit along a route | `src/play/clear-route.ts`, `tests/play/clear-route.test.ts` | `npx vitest run tests/play/clear-route.test.ts` | Sonnet | todo |
+| S25 | Speed of a car in traffic | `src/play/pace.ts`, `tests/play/pace.test.ts` | `npx vitest run tests/play/pace.test.ts` | Sonnet | todo |
 
 One task at a time, in this order. Only the files in the table, no new library, no change to `src/main.ts`, `index.html` or `src/contracts/`. Account A connects them later.
 
-### S21: button for the sound
-- Goal: a button that turns all sound off and on, made with `createButton` from `src/ui/button.ts`, like `src/ui/time-button.ts`. It only reports that it was pressed, and has `show(on)`. It plays nothing and has no position of its own.
-- The text and the `aria-label` are in European Portuguese, and say what a press does: "Desligar som" or "Ligar som". The width is the same for both.
-- Calling `show` with the same value again does not touch the page.
-- Done when: tests cover both texts, a press, a press that does not change the text by itself, and `show` twice with the same value.
-- Used by B3.2.
+### S24: does the whole car fit along a route
+- Goal: a pure function that follows a route with `createFollower`, and returns the places where the car touches a wall, with its place and heading. An empty list means that the route is clear. This answers your notes in S23 about the length of the car and the walls.
+- Use `CAR`, `createNearby` and `pushOut` from `src/play/car-body.ts`, which already know the length, the width and the walls. Do not edit that file. `createNearby` is made once, not for each route.
+- Look at least every 50 cm along the route, and at both ends. Places that follow each other count as one, with the worst or the first of them: say which.
+- Only walls, trees and the edge of the village count. The edge of the road does not: on a bend, passing it a little with the front or the back is fine if nothing is hit.
+- Done when: tests cover a clear straight road, a wall across it, a wall that only the front or the back touches in a bend, and a route with one point. One more test uses the real village, loaded as `tests/play/car-village.test.ts` does, with routes from `keepInLane`. It fixes the places that are not clear now, so that a change shows up. Each test takes less than 1 second.
+- Say in the handoff how many routes you looked at, and where the car does not fit. Do not correct roads or walls: Account A decides.
+- Used by B4.3, to choose only routes that are clear.
 
-### S22: play the footsteps
-- Goal: a small player that receives an `AudioContext` and the `AudioNode` to play into, and has `play(surface)`. It uses the samples of `footstepSound`. Do not edit `step-sound.ts`.
-- Make a few different sounds for each surface, at the sample rate of the context, only once. Never the same one twice in a row for a surface.
-- If the context is not `running`, `play` does nothing: browsers block sound until the first touch, and the steps must not come all together afterwards. It does not start the context: Account A does that.
-- The sounds are provisional, and the human may record real ones. So keep the part that makes the samples separate from the part that plays them.
-- Done when: tests with a small stand-in for the context cover each surface, no repeat in a row, samples made only once, the sample rate, and a context that is suspended and then running.
-- Not done here: volume by distance, the mute, and who calls it. Used by B3.2.
-
-### S23: keep right on roads of any width
-- Goal: a pure function that takes a route from `createRoutes`, the roads and the width of the vehicle, and returns the route moved to the right by a distance that fits each road. Your note in S20 showed why one distance is not enough.
-- For each piece of the route, find its road. The distance is a quarter of the width of the road, but the vehicle stays at least 20 cm inside the edge. If that leaves nothing, the distance is 0 and it drives in the middle. With a car of 1.6 m, that is 1 m on a road of 4 m, and 0 on a road of 2 m.
-- `keepRight` may also accept one distance for each piece. Its present use, with one number, must give the same result as now, and its present tests stay as they are.
-- Where the width changes, the vehicle moves across gradually, never with a jump to the side. A piece that is on no road gets 0.
-- Done when: tests cover roads of 2, 4 and 6 m, a change of width on a straight road and in a bend, a way back, a piece on no road, and real routes from `public/data/roads.json` with no `NaN`, where the whole width of the car is on the road along the straight parts. Say in the handoff where that is not so, such as in sharp corners. Each test takes less than 1 second.
-- Not done here: two cars that meet on a narrow road. Used by B4.3.
+### S25: speed of a car in traffic
+- Goal: a pure function or small object that gives the new speed of a car on a route for one frame. It receives the speed now, the seconds of the frame, how far it is to the next bend and how sharp that is, how far it is to the end, and the free metres to whatever is in front, if anything.
+- On a clear straight road it goes up gradually to 30 km/h. Before a bend it slows in time, down to about 10 km/h in a right angle. It stops at the end of the route.
+- Behind something, it stops at least 2 m before it, and starts again when the way is free. It never goes backwards.
+- Comfortable: it gains at most 1.5 m/s each second and loses at most 2.5. Only when something appears too near may it brake harder, up to 8. The numbers are invented: keep them together at the top with a comment that says so.
+- The result is almost the same at 20 and at 60 frames per second. A very long frame, such as after a hidden tab, never makes it pass what is in front.
+- Done when: tests cover each of these, and a line of three cars in which the first one stops: none touches another.
+- Not done here: finding what is in front, and two cars that meet on a narrow road. Used by B4.3.
 
 ## Handoff (newest first, keep the last 3)
 
