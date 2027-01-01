@@ -27,7 +27,7 @@ Verificado em 2027-01-01, em 500 × 500 m à volta do ponto da vila no OpenStree
 ## Coordenadas
 - Referência: ETRS89 / PT-TM06 (EPSG:3763), o sistema do LiDAR da DGT.
 - O OpenStreetMap usa latitude e longitude (EPSG:4326). Converte-se na importação.
-- Referência da vila: 39,297° N, 8,660° O. O OpenStreetMap põe o ponto da vila a 196 m daí, em 39,2958° N, 8,6583° O, junto a um local de culto. O humano confirma o centro antes da A0.2. A origem do jogo fixa-se na tarefa A0.2 e nunca mais muda.
+- Centro da vila: 39,2958° N, 8,6583° O, junto a um local de culto, escolhido pelo humano. É a origem do jogo: este -45306, norte -41221, em `src/contracts/origin.ts`. Nunca muda.
 - No jogo: 1 unidade = 1 metro, x = este, y = cima, z = sul.
 
 ## Arquitetura
@@ -41,20 +41,7 @@ src/main.ts     liga o mundo ao jogo                               (partilhado)
 ```
 
 ## O contrato
-Mantém a vila e o jogo separados: o jogo constrói-se sobre um mundo falso enquanto o verdadeiro não está pronto. Ponto de partida, a fechar na A0.2:
-
-```ts
-export interface World {
-  heightAt(x: number, z: number): number;
-  surfaceAt(x: number, z: number): "road" | "calcada" | "grass" | "dirt";
-  colliders: readonly Collider[];
-  spawnPoints: readonly SpawnPoint[];
-  landmarks: readonly Landmark[];
-  roads: readonly RoadSegment[];
-  object: THREE.Object3D;
-}
-export type LoadWorld = (onProgress?: (done: number) => void) => Promise<World>;
-```
+Mantém a vila e o jogo separados: o jogo constrói-se sobre um mundo falso enquanto o verdadeiro não está pronto. O contrato é `src/contracts/world.ts`. O mundo falso é `src/world/mock.ts`.
 
 ## Metas de desempenho
 São metas iniciais. Só se alteram numa porta.

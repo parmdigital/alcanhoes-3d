@@ -6,7 +6,7 @@ Details of each task: `docs/en/02_PLAN.md`.
 | ID | Task | Needs | Model | Status |
 |---|---|---|---|---|
 | A0.1 | Repo skeleton, scripts, CI | - | Sonnet | done |
-| A0.2 | World contract and mock world | A0.1 | Opus | todo |
+| A0.2 | World contract and mock world | A0.1 | Opus | done |
 | A1.1 | Streets and buildings converter | G0, H1 | Sonnet | todo |
 | A1.2 | Roads and plain buildings | A1.1 | Sonnet | todo |
 | A1.3 | Collision shapes | A1.2 | Sonnet | todo |
@@ -19,7 +19,7 @@ Details of each task: `docs/en/02_PLAN.md`.
 | A4.1 | First landmark, end to end | G3, H4 | Opus | todo |
 | A4.2 | Remaining landmarks | A4.1 | Sonnet | todo |
 | A5.1 | Compress models and textures | G4 | Sonnet | todo |
-| B0.1 | Review the world contract | A0.2 pull request open | Opus | todo |
+| B0.1 | Review the world contract | A0.2 pull request open | Opus | done |
 | B1.1 | Walking character on the mock world | G0 | Sonnet | todo |
 | B1.2 | Third-person camera | B1.1 | Sonnet | todo |
 | B1.3 | Touch controls | B1.1 | Sonnet | todo |
@@ -36,6 +36,11 @@ Details of each task: `docs/en/02_PLAN.md`.
 | B5.2 | Credits and privacy check | B5.1 | Opus | todo |
 
 ## Handoff (newest first, keep the last 3)
+
+### 2027-01-01, A0.2 and B0.1
+- Done: contract, origin and mock world. The review asked for clearer promises on loading, junctions, altitude, colliders and landmarks; all are in the contract.
+- Not done, left for later `[CONTRACT]` pull requests: in A1.1 decide how to mark footpaths, steps and one-way streets (needed by B4.3); in B3.1 the world sets shadow flags on its own meshes; in B3.3 add a way to ask the world for lower quality.
+- Next step: B1.1 on the mock world, or A1.1 once H1 is done.
 
 ### 2027-01-01, A0.1
 - Done: Vite, TypeScript, three.js, Vitest, `npm run check`, CI on every pull request. Placeholder scene in `src/scene.ts`.

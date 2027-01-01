@@ -27,7 +27,7 @@ Checked on 2027-01-01, in 500 × 500 m around the OpenStreetMap village point: O
 ## Coordinates
 - Source of truth: ETRS89 / PT-TM06 (EPSG:3763), the system of the DGT LiDAR.
 - OpenStreetMap uses latitude and longitude (EPSG:4326). Convert on import.
-- Village reference: 39.297° N, 8.660° W. OpenStreetMap puts the village point 196 m away, at 39.2958° N, 8.6583° W, next to a place of worship. The human confirms the centre before A0.2. The origin of the game is fixed in task A0.2 and then never changes.
+- Village centre: 39.2958° N, 8.6583° W, next to a place of worship, chosen by the human. It is the origin of the game: easting -45306, northing -41221, in `src/contracts/origin.ts`. It never changes.
 - In the game: 1 unit = 1 metre, x = east, y = up, z = south.
 
 ## Architecture
@@ -41,20 +41,7 @@ src/main.ts     connects world and play                      (shared)
 ```
 
 ## The contract
-It keeps the village and the game apart: the game is built on a fake world while the real one is not ready. Starting point, finalised in A0.2:
-
-```ts
-export interface World {
-  heightAt(x: number, z: number): number;
-  surfaceAt(x: number, z: number): "road" | "calcada" | "grass" | "dirt";
-  colliders: readonly Collider[];
-  spawnPoints: readonly SpawnPoint[];
-  landmarks: readonly Landmark[];
-  roads: readonly RoadSegment[];
-  object: THREE.Object3D;
-}
-export type LoadWorld = (onProgress?: (done: number) => void) => Promise<World>;
-```
+It keeps the village and the game apart: the game is built on a fake world while the real one is not ready. The contract is `src/contracts/world.ts`. The fake world is `src/world/mock.ts`.
 
 ## Performance targets
 Starting targets. Change them only at a gate.

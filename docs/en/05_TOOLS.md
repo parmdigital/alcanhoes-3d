@@ -10,7 +10,7 @@
 | `proj4`, `geotiff` | Convert coordinates, read LiDAR files | A |
 | glTF Transform | Compress models | A |
 | Blender (free) | Landmarks | H, A |
-| A physics library, for example Rapier | Car and collisions. Decide in A0.2 | A |
+| No physics library | Walking and driving use `heightAt` and the building outlines. Look at this again only if the car in B2.1 feels wrong | A |
 
 Add a library only when the task needs it. Ask first.
 
