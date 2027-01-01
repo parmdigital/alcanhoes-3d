@@ -26,29 +26,34 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S18 | Lighter tests | `tests/play/step-sound.test.ts`, `tests/play/routes.test.ts` | `npx vitest run tests/play/step-sound.test.ts tests/play/routes.test.ts` | Sonnet | done |
 | S19 | Zoom with two fingers | `src/play/pinch.ts`, `tests/play/pinch.test.ts` | `npx vitest run tests/play/pinch.test.ts` | Sonnet | done |
 | S20 | Keep to the right of the road | `src/play/side.ts`, `tests/play/side.test.ts` | `npx vitest run tests/play/side.test.ts` | Sonnet | done |
+| S21 | Button for the sound | `src/ui/sound-button.ts`, `tests/play/sound-button.test.ts` | `npx vitest run tests/play/sound-button.test.ts` | Sonnet | todo |
+| S22 | Play the footsteps | `src/play/step-player.ts`, `tests/play/step-player.test.ts` | `npx vitest run tests/play/step-player.test.ts` | Sonnet | todo |
+| S23 | Keep right on roads of any width | `src/play/lane.ts`, `src/play/side.ts`, `tests/play/lane.test.ts`, `tests/play/side.test.ts` | `npx vitest run tests/play/lane.test.ts tests/play/side.test.ts` | Sonnet | todo |
 
 One task at a time, in this order. Only the files in the table, no new library, no change to `src/main.ts`, `index.html` or `src/contracts/`. Account A connects them later.
 
-### S18: lighter tests
-- Goal: the test of the high sound in `step-sound.test.ts` and the test on the real roads in `routes.test.ts` each take 1.5 to 2 seconds or more. Make them at least 4 times faster, because CI is slower than our computers and stops a test after 5 seconds.
-- They must still check the same things: all four surfaces, both sample rates and several seeds, and every pair of road ends. Do not raise the time limit, and do not change `src/`.
-- Done when: the pull request gives the times before and after, and shows that each test still fails with a mistake made on purpose: grass as bright as road, and a route that skips a point. Undo the mistakes afterwards.
+### S21: button for the sound
+- Goal: a button that turns all sound off and on, made with `createButton` from `src/ui/button.ts`, like `src/ui/time-button.ts`. It only reports that it was pressed, and has `show(on)`. It plays nothing and has no position of its own.
+- The text and the `aria-label` are in European Portuguese, and say what a press does: "Desligar som" or "Ligar som". The width is the same for both.
+- Calling `show` with the same value again does not touch the page.
+- Done when: tests cover both texts, a press, a press that does not change the text by itself, and `show` twice with the same value.
+- Used by B3.2.
 
-### S19: zoom with two fingers
-- Goal: a function that listens to touches on an element and calls `zoom(pixels)` when two fingers move apart or together, as `listenToWheel` in `src/play/bird.ts` does for the mouse wheel. Positive moves away, so fingers that come together give positive numbers.
-- When the distance between the fingers doubles, the distance of the camera halves, at any size of screen. `createBirdCamera` multiplies the distance by `exp(pixels * 0.001)`: write the number with a comment that says where it comes from. Do not edit that file.
-- It receives `isActive`, as `listenToWheel` does. It also says whether two fingers are down, so that Account A can stop the view from turning meanwhile.
-- A third finger is ignored. Lifting one finger and putting it down elsewhere gives no jump. A cancelled touch, a lost capture or leaving the window ends it. The mouse does nothing.
-- Done when: tests cover apart, together, double the distance, one finger, a third finger, a finger that is lifted and comes back, a cancelled touch, and not active.
-- Used by the view from above, which has no zoom on phones.
+### S22: play the footsteps
+- Goal: a small player that receives an `AudioContext` and the `AudioNode` to play into, and has `play(surface)`. It uses the samples of `footstepSound`. Do not edit `step-sound.ts`.
+- Make a few different sounds for each surface, at the sample rate of the context, only once. Never the same one twice in a row for a surface.
+- If the context is not `running`, `play` does nothing: browsers block sound until the first touch, and the steps must not come all together afterwards. It does not start the context: Account A does that.
+- The sounds are provisional, and the human may record real ones. So keep the part that makes the samples separate from the part that plays them.
+- Done when: tests with a small stand-in for the context cover each surface, no repeat in a row, samples made only once, the sample rate, and a context that is suspended and then running.
+- Not done here: volume by distance, the mute, and who calls it. Used by B3.2.
 
-### S20: keep to the right of the road
-- Goal: a pure function that takes a route (`readonly Point[]`, as `createRoutes` returns it) and a distance in metres, and returns a route that far to the right of the direction of travel. In Portugal, traffic keeps to the right.
-- Straight parts stay parallel to the road. In a bend the lines meet in one corner. A sharp corner or a turn right back must not give a point further than twice the distance from the original corner.
-- The start and the end are also moved to the side. Distance 0 gives the same points. Repeated points never give `NaN`, and a route with fewer than two different points comes back as it is.
-- Do not change the input. It does not know the width of the road or the walls: Account A chooses a distance that fits.
-- Done when: tests cover the four directions, a right and a left bend, a route and its way back on opposite sides, a sharp corner, a turn right back, repeated points, one point, and real routes from `public/data/roads.json` in which every point is at most twice the distance from the original route.
-- Used by B4.3.
+### S23: keep right on roads of any width
+- Goal: a pure function that takes a route from `createRoutes`, the roads and the width of the vehicle, and returns the route moved to the right by a distance that fits each road. Your note in S20 showed why one distance is not enough.
+- For each piece of the route, find its road. The distance is a quarter of the width of the road, but the vehicle stays at least 20 cm inside the edge. If that leaves nothing, the distance is 0 and it drives in the middle. With a car of 1.6 m, that is 1 m on a road of 4 m, and 0 on a road of 2 m.
+- `keepRight` may also accept one distance for each piece. Its present use, with one number, must give the same result as now, and its present tests stay as they are.
+- Where the width changes, the vehicle moves across gradually, never with a jump to the side. A piece that is on no road gets 0.
+- Done when: tests cover roads of 2, 4 and 6 m, a change of width on a straight road and in a bend, a way back, a piece on no road, and real routes from `public/data/roads.json` with no `NaN`, where the whole width of the car is on the road along the straight parts. Say in the handoff where that is not so, such as in sharp corners. Each test takes less than 1 second.
+- Not done here: two cars that meet on a narrow road. Used by B4.3.
 
 ## Handoff (newest first, keep the last 3)
 
