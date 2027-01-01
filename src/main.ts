@@ -1,6 +1,8 @@
 import * as THREE from "three";
+import { createFollowCamera } from "./play/camera";
 import { createCharacter } from "./play/character";
 import { listenToKeyboard } from "./play/keyboard";
+import { listenToDrag } from "./play/look";
 import { createWalker } from "./play/walk";
 import { loadMockWorld } from "./world/mock";
 
@@ -33,32 +35,21 @@ function resize(): void {
 window.addEventListener("resize", resize);
 resize();
 
-// A simple camera behind the person. Task B1.2 replaces it with one that avoids walls.
-const CAMERA_DISTANCE = 5;
-let viewHeading = start.heading;
-let viewPitch = 0.3;
-canvas.addEventListener("pointerdown", (event) => canvas.setPointerCapture(event.pointerId));
-canvas.addEventListener("pointermove", (event) => {
-  if (!canvas.hasPointerCapture(event.pointerId)) return;
-  viewHeading += event.movementX * 0.005;
-  viewPitch = THREE.MathUtils.clamp(viewPitch + event.movementY * 0.005, -0.1, 1.2);
-});
+const look = listenToDrag(canvas, start.heading);
+const followCamera = createFollowCamera(world);
 
 let lastTime: number | undefined;
 renderer.setAnimationLoop((timeMs) => {
   const seconds = (timeMs - (lastTime ?? timeMs)) / 1000;
   lastTime = timeMs;
 
-  const person = walker.update(seconds, readKeyboard(), viewHeading);
+  const person = walker.update(seconds, readKeyboard(), look.heading);
   character.show(person);
   world.update(person.x, person.z);
 
-  const eyes = person.y + 1.5;
-  const back = CAMERA_DISTANCE * Math.cos(viewPitch);
-  const x = person.x - Math.sin(viewHeading) * back;
-  const z = person.z + Math.cos(viewHeading) * back;
-  const y = Math.max(eyes + CAMERA_DISTANCE * Math.sin(viewPitch), world.heightAt(x, z) + 0.3);
-  camera.position.set(x, y, z);
-  camera.lookAt(person.x, eyes, person.z);
+  const view = followCamera.update(seconds, person, look);
+  character.object.visible = view.showPerson;
+  camera.position.set(view.x, view.y, view.z);
+  camera.lookAt(person.x, view.targetY, person.z);
   renderer.render(scene, camera);
 });

@@ -21,7 +21,7 @@ export function moveAround(
   body: Body,
   colliders: readonly Collider[],
 ): Point {
-  const solid = colliders.filter((c) => feet < c.top && feet + body.height > c.bottom);
+  const solid = colliders.filter((c) => overlapsInHeight(c, feet, body));
   let place = to;
   for (let pass = 0; pass < MAX_PASSES; pass++) {
     let moved = false;
@@ -35,6 +35,22 @@ export function moveAround(
     if (!moved) return place;
   }
   return from;
+}
+
+/** True if a body whose lowest point is at `feet` touches no building. */
+export function isFree(
+  p: Point,
+  feet: number,
+  body: Body,
+  colliders: readonly Collider[],
+): boolean {
+  return !colliders.some(
+    (c) => overlapsInHeight(c, feet, body) && pushOut(p, body.radius, c.footprint) !== undefined,
+  );
+}
+
+function overlapsInHeight(collider: Collider, feet: number, body: Body): boolean {
+  return feet < collider.top && feet + body.height > collider.bottom;
 }
 
 /** The nearest free place outside the outline, or undefined if `p` is already free. */
