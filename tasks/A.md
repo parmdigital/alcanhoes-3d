@@ -8,8 +8,8 @@ Details of each task: `docs/en/02_PLAN.md`.
 | A0.1 | Repo skeleton, scripts, CI | - | Sonnet | done |
 | A0.2 | World contract and mock world | A0.1 | Opus | done |
 | A1.1 | Streets and buildings converter | G0, H1 | Sonnet | done |
-| A1.2 | Roads and plain buildings | A1.1 | Sonnet | todo |
-| A1.3 | Collision shapes | A1.2 | Sonnet | todo |
+| A1.2 | Roads and plain buildings | A1.1 | Sonnet | done |
+| A1.3 | Collision shapes | A1.2 | Sonnet | done |
 | A2.1 | Real terrain from LiDAR | G1, H2 | Opus | todo |
 | A2.2 | Building heights and roofs | A2.1 | Sonnet | todo |
 | A2.3 | Missing buildings report | A2.2 | Sonnet | todo |
@@ -37,6 +37,11 @@ Details of each task: `docs/en/02_PLAN.md`.
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, A1.2 and A1.3
+- Done: the real village opens with `?world=real`: 23 roads, 291 plain buildings with collisions, and the map credits on screen.
+- Not done: the ground is flat and every building is 4 m high until A2.1. There are no landmarks and no starting point for a car yet.
+- Next step: G1, the human walks to their own house. Before B2.1, use the aerial photo to free the roads that buildings cover: a car cannot reach about 186 m of them, mostly around Beco do Forno.
+
 ### 2027-01-01, A1.1
 - Done: `npm run map` writes 23 roads and 291 buildings to `public/data/`. The types and the area are in `src/world/map-file.ts`.
 - Not done: nothing is drawn yet. No source gives building heights or road widths, so all widths are estimates (see `estimated`).
@@ -46,11 +51,6 @@ Details of each task: `docs/en/02_PLAN.md`.
 - Done: left thumb walks and runs, right thumb turns the view. `npm run dev:phone` opens the game to a phone on the same network.
 - Not done: the human still has to play it on a real phone with two thumbs.
 - Next step: A1.1 once H1 is done. The play tasks of phase 1 are complete.
-
-### 2027-01-01, B1.2
-- Done: the camera stops before walls, roofs and the ground, and moves back gently.
-- Not done: it does not turn by itself behind the person, on purpose. Decide again for the car in B2.1.
-- Next step: B1.3.
 
 ### YYYY-MM-DD, task ID
 - Done:

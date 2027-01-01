@@ -1,0 +1,105 @@
+import { readFileSync } from "node:fs";
+import { expect, test } from "vitest";
+import type { Collider, Point, World } from "../../src/contracts/world";
+import { CLEARANCE, createFollowCamera } from "../../src/play/camera";
+import { createWalker, PERSON } from "../../src/play/walk";
+import { createVillage } from "../../src/world/village";
+
+// The movement and the camera in the real village, with its irregular buildings.
+const load = (name: string) => JSON.parse(readFileSync(`public/data/${name}.json`, "utf8"));
+const village = createVillage(load("roads"), load("buildings"));
+
+/** Distance to the building, negative inside. Written again here so that it can catch mistakes. */
+function gap({ footprint }: Collider, p: Point): number {
+  let nearest = Infinity;
+  let inside = false;
+  footprint.forEach((a, i) => {
+    const b = footprint[(i + 1) % footprint.length]!;
+    const length = Math.hypot(b.x - a.x, b.z - a.z);
+    const ux = (b.x - a.x) / length;
+    const uz = (b.z - a.z) / length;
+    const t = Math.min(length, Math.max(0, (p.x - a.x) * ux + (p.z - a.z) * uz));
+    nearest = Math.min(nearest, Math.hypot(a.x + ux * t - p.x, a.z + uz * t - p.z));
+    if (a.z > p.z !== b.z > p.z && p.x < a.x + ((b.x - a.x) * (p.z - a.z)) / (b.z - a.z)) inside = !inside;
+  });
+  return inside ? -nearest : nearest;
+}
+
+/** Only the buildings close to a place, to keep the tests fast. */
+function around(p: Point, distance: number): World {
+  return { ...village, colliders: village.colliders.filter((c) => gap(c, p) < distance) };
+}
+
+/** Free places at 1.5 m from each side of a building, with the heading towards it. */
+function approaches({ footprint }: Collider): (Point & { heading: number })[] {
+  const { minX, maxX, minZ, maxZ } = village.bounds;
+  return footprint.flatMap((a, i) => {
+    const b = footprint[(i + 1) % footprint.length]!;
+    const length = Math.hypot(b.x - a.x, b.z - a.z);
+    return [1, -1].flatMap((side) => {
+      const x = (-side * (b.z - a.z)) / length;
+      const z = (side * (b.x - a.x)) / length;
+      const p = { x: (a.x + b.x) / 2 + x * 1.5, z: (a.z + b.z) / 2 + z * 1.5 };
+      if (p.x < minX + 1 || p.x > maxX - 1 || p.z < minZ + 1 || p.z > maxZ - 1) return [];
+      if (village.colliders.some((c) => gap(c, p) < PERSON.radius + 0.01)) return [];
+      return [{ ...p, heading: Math.atan2(-x, z) }];
+    });
+  });
+}
+
+test("running at any of the buildings ends at its wall", () => {
+  const entered: string[] = [];
+  const notReached: string[] = [];
+  let tested = 0;
+  for (const building of village.colliders) {
+    const starts = approaches(building);
+    if (starts.length > 0) tested++;
+    let touched = false;
+    for (const start of starts) {
+      const world = around(start, 8);
+      const walker = createWalker(world, start);
+      let p: Point = start;
+      for (let frame = 0; frame < 60; frame++) {
+        p = walker.update(1 / 60, { forward: 1, right: 0, run: true }, start.heading);
+        if (world.colliders.some((c) => gap(c, p) < PERSON.radius - 0.01)) entered.push(building.id);
+        if (gap(building, p) < PERSON.radius + 0.1) touched = true;
+      }
+    }
+    if (starts.length > 0 && !touched) notReached.push(building.id);
+  }
+  expect(entered).toEqual([]);
+  expect(notReached).toEqual([]);
+  // The other 5 are on the edge of the area, with no free place in front of a wall.
+  expect(tested).toBe(286);
+});
+
+test("the camera is never in a building, with the back to any wall", () => {
+  const problems: string[] = [];
+  for (const building of village.colliders) {
+    for (const start of approaches(building)) {
+      const person = { x: start.x, z: start.z, y: village.heightAt(start.x, start.z) };
+      const world = around(start, 8);
+      for (const turn of [0, 0.7, 2.4, Math.PI, -2.4, -0.7]) {
+        for (const pitch of [0, 0.5]) {
+          const look = { heading: start.heading + turn, pitch };
+          const view = createFollowCamera(world).update(1 / 60, person, look);
+          for (const c of world.colliders) {
+            const beside = view.y - CLEARANCE < c.top;
+            if (beside && gap(c, view) < CLEARANCE - 0.01) problems.push(`${building.id} ${turn} ${pitch}`);
+          }
+        }
+      }
+    }
+  }
+  expect(problems).toEqual([]);
+});
+
+test("from the start the player can walk away", () => {
+  const start = village.spawnPoints[0]!;
+  const walker = createWalker(village, start);
+  let walked = 0;
+  for (let i = 0; i < 120; i++) {
+    walked = walker.update(1 / 60, { forward: 1, right: 0, run: false }, start.heading).walked;
+  }
+  expect(walked).toBeCloseTo(3, 1);
+});

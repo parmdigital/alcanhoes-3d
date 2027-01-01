@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import type { Bounds, Collider, LoadWorld, Point, Road, Surface } from "../contracts/world";
+import type { Bounds, Collider, LoadWorld, Point, Road } from "../contracts/world";
+import { surfaceOn } from "./roads";
 
 /** A small invented village that follows the contract. The real one replaces it at gate G1. */
 
@@ -57,24 +58,6 @@ const boxes: readonly (readonly [number, number, number, number, number, number]
 function heightAt(_x: number, z: number): number {
   const climbed = THREE.MathUtils.clamp(SLOPE_START_Z - z, 0, SLOPE_START_Z - SLOPE_END_Z);
   return BASE_ALTITUDE + SLOPE * climbed;
-}
-
-function distanceToSegment(p: Point, a: Point, b: Point): number {
-  const dx = b.x - a.x;
-  const dz = b.z - a.z;
-  const along = ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz);
-  const t = THREE.MathUtils.clamp(along, 0, 1);
-  return Math.hypot(p.x - a.x - t * dx, p.z - a.z - t * dz);
-}
-
-function surfaceAt(x: number, z: number): Surface {
-  for (const road of roads) {
-    for (const [i, end] of road.points.entries()) {
-      const start = road.points[i - 1];
-      if (start && distanceToSegment({ x, z }, start, end) <= road.width / 2) return road.surface;
-    }
-  }
-  return "grass";
 }
 
 /** A flat rectangle cut into small squares and laid over the ground. */
@@ -153,7 +136,7 @@ export const loadMockWorld: LoadWorld = async (onProgress) => {
     landmarks: [{ id: "church", name: "Igreja (exemplo)", x: 5, z: -90 }],
     roads,
     heightAt,
-    surfaceAt,
+    surfaceAt: (x, z) => surfaceOn(roads, { x, z }),
     update: () => {}, // Small enough to be loaded whole.
   };
 };
