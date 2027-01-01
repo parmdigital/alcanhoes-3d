@@ -1,11 +1,24 @@
 import * as THREE from "three";
-import type { Collider } from "../contracts/world";
+import type { Collider, Point } from "../contracts/world";
+import { cutOutline } from "./cut";
+import type { RoofData } from "./map-file";
+import { fallAt, roofHeight } from "./roofs";
 
 const WALL = new THREE.Color(0xeeebe2);
 const ROOF = new THREE.Color(0xa9a59c);
 
-/** All buildings as plain blocks with flat roofs, in one mesh: one draw call for the village. */
-export function drawBuildings(colliders: readonly Collider[]): THREE.Mesh {
+export interface Building {
+  readonly collider: Collider;
+  readonly roof: RoofData;
+}
+
+/** The flat pieces of a roof, seen from above: two or more when it has a ridge. */
+export function roofPieces(footprint: readonly Point[], roof: RoofData): Point[][] {
+  return roof.kind === "gable" ? cutOutline(footprint, (p) => fallAt(roof, p)) : [[...footprint]];
+}
+
+/** All buildings as plain blocks with simple roofs, in one mesh: one draw call for the village. */
+export function drawBuildings(buildings: readonly Building[]): THREE.Mesh {
   const positions: number[] = [];
   const colors: number[] = [];
   const add = (color: THREE.Color, ...points: [number, number, number][]): void => {
@@ -15,19 +28,34 @@ export function drawBuildings(colliders: readonly Collider[]): THREE.Mesh {
     }
   };
 
-  for (const { footprint, bottom, top } of colliders) {
-    const contour = footprint.map((p) => new THREE.Vector2(p.x, p.z));
-    // Either direction is allowed, but the drawn side of a wall depends on it.
-    if (THREE.ShapeUtils.isClockWise(contour)) contour.reverse();
+  for (const { collider, roof } of buildings) {
+    const { footprint, bottom } = collider;
+    const top = (p: Point): number => roofHeight(roof, p);
 
-    contour.forEach((a, i) => {
-      const b = contour[(i + 1) % contour.length]!;
-      add(WALL, [a.x, bottom, a.y], [a.x, top, a.y], [b.x, top, b.y]);
-      add(WALL, [a.x, bottom, a.y], [b.x, top, b.y], [b.x, bottom, b.y]);
+    // Either direction is allowed, but the drawn side of a wall depends on it.
+    const contour = footprint.map((p) => new THREE.Vector2(p.x, p.z));
+    const corners = THREE.ShapeUtils.isClockWise(contour) ? [...footprint].reverse() : footprint;
+    corners.forEach((start, i) => {
+      const end = corners[(i + 1) % corners.length]!;
+      // Under a ridge the top of the wall has a peak, so the wall is drawn in two parts.
+      const fallStart = fallAt(roof, start);
+      const fallEnd = fallAt(roof, end);
+      const t = fallStart / (fallStart - fallEnd);
+      const peak = { x: start.x + t * (end.x - start.x), z: start.z + t * (end.z - start.z) };
+      const line = roof.kind === "gable" && fallStart * fallEnd < 0 ? [start, peak, end] : [start, end];
+      line.slice(1).forEach((b, n) => {
+        const a = line[n]!;
+        add(WALL, [a.x, bottom, a.z], [a.x, top(a), a.z], [b.x, top(b), b.z]);
+        add(WALL, [a.x, bottom, a.z], [b.x, top(b), b.z], [b.x, bottom, b.z]);
+      });
     });
-    for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(contour, [])) {
-      const [a, b, c] = [contour[i!]!, contour[j!]!, contour[k!]!];
-      add(ROOF, [a.x, top, a.y], [c.x, top, c.y], [b.x, top, b.y]);
+
+    for (const piece of roofPieces(corners, roof)) {
+      const shape = piece.map((p) => new THREE.Vector2(p.x, p.z));
+      for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(shape, [])) {
+        const [a, b, c] = [piece[i!]!, piece[j!]!, piece[k!]!];
+        add(ROOF, [a.x, top(a), a.z], [c.x, top(c), c.z], [b.x, top(b), b.z]);
+      }
     }
   }
 

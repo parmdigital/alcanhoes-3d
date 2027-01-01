@@ -1,5 +1,5 @@
 import type { Bounds } from "../src/contracts/world";
-import type { BuildingData } from "../src/world/map-file";
+import type { OutlineData } from "../src/world/map-file";
 import { isInArea } from "./geometry.ts";
 import { cleanOutline } from "./outline.ts";
 import { toGame } from "./project.ts";
@@ -11,8 +11,8 @@ import { toGame } from "./project.ts";
 export async function readBuildings(
   lines: AsyncIterable<string> | Iterable<string>,
   area: Bounds,
-): Promise<BuildingData[]> {
-  const buildings = new Map<string, BuildingData>();
+): Promise<OutlineData[]> {
+  const buildings = new Map<string, OutlineData>();
   let number = 0;
   for await (const line of lines) {
     number++;
@@ -29,7 +29,7 @@ export async function readBuildings(
   return [...buildings.values()].sort((a, b) => (a.id < b.id ? -1 : 1));
 }
 
-function readBuilding(line: string, area: Bounds): BuildingData | undefined {
+function readBuilding(line: string, area: Bounds): OutlineData | undefined {
   const { geometry } = JSON.parse(line) as {
     geometry?: { type?: string; coordinates?: [number, number][][] };
   };
