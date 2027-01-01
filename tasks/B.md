@@ -7,7 +7,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | ID | Task | Files it may edit | Check that proves it | Model | Status |
 |---|---|---|---|---|---|
 | S1 | Sun position over the village | `src/play/sun.ts`, `tests/play/sun.test.ts` | `npx vitest run tests/play/sun.test.ts` | Sonnet | todo |
-| S2 | Performance meter text | `src/ui/perf.ts`, `tests/play/perf.test.ts` | `npx vitest run tests/play/perf.test.ts` | Sonnet | todo |
+| S2 | Performance meter text | `src/ui/perf.ts`, `tests/play/perf.test.ts` | `npx vitest run tests/play/perf.test.ts` | Sonnet | done |
 
 Both tasks: new files only, no new library, no change to `src/main.ts`. Account A connects them to the game later.
 
@@ -24,6 +24,11 @@ Both tasks: new files only, no new library, no change to `src/main.ts`. Account 
 - Used by B2.3.
 
 ## Handoff (newest first, keep the last 3)
+
+### 2027-01-01, S2
+- Done: `createPerfMeter()` in `src/ui/perf.ts`. Call `frame(durationMs, drawCalls, triangles)` once per frame and `text()` when the line on screen is refreshed.
+- Not done: nothing is connected to the page; that is B2.3.
+- Account A needs to know: durations are in milliseconds. Pass the real time between frames, not a value already capped for the movement, or pauses will not show. Missing data shows as `--`.
 
 ### YYYY-MM-DD, task ID
 - Done:
