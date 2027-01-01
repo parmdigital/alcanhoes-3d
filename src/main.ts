@@ -5,12 +5,16 @@ import { createCharacter } from "./play/character";
 import { listenToKeyboard } from "./play/keyboard";
 import { listenToDrag } from "./play/look";
 import { createWalker } from "./play/walk";
+import { createMinimap } from "./ui/minimap";
+import { createPerfPanel } from "./ui/perf-panel";
 import { createStickView, isForStick, listenToStick } from "./ui/touch";
+import { createViewButton } from "./ui/view-button";
 import { loadMockWorld } from "./world/mock";
 import { loadVillage } from "./world/village";
 
-// ?world=mock opens the small invented world.
-const isMock = new URLSearchParams(location.search).get("world") === "mock";
+// ?world=mock opens the small invented world. ?perf shows the meter, for phones without a P key.
+const options = new URLSearchParams(location.search);
+const isMock = options.get("world") === "mock";
 const world = await (isMock ? loadMockWorld() : loadVillage()).catch((error: unknown) => {
   document.querySelector("#message")!.textContent =
     "Não foi possível carregar a vila. Verifica a ligação e recarrega a página.";
@@ -67,11 +71,29 @@ listenToWheel(canvas, () => fromAbove, birdCamera.zoom);
 const STILL = { forward: 0, right: 0, run: false };
 let person = walker.update(0, STILL, start.heading);
 
-listenToKey("KeyV", () => {
+// Their places on the screen are in index.html.
+const minimap = createMinimap(document.body, world);
+minimap.element.id = "minimap";
+const viewButton = createViewButton(document.body, switchView);
+viewButton.element.id = "view-button";
+viewButton.element.title = "Tecla V";
+const perfPanel = createPerfPanel(document.body);
+perfPanel.element.id = "perf";
+
+function switchView(): void {
   fromAbove = !fromAbove;
+  viewButton.setOpen(fromAbove);
   if (!fromAbove) return;
   birdCamera.centre(person);
   birdLook.heading = look.heading;
+}
+listenToKey("KeyV", switchView);
+
+let perfVisible = options.has("perf");
+perfPanel.setVisible(perfVisible);
+listenToKey("KeyP", () => {
+  perfVisible = !perfVisible;
+  perfPanel.setVisible(perfVisible);
 });
 
 /** What is closer than `near` or further than `far` is not drawn. */
@@ -108,4 +130,8 @@ renderer.setAnimationLoop((timeMs) => {
     camera.lookAt(person.x, view.targetY, person.z);
   }
   renderer.render(scene, camera);
+
+  minimap.update(timeMs, person);
+  const { calls, triangles } = renderer.info.render;
+  perfPanel.update(timeMs, calls, triangles);
 });
