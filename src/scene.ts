@@ -18,7 +18,7 @@ export function createScene(): { scene: THREE.Scene; cube: THREE.Mesh } {
     new THREE.MeshStandardMaterial({ color: 0xc65d3b }),
   );
   cube.name = "cube";
-  cube.position.y = 1;
+  cube.position.y = 3;
 
   const sun = new THREE.DirectionalLight(0xffffff, 2.5);
   sun.position.set(20, 40, 30);
