@@ -33,7 +33,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S25 | Speed of a car in traffic | `src/play/pace.ts`, `tests/play/pace.test.ts` | `npx vitest run tests/play/pace.test.ts` | Sonnet | done |
 | S26 | Where people can walk | `src/play/pavement.ts`, `tests/play/pavement.test.ts` | `npx vitest run tests/play/pavement.test.ts` | Sonnet | done |
 | S29 | Photos without GPS | `tools/photo.ts`, `tools/clean-photos.ts`, `tests/world/photo.test.ts` | `npx vitest run tests/world/photo.test.ts` | Sonnet | done |
-| S30 | Size and credits | `tools/publish-check.ts`, `tests/world/publish-check.test.ts` | `npx vitest run tests/world/publish-check.test.ts` | Sonnet | todo |
+| S30 | Size and credits | `tools/publish-check.ts`, `tests/world/publish-check.test.ts` | `npx vitest run tests/world/publish-check.test.ts` | Sonnet | done |
 | S31 | How loud the other cars are | `src/play/car-noise.ts`, `tests/play/car-noise.test.ts` | `npx vitest run tests/play/car-noise.test.ts` | Sonnet | todo |
 
 One task at a time, in this order. Only the files in the table, no new library, no change to `src/main.ts`, `index.html` or `src/contracts/`. Account A connects them later.
@@ -68,6 +68,11 @@ S27 (how a person walks) and S28 (clothes) were withdrawn: Account A had already
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, S30
+- Done: `tests/world/publish-check.test.ts` fails when `public/` is over 14 MB, when a file has no row in the table of `CREDITS.md`, or when a row names a file that does not exist. The real repo passes: 0.28 MB and 9 files.
+- Not done: it checks that there is a row, not that the licence in it is right.
+- Account A needs to know: a row must give the full path of each file. A folder or `*.png` is not enough, and every picture, sound and icon in `public/` needs its own path. Files on the computer count too, also before they are in Git.
+
 ### 2027-01-01, S29
 - Done: `node tools/clean-photos.ts` copies the JPEG photos of `data/private/`, also from folders inside it, to `data/reference/` without hidden data. I ran it on made-up pictures outside the repo: the picture was the same, point by point, and the right side was up.
 - Not done: no real phone photo has been tried, and I did not open `data/private/`. Faces and number plates stay: the human blurs them.
@@ -77,11 +82,6 @@ S27 (how a person walks) and S28 (clothes) were withdrawn: Account A had already
 - Done: `pavementLines(roads, colliders, bounds)` in `src/play/pavement.ts`. In the real village it gives 36 lines, 2713 m in total. It takes about 0.2 seconds on this computer, so call it once, while the game loads.
 - Not done: cars and people do not avoid each other. Lines are also cut in bends so sharp that the middle line leaves the calçada.
 - Account A needs to know: I compared the lines with every place of a car on the two loops. 22 of the 36 lines (2010 m) never stop a car, because the cars drive on the other side or on other roads. On the other 14, a car would stop along 15 % of all the metres. Typical (median) gap there between car and person: 28 cm of overlap on roads of 5 m, 9 cm of overlap on 5.5 m, and 4 cm free on 6 m, which is still less than the 10 cm that `traffic.ts` keeps, so the car stops there too. Using only the 22 lines would avoid all of it.
-
-### 2027-01-01, S25
-- Done: `nextSpeed(speed, seconds, { bends, end, free })` in `src/play/pace.ts`. Then move the car by the new speed times the seconds.
-- Not done: it is not in the game yet, and nobody has seen a car drive like this.
-- Account A needs to know: (1) Give all the bends in the next 15 m or more, and keep a bend in the list, with 0 or less metres, until the car is round it. Otherwise it speeds up in the middle. (2) `free` is from the front of the car to what is in front, not from its middle. (3) If there is no room to stop even at 8 m/s each second, the car stops dead at the last moment instead of going through.
 
 ### YYYY-MM-DD, task ID
 - Done:
