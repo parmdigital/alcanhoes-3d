@@ -10,7 +10,7 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S2 | Performance meter text | `src/ui/perf.ts`, `tests/play/perf.test.ts` | `npx vitest run tests/play/perf.test.ts` | Sonnet | done |
 | S3 | Clean building outlines | `tools/outline.ts`, `tests/world/outline.test.ts` | `npx vitest run tests/world/outline.test.ts` | Sonnet | done |
 | S4 | Minimap positions | `src/ui/minimap-view.ts`, `tests/play/minimap-view.test.ts` | `npx vitest run tests/play/minimap-view.test.ts` | Sonnet | done |
-| S5 | When a footstep sounds | `src/play/steps.ts`, `tests/play/steps.test.ts` | `npx vitest run tests/play/steps.test.ts` | Sonnet | todo |
+| S5 | When a footstep sounds | `src/play/steps.ts`, `tests/play/steps.test.ts` | `npx vitest run tests/play/steps.test.ts` | Sonnet | done |
 
 One task at a time, in this order. New files only, no new library, no change to `src/main.ts` or `src/contracts/`. Account A connects them later.
 
@@ -40,6 +40,11 @@ One task at a time, in this order. New files only, no new library, no change to 
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, S5
+- Done: `createFootsteps()` in `src/play/steps.ts`. Call `frame(walked, surface)` once per frame; it returns the surface when a foot lands, otherwise `undefined`.
+- Not done: no sound is played; that is B3.2.
+- Account A needs to know: the first step is at 0.375 m and then every 0.75 m, because that is when the legs in `character.ts` are furthest apart. If `METRES_PER_CYCLE` changes there, change `METRES_PER_STEP` here.
+
 ### 2027-01-01, S4
 - Done: `minimapPosition(place, player, widthPixels, widthMetres)` in `src/ui/minimap-view.ts` returns `{ x, y, onMap }`.
 - Not done: nothing is drawn; that is B2.2.
@@ -49,11 +54,6 @@ One task at a time, in this order. New files only, no new library, no change to 
 - Done: `cleanOutline(corners)` in `tools/outline.ts` returns the clean outline or `undefined`.
 - Not done: outlines that cross themselves are not detected.
 - Account A needs to know: convert to game metres first. If the first corner is removed because it lies on a straight wall, the outline starts at the next one.
-
-### 2027-01-01, S1
-- Done: `sunPosition(date)` in `src/play/sun.ts` returns `{ height, heading }` in radians. Checked against NASA JPL Horizons.
-- Not done: no light or sky; that is B3.1. The bending of light by the air is ignored (about half a degree at sunset).
-- Account A needs to know: height is negative at night. In game axes, the direction towards the sun is x = cos(height) * sin(heading), y = sin(height), z = -cos(height) * cos(heading).
 
 ### YYYY-MM-DD, task ID
 - Done:
