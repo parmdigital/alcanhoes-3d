@@ -30,9 +30,10 @@ Details of each task: `docs/en/02_PLAN.md`.
 | B2.3 | Performance meter | G1 | Sonnet | done |
 | B2.4 | View from above, asked by the human | G1 | Opus | done |
 | B2.5 | Find the way back, and zoom on phones, asked by the human | B2.1 | Opus | done |
-| B3.1 | Sun, sky, day and night | G2 | Sonnet | todo |
+| B3.1a | Sun, sky, day and night | G2 | Opus | done |
+| B3.1b | Shadows | B3.1a | Opus | todo |
 | B3.2 | Sound | G2 | Sonnet | todo |
-| B3.3 | Quality settings | B2.3, B3.1 | Sonnet | todo |
+| B3.3 | Quality settings | B2.3, B3.1b | Sonnet | todo |
 | B4.1 | Mission system | G3 | Opus | todo |
 | B4.2 | Four missions | B4.1 | Sonnet | todo |
 | B4.3 | People and traffic | G3 | Sonnet | todo |
@@ -40,6 +41,11 @@ Details of each task: `docs/en/02_PLAN.md`.
 | B5.2 | Credits and privacy check | B5.1 | Opus | todo |
 
 ## Handoff (newest first, keep the last 3)
+
+### 2027-01-01, B3.1a
+- Done: sun, sky, day and night. A day takes 24 minutes and starts at 15:30 (`src/play/clock.ts`). The sun follows its real path on 22 September, so that it sets in the west. `src/play/daylight.ts` draws the sky, the lights and the fog that hides the end of the ground. The time button (or T) goes to morning, afternoon, sunset or night. The human saw the frame rate with the trees of A3.3 on the phone, and it was fine.
+- Not done: shadows, the moon, stars, clouds, street lamps and lit windows. The frame rate on a real phone is not known yet.
+- Next step: the human checks the sunset from the main square and the frame rate on the phone. Then B3.1b: shadows up to about 80 m around the player, only in the street. From above they would pass 500,000 triangles.
 
 ### 2027-01-01, A3.3
 - Done: 1131 trees with the place, height and width that the LiDAR and the aerial photo show. `npm run trees` writes `public/data/trees.json` from `data/tree-places.json` and keeps them clear of streets, houses and garden walls. Trunks are solid, leaves are not (`src/world/trees.ts`).
@@ -50,11 +56,6 @@ Details of each task: `docs/en/02_PLAN.md`.
 - Done: 27 garden walls, 310 m, in `public/data/walls.json`. `npm run walls` measures them from the list in `tools/decisions.ts`, which the human saw on a map. They are solid and follow the ground (`src/world/garden-walls.ts`). Houses get no door right behind one.
 - Not done: six places that were not clear (on the map they had the numbers 19, 33, 37, 39, 41 and 44), walls under trees or against houses, and gates. The thickness, 20 cm, and the colours are invented.
 - Next step: A3.3, trees and vines.
-
-### 2027-01-01, A3.2a
-- Done: sloping roofs have clay tiles (`src/world/tiles.ts`) and eaves (`src/world/eaves.ts`). Streets that are 5 m wide or more have a strip of calçada on both sides, inside the measured width and level with the asphalt (`src/world/roads.ts`). The human saw the colours and the frame rate of A3.1 on the phone, and both were fine.
-- Not done: flat roofs are plain, because the data does not say what is on them. Which roof has which colour is invented. The human saw it on the phone: the frame rate and the look are fine.
-- Next step: A3.2b. In the LiDAR, 74 pieces of wall along the streets are clear, about 360 m. Compare them with the aerial photo, because hedges and cars look alike. Walls are solid, so the car has to be tested on every street again.
 
 ### YYYY-MM-DD, task ID
 - Done:

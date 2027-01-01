@@ -40,6 +40,7 @@ function arrow(color: number, scale: number, order: number): THREE.Mesh {
   const material = new THREE.MeshBasicMaterial({
     color,
     depthTest: false,
+    fog: false, // always clear, however far away
     transparent: true, // drawn after the village
     side: THREE.DoubleSide,
   });

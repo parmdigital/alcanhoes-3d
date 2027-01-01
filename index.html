@@ -59,13 +59,18 @@
           top: calc(env(safe-area-inset-top, 0px) + 46px);
         }
       }
-      /* Below the view button. */
+      /* Below the view button, one under the other. */
+      #time-button,
       #home-button {
         position: fixed;
         top: calc(env(safe-area-inset-top, 0px) + 80px);
         right: calc(env(safe-area-inset-right, 0px) + 12px);
       }
+      #home-button {
+        margin-top: 52px;
+      }
       @media (max-width: 640px) {
+        #time-button,
         #home-button {
           top: calc(env(safe-area-inset-top, 0px) + 98px);
         }

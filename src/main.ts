@@ -7,6 +7,8 @@ import { carCollider } from "./play/car-body";
 import { createCarModel } from "./play/car-model";
 import { createCharacter } from "./play/character";
 import { createChase } from "./play/chase";
+import { createClock, showHour } from "./play/clock";
+import { createDaylight } from "./play/daylight";
 import { createHereArrow } from "./play/here";
 import { listenToKeyboard } from "./play/keyboard";
 import { listenToDrag } from "./play/look";
@@ -18,6 +20,7 @@ import { createHomeButton } from "./ui/home-button";
 import { createMinimap } from "./ui/minimap";
 import { createPerfPanel } from "./ui/perf-panel";
 import type { Mark } from "./ui/minimap-draw";
+import { createTimeButton } from "./ui/time-button";
 import { createStickView, isForStick, listenToStick } from "./ui/touch";
 import { createViewButton } from "./ui/view-button";
 import { loadMockWorld } from "./world/mock";
@@ -53,12 +56,12 @@ const character = createCharacter();
 const keyboard = listenToKeyboard();
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xbfdcf0);
-const sun = new THREE.DirectionalLight(0xffffff, 2.5);
-sun.position.set(60, 100, 40);
+const clock = createClock();
+const daylight = createDaylight();
+scene.fog = daylight.fog;
 const hereArrow = createHereArrow();
 scene.add(world.object, character.object, carModel.object, hereArrow.object);
-scene.add(sun, new THREE.HemisphereLight(0xffffff, 0x8a9a5b, 1));
+scene.add(daylight.object);
 
 const camera = new THREE.PerspectiveCamera(60);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -135,6 +138,10 @@ minimap.element.id = "minimap";
 const viewButton = createViewButton(document.body, switchView);
 viewButton.element.id = "view-button";
 viewButton.element.title = "Tecla V";
+const timeButton = createTimeButton(document.body, clock.jump);
+timeButton.element.id = "time-button";
+timeButton.element.title = "Tecla T";
+listenToKey("KeyT", clock.jump);
 const homeButton = createHomeButton(document.body, goHome);
 homeButton.element.id = "home-button";
 const perfPanel = createPerfPanel(document.body);
@@ -184,6 +191,9 @@ renderer.setAnimationLoop((timeMs) => {
   const seconds = (timeMs - (lastTime ?? timeMs)) / 1000;
   lastTime = timeMs;
 
+  clock.update(seconds);
+  timeButton.show(showHour(clock.hour), clock.next.name);
+
   const intent = readStick() ?? keyboard.walk();
   const isActive = !fromAbove;
   const drive = driving && isActive ? driveIntent(intent, keyboard.isHeld("Space")) : PARKED;
@@ -206,6 +216,7 @@ renderer.setAnimationLoop((timeMs) => {
     setRange(view.distance / 50, 3000);
     camera.position.set(view.x, view.y, view.z);
     camera.lookAt(view.target.x, view.target.y, view.target.z);
+    daylight.show(clock.hour, view.distance);
   } else {
     if (driving) chase.update(seconds, look, carState);
     const followed = driving ? carState : person;
@@ -215,6 +226,7 @@ renderer.setAnimationLoop((timeMs) => {
     setRange(0.1, 1000);
     camera.position.set(view.x, view.y, view.z);
     camera.lookAt(followed.x, view.targetY, followed.z);
+    daylight.show(clock.hour);
   }
   renderer.render(scene, camera);
 

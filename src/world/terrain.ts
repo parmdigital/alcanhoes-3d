@@ -4,7 +4,7 @@ import { createHeightAt, type HeightGrid } from "./height-grid";
 import { TERRAIN } from "./map-file";
 
 /** How far the ground goes on past the area, so that the player does not see where the world ends. */
-const BEYOND = 600;
+const BEYOND = 3000;
 
 export interface Terrain {
   readonly grid: HeightGrid;
