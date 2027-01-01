@@ -1,7 +1,10 @@
 import type { Bounds, Surface } from "../contracts/world";
 import type { HeightGrid } from "./height-grid";
 
-/** The files in public/data/, written by `npm run map` and `npm run terrain`. Do not edit them by hand. */
+/**
+ * The files in public/data/, and data/outlines.json. Do not edit them by hand: they are written by
+ * `npm run map`, `npm run terrain` and `npm run buildings`.
+ */
 
 /** The part of the village that is in the game: 500 by 500 metres around the centre. */
 export const AREA: Bounds = { minX: -250, maxX: 250, minZ: -250, maxZ: 250 };
@@ -34,15 +37,41 @@ export interface RoadData {
   readonly points: readonly Corner[];
 }
 
+/** data/outlines.json: the buildings as they are on the map. The game does not load it. */
+export interface OutlinesFile {
+  readonly credit: string;
+  readonly licence: string;
+  readonly buildings: readonly OutlineData[];
+}
+
 export interface BuildingsFile {
   readonly credit: string;
   readonly licence: string;
   readonly buildings: readonly BuildingData[];
 }
 
-export interface BuildingData {
+export interface OutlineData {
   /** Made from the position, so that it stays the same when the data is converted again. */
   readonly id: string;
   /** As in Collider. Buildings on the edge of the area are complete, so they stick out of it. */
   readonly footprint: readonly Corner[];
+}
+
+export interface BuildingData extends OutlineData {
+  readonly roof: RoofData;
+  /** True if the height was not measured and is only a usual one. */
+  readonly estimated?: true;
+}
+
+/**
+ * `flat` is level, `single` is one slope, and `gable` goes down on both sides of a ridge.
+ * roofHeight in roofs.ts reads it.
+ */
+export interface RoofData {
+  readonly kind: "flat" | "single" | "gable";
+  /** Metres above sea level at `at`. For a gable that is a place on the ridge. */
+  readonly altitude: number;
+  readonly at: Corner;
+  /** How many metres the roof goes down for each metre east and for each metre south. */
+  readonly fall: readonly [east: number, south: number];
 }

@@ -73,9 +73,11 @@ test("running at any of the buildings ends at its wall", () => {
     if (starts.length > 0 && !touched) notReached.push(building.id);
   }
   expect(entered).toEqual([]);
-  expect(notReached).toEqual([]);
-  // The other 5 are on the edge of the area, with no free place in front of a wall.
-  expect(tested).toBe(286);
+  // The only free place next to this one is a corner that another building closes off.
+  expect(notReached).toEqual(["b23,220/1"]);
+  // The others are closed in by their neighbours, or are on the edge of the area.
+  expect(village.colliders).toHaveLength(538);
+  expect(tested).toBe(512);
 });
 
 test("the camera is never in a building, with the back to any wall", () => {
