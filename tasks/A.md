@@ -26,6 +26,7 @@ Details of each task: `docs/en/02_PLAN.md`.
 | B2.1 | Car | G1 | Opus | todo |
 | B2.2 | Minimap | G1 | Sonnet | todo |
 | B2.3 | Performance meter | G1 | Sonnet | todo |
+| B2.4 | View from above, asked by the human | G1 | Opus | done |
 | B3.1 | Sun, sky, day and night | G2 | Sonnet | todo |
 | B3.2 | Sound | G2 | Sonnet | todo |
 | B3.3 | Quality settings | B2.3, B3.1 | Sonnet | todo |
@@ -37,6 +38,11 @@ Details of each task: `docs/en/02_PLAN.md`.
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, B2.4
+- Done: V opens and closes a view from above. Drag turns it, the wheel zooms, and the walking keys move it while the person stands still.
+- Not done: no button for phones, and nothing on the screen tells the player about the key.
+- Next step: B2.2 can add the button next to the minimap.
+
 ### 2027-01-01, A2.2
 - Done: `npm run buildings` gives every outline a measured height and a simple roof, and cuts it where the roof changes: 283 outlines become 538 buildings. The cuts are not property borders. Parts are called `<outline>/1`, `/2` and so on.
 - Not done: 8 outlines without a building are left out, as the human agreed. The list is `NO_BUILDING` in `tools/convert-buildings.ts`. `b-193,68` is newer than the LiDAR, so its height is only a usual one.
@@ -46,11 +52,6 @@ Details of each task: `docs/en/02_PLAN.md`.
 - Done: `npm run terrain` writes one ground height every 2 m. Ground, roads, buildings and feet all follow it. The DGT credit is on screen.
 - Not done: buildings are still 4 m high, now from the highest ground around them. Past the 500 m area the ground is invented.
 - Next step: A2.2, with the MDS files. 27 outlines have a median height under 1.5 m: compare them with the aerial photo and ask the human before removing any.
-
-### 2027-01-01, G1 swap
-- Done: the human said that the village is right, so it opens by default. `?world=mock` opens the invented world.
-- Not done: G1 is not marked in `tasks/GATES.md`. That is up to the human.
-- Next step: A2.1 needs the DGT downloads of H2. B2.1, B2.2 and B2.3 need G1.
 
 ### YYYY-MM-DD, task ID
 - Done:
