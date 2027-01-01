@@ -137,3 +137,11 @@ test("the line always has the same number of characters, in a font where all are
   expect(element.style.font).toContain("monospace");
   expect(element.style.whiteSpace).toBe("pre");
 });
+
+test("the level of quality comes last, and a new one is shown", () => {
+  panel.setVisible(true);
+  panel.update(now, 143, 120_000, "alto");
+  expect(text()).toBe("-- fps | 143 chamadas | 120 000 triângulos | alto");
+  panel.update((now += 1000), 143, 120_000, "médio");
+  expect(text()).toMatch(/médio$/);
+});

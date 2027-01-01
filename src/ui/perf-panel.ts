@@ -13,8 +13,11 @@ export interface PerfPanel {
   readonly element: HTMLElement;
   /** Hidden at first. While hidden it goes on measuring, but does not touch the page. */
   setVisible(visible: boolean): void;
-  /** Call once per frame, also while hidden, with the time that `setAnimationLoop` gives. */
-  update(timeMs: number, drawCalls: number, triangles: number): void;
+  /**
+   * Call once per frame, also while hidden, with the time that `setAnimationLoop` gives. `level` is
+   * the name of the level of quality.
+   */
+  update(timeMs: number, drawCalls: number, triangles: number, level?: string): void;
 }
 
 /** One small line that says how fast the game runs. */
@@ -45,13 +48,13 @@ export function createPerfPanel(parent: HTMLElement): PerfPanel {
       visible = next;
       element.hidden = !next;
     },
-    update(timeMs, drawCalls, triangles) {
+    update(timeMs, drawCalls, triangles, level) {
       // The real time, also after a long pause. The first frame has none, which the meter ignores.
       meter.frame(lastFrame === undefined ? NaN : timeMs - lastFrame, drawCalls, triangles);
       lastFrame = timeMs;
 
       if (!visible || timeMs - lastText < MS_BETWEEN_TEXTS) return;
-      const text = inPortuguese(meter.text());
+      const text = inPortuguese(meter.text()) + (level === undefined ? "" : ` | ${level}`);
       if (text === shown) return;
       element.textContent = shown = text;
       lastText = timeMs;

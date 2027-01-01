@@ -33,7 +33,7 @@ Details of each task: `docs/en/02_PLAN.md`.
 | B3.1a | Sun, sky, day and night | G2 | Opus | done |
 | B3.1b | Shadows | B3.1a | Opus | done |
 | B3.2 | Sound | G2 | Opus | done |
-| B3.3 | Quality settings | B2.3, B3.1b | Sonnet | todo |
+| B3.3 | Quality settings | B2.3, B3.1b | Opus | done |
 | B4.1 | Mission system | G3 | Opus | todo |
 | B4.2 | Four missions | B4.1 | Sonnet | todo |
 | B4.3 | People and traffic | G3 | Sonnet | todo |
@@ -41,6 +41,11 @@ Details of each task: `docs/en/02_PLAN.md`.
 | B5.2 | Credits and privacy check | B5.1 | Opus | todo |
 
 ## Handoff (newest first, keep the last 3)
+
+### 2027-01-01, B3.3
+- Done: three levels, chosen by the game (`src/play/detail.ts`, with the chooser of S7). They change the sharpness (2, 1.5 or 1) and the shadows (full, simple or off). Everyone starts on high, except devices with fewer than 4 cores or at most 2 GB. The last level is kept for a week. `?quality=low`, `medium` or `high` keeps one level, and the meter shows it. The human listened to the sounds of B3.2, and they were fine.
+- Not done: no real slow phone has been tried, only a slowed-down Chrome. Hiding far doors, windows and trees saves only about 5% of the triangles, so no level does it. If low is still too slow, simplify the ground (127,000 triangles).
+- Next step: phase 3 is done. G3: a neighbour recognises the village (human), and H4: the landmark list and photos (human). A4.1, B4.1 and B4.3 wait for G3.
 
 ### 2027-01-01, B3.2
 - Done: footsteps, the engine of the car, birds by day, crickets at night and a bell at each hour from 7 to 22 (`src/play/sound.ts`, `ambience.ts`, `made-sounds.ts`). All are made from numbers. The button (or M) turns everything off, and the game remembers it. The human saw the frame rate with the shadows of B3.1b on the phone, and it was fine.
@@ -51,11 +56,6 @@ Details of each task: `docs/en/02_PLAN.md`.
 - Done: houses, eaves, garden walls and trees give shadows up to 80 m around the player (`src/play/shadows.ts`). They are drawn again only after 8 m or when the sun has turned 0.15 degrees, about every 0.6 s. The person and the car have a soft spot on the ground (`src/play/blob.ts`). `?shadows=off` leaves the shadows of the sun out. The human saw the sunset, the night and the frame rate of B3.1a on the phone, and all were fine.
 - Not done: shadows in the view from above (too many triangles), of the person, the car and hills. The worst place in the village has 464,000 triangles while the shadows are drawn, so there is little room left. The frame rate on a real phone is not known yet.
 - Next step: the human compares the phone with and without `?shadows=off`. Then B3.2 (sound) or B3.3 (quality, which can turn the shadows off on slow phones).
-
-### 2027-01-01, B3.1a
-- Done: sun, sky, day and night. A day takes 24 minutes and starts at 15:30 (`src/play/clock.ts`). The sun follows its real path on 22 September, so that it sets in the west. `src/play/daylight.ts` draws the sky, the lights and the fog that hides the end of the ground. The time button (or T) goes to morning, afternoon, sunset or night. The human saw the frame rate with the trees of A3.3 on the phone, and it was fine.
-- Not done: shadows, the moon, stars, clouds, street lamps and lit windows. The frame rate on a real phone is not known yet.
-- Next step: the human checks the sunset from the main square and the frame rate on the phone. Then B3.1b: shadows up to about 80 m around the player, only in the street. From above they would pass 500,000 triangles.
 
 ### YYYY-MM-DD, task ID
 - Done:

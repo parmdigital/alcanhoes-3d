@@ -9,10 +9,12 @@ import { createCharacter } from "./play/character";
 import { createChase } from "./play/chase";
 import { createClock, showHour } from "./play/clock";
 import { createDaylight } from "./play/daylight";
+import { createDetail, DETAILS } from "./play/detail";
 import { createHereArrow } from "./play/here";
 import { listenToKeyboard } from "./play/keyboard";
 import { listenToDrag } from "./play/look";
 import { listenToPinch } from "./play/pinch";
+import type { Quality } from "./play/quality";
 import { canEnter, placeToLeave } from "./play/ride";
 import { createShadows } from "./play/shadows";
 import { createSound } from "./play/sound";
@@ -31,6 +33,7 @@ import { loadMockWorld } from "./world/mock";
 import { loadVillage } from "./world/village";
 
 // ?world=mock opens the small invented world. ?perf shows the meter, for phones without a P key.
+// ?quality=low, medium or high keeps one level. Without it, the game chooses.
 // ?shadows=off leaves the shadows of the sun out, to compare the frame rate.
 const options = new URLSearchParams(location.search);
 const isMock = options.get("world") === "mock";
@@ -75,9 +78,16 @@ renderer.shadowMap.enabled = shadows !== undefined;
 const canvas = renderer.domElement;
 document.body.append(canvas);
 
+const detail = createDetail((quality) => {
+  renderer.setPixelRatio(pixelRatio(quality));
+  shadows?.setDetail(DETAILS[quality].shadows);
+}, options.get("quality"));
+
+function pixelRatio(quality: Quality): number {
+  return Math.min(window.devicePixelRatio, DETAILS[quality].pixelRatio);
+}
 function resize(): void {
-  // Phones can report a ratio of 3 or more. Above 2 costs speed and is hard to see.
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(pixelRatio(detail.quality));
   renderer.setSize(window.innerWidth, window.innerHeight);
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
@@ -208,6 +218,7 @@ let lastTime: number | undefined;
 renderer.setAnimationLoop((timeMs) => {
   const seconds = (timeMs - (lastTime ?? timeMs)) / 1000;
   lastTime = timeMs;
+  detail.frame(seconds * 1000);
 
   clock.update(seconds);
   timeButton.show(showHour(clock.hour), clock.next.name);
@@ -261,5 +272,5 @@ renderer.setAnimationLoop((timeMs) => {
   if (!driving) marks.push({ kind: "car", x: carState.x, z: carState.z });
   minimap.update(timeMs, driving ? carState : person, marks);
   const { calls, triangles } = renderer.info.render;
-  perfPanel.update(timeMs, calls, triangles);
+  perfPanel.update(timeMs, calls, triangles, DETAILS[detail.quality].name);
 });
