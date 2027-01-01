@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { SpawnPoint } from "./contracts/world";
 import { BIRD_PITCH, createBirdCamera, listenToKey, listenToWheel } from "./play/bird";
 import { BEHIND_CAR, createFollowCamera } from "./play/camera";
 import { createCar, driveIntent, PARKED } from "./play/car";
@@ -6,13 +7,17 @@ import { carCollider } from "./play/car-body";
 import { createCarModel } from "./play/car-model";
 import { createCharacter } from "./play/character";
 import { createChase } from "./play/chase";
+import { createHereArrow } from "./play/here";
 import { listenToKeyboard } from "./play/keyboard";
 import { listenToDrag } from "./play/look";
+import { listenToPinch } from "./play/pinch";
 import { canEnter, placeToLeave } from "./play/ride";
 import { createWalker } from "./play/walk";
 import { createCarButton } from "./ui/car-button";
+import { createHomeButton } from "./ui/home-button";
 import { createMinimap } from "./ui/minimap";
 import { createPerfPanel } from "./ui/perf-panel";
+import type { Mark } from "./ui/minimap-draw";
 import { createStickView, isForStick, listenToStick } from "./ui/touch";
 import { createViewButton } from "./ui/view-button";
 import { loadMockWorld } from "./world/mock";
@@ -28,16 +33,22 @@ const world = await (isMock ? loadMockWorld() : loadVillage()).catch((error: unk
 });
 document.querySelector<HTMLElement>("#credits")!.hidden = isMock;
 
-const start = world.spawnPoints.find((spawn) => spawn.kind === "player");
-const carStart = world.spawnPoints.find((spawn) => spawn.kind === "car");
-if (!start || !carStart) throw new Error("the world has no starting point for the player or the car");
+const home = startingPoint("player");
+const carHome = startingPoint("car");
+const METRES_AWAY = 10;
 
-const car = createCar(world, carStart);
+function startingPoint(kind: SpawnPoint["kind"]): SpawnPoint {
+  const place = world.spawnPoints.find((spawn) => spawn.kind === kind);
+  if (!place) throw new Error(`the world has no starting point for the ${kind}`);
+  return place;
+}
+
+const car = createCar(world, carHome);
 const carModel = createCarModel();
 let carState = car.update(0, PARKED);
 /** For a person on foot, the car is as solid as a building. */
 const onFoot = { ...world, colliders: [...world.colliders, carCollider(carState)] };
-const walker = createWalker(onFoot, start);
+const walker = createWalker(onFoot, home);
 const character = createCharacter();
 const keyboard = listenToKeyboard();
 
@@ -45,7 +56,8 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xbfdcf0);
 const sun = new THREE.DirectionalLight(0xffffff, 2.5);
 sun.position.set(60, 100, 40);
-scene.add(world.object, character.object, carModel.object);
+const hereArrow = createHereArrow();
+scene.add(world.object, character.object, carModel.object, hereArrow.object);
 scene.add(sun, new THREE.HemisphereLight(0xffffff, 0x8a9a5b, 1));
 
 const camera = new THREE.PerspectiveCamera(60);
@@ -64,27 +76,29 @@ window.addEventListener("resize", resize);
 resize();
 
 let fromAbove = false;
+const birdCamera = createBirdCamera(world);
+listenToWheel(canvas, () => fromAbove, birdCamera.zoom);
+const isPinching = listenToPinch(canvas, () => fromAbove, birdCamera.zoom);
 const look = listenToDrag(
   canvas,
-  start.heading,
+  home.heading,
   (event) => fromAbove || isForStick(event, canvas),
 );
 const birdLook = listenToDrag(
   canvas,
-  start.heading,
+  home.heading,
   (event) => !fromAbove || isForStick(event, canvas),
   1,
   BIRD_PITCH,
+  isPinching,
 );
-const readStick = listenToStick(canvas, createStickView(document.body));
+const readStick = listenToStick(canvas, createStickView(document.body), isPinching);
 const followCamera = createFollowCamera(onFoot);
 const carCamera = createFollowCamera(world, BEHIND_CAR);
 const chase = createChase();
-const birdCamera = createBirdCamera(world);
-listenToWheel(canvas, () => fromAbove, birdCamera.zoom);
 
 const STILL = { forward: 0, right: 0, run: false };
-let person = walker.update(0, STILL, start.heading);
+let person = walker.update(0, STILL, home.heading);
 let driving = false;
 
 function enterOrLeave(): void {
@@ -99,6 +113,17 @@ function enterOrLeave(): void {
   onFoot.colliders = [...world.colliders, carCollider(carState)];
   walker.placeAt({ ...place, heading: carState.heading });
 }
+
+/** For a player who is lost: back to where the game started, with the car as it was then. */
+function goHome(): void {
+  if (fromAbove) switchView();
+  driving = false;
+  car.placeAt(carHome);
+  carState = car.update(0, PARKED);
+  onFoot.colliders = [...world.colliders, carCollider(carState)];
+  walker.placeAt(home);
+  look.heading = home.heading;
+}
 listenToKey("KeyE", enterOrLeave);
 const hasKeyboard = window.matchMedia("(pointer: fine)").matches;
 const carButton = createCarButton(document.body, enterOrLeave, hasKeyboard ? "E" : undefined);
@@ -110,6 +135,8 @@ minimap.element.id = "minimap";
 const viewButton = createViewButton(document.body, switchView);
 viewButton.element.id = "view-button";
 viewButton.element.title = "Tecla V";
+const homeButton = createHomeButton(document.body, goHome);
+homeButton.element.id = "home-button";
 const perfPanel = createPerfPanel(document.body);
 perfPanel.element.id = "perf";
 
@@ -143,6 +170,15 @@ function showCarButton(): void {
   carButton.show(fromAbove ? undefined : action);
 }
 
+/** The button to go back is in the way until the player or the car has left. */
+function isAway(): boolean {
+  const places = [
+    [driving ? carState : person, home],
+    [carState, carHome],
+  ] as const;
+  return places.some(([a, b]) => Math.hypot(a.x - b.x, a.z - b.z) > METRES_AWAY);
+}
+
 let lastTime: number | undefined;
 renderer.setAnimationLoop((timeMs) => {
   const seconds = (timeMs - (lastTime ?? timeMs)) / 1000;
@@ -158,10 +194,13 @@ renderer.setAnimationLoop((timeMs) => {
     character.show(person);
   }
   showCarButton();
+  homeButton.setVisible(isAway());
+  hereArrow.object.visible = fromAbove;
 
   if (fromAbove) {
     const view = birdCamera.update(seconds, intent, birdLook);
     world.update(view.target.x, view.target.z);
+    hereArrow.show(driving ? carState : person, view.distance);
     character.object.visible = !driving;
     // Roads are only 3 cm above the ground. With a small `near` they would flicker from far away.
     setRange(view.distance / 50, 3000);
@@ -179,7 +218,10 @@ renderer.setAnimationLoop((timeMs) => {
   }
   renderer.render(scene, camera);
 
-  minimap.update(timeMs, driving ? carState : person);
+  // While driving, the arrow of the player is the car.
+  const marks: Mark[] = [{ kind: "home", x: home.x, z: home.z }];
+  if (!driving) marks.push({ kind: "car", x: carState.x, z: carState.z });
+  minimap.update(timeMs, driving ? carState : person, marks);
   const { calls, triangles } = renderer.info.render;
   perfPanel.update(timeMs, calls, triangles);
 });

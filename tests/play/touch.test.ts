@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { type Look, listenToDrag } from "../../src/play/look";
+import { listenToPinch } from "../../src/play/pinch";
 import { intentFromStick, STICK_RADIUS } from "../../src/play/stick";
 import type { WalkIntent } from "../../src/play/walk";
 import { isForStick, listenToStick, type StickPosition } from "../../src/ui/touch";
@@ -122,4 +123,42 @@ test("the mouse turns the view from anywhere and never walks", () => {
   send("pointermove", 1, 200, 300, "mouse");
   expect(readStick()).toBeUndefined();
   expect(look.heading).toBeCloseTo(0.5);
+});
+
+test("while two fingers zoom, nothing turns or walks, and nothing jumps afterwards", () => {
+  const zoomed = vi.fn<(pixels: number) => void>();
+  const isPinching = listenToPinch(screen, () => true, zoomed);
+  look = listenToDrag(screen, 0, (event) => isForStick(event, screen), 0.3, undefined, isPinching);
+  readStick = listenToStick(screen, (stick) => (shown = stick), isPinching);
+
+  send("pointerdown", 1, 100, 300); // on the left, where the stick is
+  expect(readStick()).toBeDefined();
+  send("pointerdown", 2, 600, 200);
+  send("pointermove", 1, 50, 300);
+  send("pointermove", 2, 700, 250);
+  expect(readStick()).toBeUndefined();
+  expect(shown).toBeUndefined();
+  expect(look).toEqual({ heading: 0, pitch: 0.3 });
+  expect(zoomed).toHaveBeenCalled();
+
+  // One finger is lifted. The other one goes on from where it is.
+  send("pointerup", 1, 50, 300);
+  send("pointermove", 2, 710, 250);
+  expect(look.heading).toBeCloseTo(0.05);
+  expect(readStick()).toBeUndefined();
+});
+
+test("after the zoom, the finger on the left does not walk until it comes down again", () => {
+  const isPinching = listenToPinch(screen, () => true, () => {});
+  readStick = listenToStick(screen, () => {}, isPinching);
+  send("pointerdown", 1, 100, 300);
+  send("pointerdown", 2, 600, 200);
+  readStick();
+  send("pointerup", 2, 600, 200);
+  send("pointermove", 1, 100, 200);
+  expect(readStick()).toBeUndefined();
+  send("pointerup", 1, 100, 200);
+  send("pointerdown", 3, 100, 300);
+  send("pointermove", 3, 100, 240);
+  expect(readStick()?.forward).toBeCloseTo(1);
 });

@@ -292,3 +292,11 @@ test("the distance to the car is measured from its sides", () => {
   expect(metresFromCar(NORTH, { x: CAR.width / 2 + 3, z: -CAR.length / 2 - 4 })).toBeCloseTo(5);
   expect(PERSON.radius).toBeLessThan(1);
 });
+
+test("a car put somewhere else stands there, and drives on from there", () => {
+  const car = createCar(open([], 0.1), NORTH);
+  drive(car, 5, { ...GO, right: 1 });
+  car.placeAt({ x: 50, z: -20, heading: Math.PI });
+  expect(car.update(0, GO)).toMatchObject({ x: 50, z: -20, heading: Math.PI, speed: 0, steer: 0, y: 2 });
+  expect(drive(car, 2, GO).z).toBeGreaterThan(-15);
+});

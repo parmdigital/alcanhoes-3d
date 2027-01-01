@@ -16,11 +16,13 @@ export function isForStick(event: PointerEvent, element: HTMLElement): boolean {
 
 /**
  * Walks with the left thumb. `show` is called when the stick changes, with undefined when the
- * thumb is gone. The returned function gives undefined while no thumb is on the stick.
+ * thumb is gone. The returned function gives undefined while no thumb is on the stick. When
+ * `isTaken`, both fingers zoom: the stick lets go, until a finger comes down again.
  */
 export function listenToStick(
   element: HTMLElement,
   show: (stick: StickPosition | undefined) => void,
+  isTaken = (): boolean => false,
 ): () => WalkIntent | undefined {
   let finger: number | undefined;
   let stick: StickPosition | undefined;
@@ -55,7 +57,10 @@ export function listenToStick(
   window.addEventListener("blur", release);
   window.addEventListener("orientationchange", release);
 
-  return () => (stick ? intentFromStick(stick.dx, stick.dy) : undefined);
+  return () => {
+    if (isTaken()) release();
+    return stick ? intentFromStick(stick.dx, stick.dy) : undefined;
+  };
 }
 
 /** Draws the stick. On touch screens it rests in the corner, so that players know it is there. */

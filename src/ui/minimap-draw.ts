@@ -5,10 +5,13 @@ const BACKGROUND = "#dfe8cf";
 const ROAD = "#7d7f86";
 const LANDMARK = "#c2452d";
 const PLAYER = "#1f5fbf";
+const HOME = "#f2b417";
+const CAR = "#b5452f"; // as in car-model.ts
 const OUTLINE = "#ffffff";
 
 // Shares of the width of the map, so that it looks the same on a sharp phone screen.
 const LANDMARK_RADIUS = 0.03; // outline included
+const MARK_RADIUS = 0.06; // outline included
 const ARROW_LENGTH = 0.09;
 const OUTLINE_WIDTH = 0.008;
 
@@ -35,7 +38,20 @@ export type MinimapContext = Pick<
   | "lineJoin"
 >;
 
+/** Something that the player may want to find again. */
+export interface Mark extends Point {
+  readonly kind: "home" | "car";
+}
+
+// To the right and down, from -1 to 1. Seen from the side, because that is easy to recognise.
+const SHAPES: Record<Mark["kind"], readonly (readonly [right: number, down: number])[]> = {
+  home: [[0, -0.9], [0.95, 0], [0.65, 0], [0.65, 0.8], [-0.65, 0.8], [-0.65, 0], [-0.95, 0]],
+  car: [[-0.45, -0.6], [0.35, -0.6], [0.6, -0.05], [0.98, 0.05], [0.98, 0.55], [-0.98, 0.55], [-0.98, 0], [-0.7, -0.05]],
+};
+
 export interface Minimap extends Pick<World, "roads" | "landmarks"> {
+  /** Drawn in this order, above the landmarks. */
+  readonly marks?: readonly Mark[];
   /** The map is square and starts at the top left corner of the canvas. */
   readonly widthPixels: number;
   /** How much of the village it shows from side to side. */
@@ -58,6 +74,7 @@ export function drawMinimap(context: MinimapContext, map: Minimap): void {
 
   for (const road of map.roads) drawRoad(context, map, road);
   for (const landmark of map.landmarks) drawLandmark(context, map, landmark);
+  for (const mark of map.marks ?? []) drawMark(context, map, mark);
   drawPlayer(context, map);
   context.restore();
 }
@@ -107,21 +124,32 @@ function touchesMap(a: Pixel, b: Pixel, half: number, width: number): boolean {
 }
 
 function drawLandmark(context: MinimapContext, map: Minimap, landmark: Landmark): void {
-  const radius = map.widthPixels * LANDMARK_RADIUS;
+  const { x, y, radius, outline } = iconPlace(map, landmark, LANDMARK_RADIUS);
+  context.beginPath();
+  context.arc(x, y, radius, 0, 2 * Math.PI);
+  paint(context, LANDMARK, outline);
+}
+
+function drawMark(context: MinimapContext, map: Minimap, mark: Mark): void {
+  const { x, y, radius, outline } = iconPlace(map, mark, MARK_RADIUS);
+  context.beginPath();
+  for (const [i, [right, down]] of SHAPES[mark.kind].entries()) {
+    if (i === 0) context.moveTo(x + right * radius, y + down * radius);
+    else context.lineTo(x + right * radius, y + down * radius);
+  }
+  context.closePath();
+  paint(context, mark.kind === "home" ? HOME : CAR, outline);
+}
+
+/** The middle and the size of an icon. `share` is its radius, in parts of the width of the map. */
+function iconPlace(map: Minimap, place: Point, share: number): Pixel & { radius: number; outline: number } {
+  const radius = map.widthPixels * share;
   const outline = map.widthPixels * OUTLINE_WIDTH;
   // A slightly smaller map at the same scale, so that the whole icon fits at the edge and
   // still points the right way.
-  const share = 1 - 2 * LANDMARK_RADIUS;
-  const inner = minimapPosition(
-    landmark,
-    map.player,
-    map.widthPixels * share,
-    map.widthMetres * share,
-  );
-
-  context.beginPath();
-  context.arc(inner.x + radius, inner.y + radius, radius - outline / 2, 0, 2 * Math.PI);
-  paint(context, LANDMARK, outline);
+  const rest = 1 - 2 * share;
+  const inner = minimapPosition(place, map.player, map.widthPixels * rest, map.widthMetres * rest);
+  return { x: inner.x + radius, y: inner.y + radius, radius: radius - outline / 2, outline };
 }
 
 function drawPlayer(context: MinimapContext, map: Minimap): void {

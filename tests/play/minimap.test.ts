@@ -153,3 +153,25 @@ test("landmarks outside the circle move to its edge, in the same direction", () 
     expect(Math.sign(x)).toBe(Math.sign(east));
   }
 });
+
+test("marks outside the circle stay whole inside its edge, in the same direction", () => {
+  view.update(0, START, [{ kind: "home", x: 20, z: 0 }, { kind: "car", x: 310, z: 400 }]);
+  const [near, far] = drawings.mock.lastCall![1].marks!;
+  expect(near).toEqual({ kind: "home", x: 20, z: 0 });
+  const [x, z] = [far!.x - START.x, far!.z - START.z];
+  expect(Math.hypot(x, z)).toBeCloseTo(64.5); // the circle ends at 75 m, and a mark is 9 m large
+  expect(x / z).toBeCloseTo(300 / 400);
+  expect(x).toBeGreaterThan(0);
+});
+
+test("standing still it draws again when a mark moves, comes or goes", () => {
+  const car = { kind: "car" as const, x: 30, z: 0 };
+  view.update(0, START, [car]);
+  view.update(200, START, [{ ...car }]);
+  expect(drawings).toHaveBeenCalledTimes(1);
+  car.x = 31;
+  view.update(400, START, [car]);
+  expect(drawings).toHaveBeenCalledTimes(2);
+  view.update(600, START, []);
+  expect(drawings).toHaveBeenCalledTimes(3);
+});

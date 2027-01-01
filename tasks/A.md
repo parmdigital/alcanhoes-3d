@@ -28,6 +28,7 @@ Details of each task: `docs/en/02_PLAN.md`.
 | B2.2 | Minimap | G1 | Sonnet | done |
 | B2.3 | Performance meter | G1 | Sonnet | done |
 | B2.4 | View from above, asked by the human | G1 | Opus | done |
+| B2.5 | Find the way back, and zoom on phones, asked by the human | B2.1 | Opus | done |
 | B3.1 | Sun, sky, day and night | G2 | Sonnet | todo |
 | B3.2 | Sound | G2 | Sonnet | todo |
 | B3.3 | Quality settings | B2.3, B3.1 | Sonnet | todo |
@@ -39,6 +40,11 @@ Details of each task: `docs/en/02_PLAN.md`.
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, B2.5
+- Done: on a real phone the human found the game smooth, but got lost. Now a button goes back to the start after a second press, the minimap shows the start and the car, an arrow shows the player in the view from above, and two fingers zoom there (S19 is connected).
+- Not done: G2 is still open. The human has not read the frame rate on the phone, or driven up Rua Cidade de Santarém. All houses still look alike, which is the real reason to get lost: A3.1 and A4.1.
+- Next step: G2, by the human.
+
 ### 2027-01-01, B2.1
 - Done: one car, parked near the start. E or a button gets in and out, the walking keys and the stick drive it, and the space bar brakes. Everything about how it feels is in `DRIVING` in `src/play/car.ts`. In the tests a driver goes along every street in both directions, and through every corner, except Beco do Forno.
 - Not done: no sound, no traffic, no driver to be seen in the car. People on foot are never in its way, because there are none yet. Nobody has felt it on a real phone.
@@ -48,11 +54,6 @@ Details of each task: `docs/en/02_PLAN.md`.
 - Done: the minimap with the street name, the button for the view from above and the performance meter are on the screen. P shows and hides the meter. `?perf` in the address shows it from the start, for phones. The places are in `index.html`.
 - Not done: the human has not seen them on a real phone. On a phone, the view from above still has no zoom. From above, the map goes on showing where the person stands.
 - Next step: B2.1, then G2.
-
-### 2027-01-01, A2.4
-- Done: all 23 roads have a measured centre line and width, in `data/road-corrections.json`. `npm run map` applies them, and stops if the map has changed. `npm run buildings` cuts away the parts of outlines that are on a road (`tools/trim.ts`), because many outlines on the map reach over the street. 594 buildings now.
-- Not done: the car park and the squares are still grass. Each road has one width, so it can be narrower or wider in places. Two roads meet 3 m outside the area, so the game joins them on its edge, at -90, -249.9.
-- Next step: B2.1. A car with a radius of 1 m reaches everything except 33 m of Beco do Forno, which is about 2 m wide in reality.
 
 ### YYYY-MM-DD, task ID
 - Done:
