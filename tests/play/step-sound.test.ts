@@ -12,14 +12,17 @@ function highShare(samples: Float32Array, sampleRate: number): number {
   let high = 0;
   let all = 0;
   for (let hertz = 50; hertz <= 10_000; hertz += 50) {
-    let real = 0;
-    let imaginary = 0;
-    samples.forEach((sample, i) => {
-      const angle = (2 * Math.PI * hertz * i) / sampleRate;
-      real += sample * Math.cos(angle);
-      imaginary += sample * Math.sin(angle);
-    });
-    const energy = real * real + imaginary * imaginary;
+    // Goertzel's method: the same as comparing with a sine and a cosine at this pitch, but with one
+    // multiplication per sample. Working out a sine for each sample made this test slow.
+    const turn = 2 * Math.cos((2 * Math.PI * hertz) / sampleRate);
+    let last = 0;
+    let beforeLast = 0;
+    for (const sample of samples) {
+      const next = sample + turn * last - beforeLast;
+      beforeLast = last;
+      last = next;
+    }
+    const energy = last * last + beforeLast * beforeLast - turn * last * beforeLast;
     all += energy;
     if (hertz > 2000) high += energy;
   }

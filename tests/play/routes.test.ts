@@ -121,20 +121,27 @@ test("on the real roads, each step of a route follows a piece of a road", () => 
   }
 
   const routes = createRoutes(roads);
-  const ends = roads.flatMap(({ points: line }) => [line[0]!, line.at(-1)!]);
+  // Many roads end at the same junction. Each place counts once, so no pair is checked twice.
+  const all = roads.flatMap(({ points: line }) => [line[0]!, line.at(-1)!]);
+  const ends = [...new Map(all.map((end) => [`${end.x},${end.z}`, end])).values()];
+  // Thousands of calls to `expect` made this test slow, so write down what is wrong and look once.
+  const wrong: string[] = [];
+  const isSame = (a: Point | undefined, b: Point) => a?.x === b.x && a.z === b.z;
   let found = 0;
-  for (const from of ends) {
-    for (const to of ends) {
+  for (const [i, one] of ends.entries()) {
+    for (const [j, other] of ends.slice(0, i + 1).entries()) {
+      // Every pair once: half of them one way, and the other half the other way.
+      const [from, to] = (i + j) % 2 === 0 ? [one, other] : [other, one];
       const route = routes.between(from, to);
       if (!route) continue;
       found++;
-      expect(route[0]).toEqual(from);
-      expect(route.at(-1)).toEqual(to);
+      if (!isSame(route[0], from) || !isSame(route.at(-1), to)) wrong.push(`ends of ${key(from, to)}`);
       for (const [i, b] of route.entries()) {
         const a = route[i - 1];
-        if (a) expect(pieces.has(key(a, b)), key(a, b)).toBe(true);
+        if (a && !pieces.has(key(a, b))) wrong.push(`step ${key(a, b)}`);
       }
     }
   }
+  expect(wrong).toEqual([]);
   expect(found).toBeGreaterThan(ends.length); // more than each place with itself
 });

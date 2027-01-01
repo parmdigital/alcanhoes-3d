@@ -41,9 +41,34 @@
       #credits a {
         color: inherit;
       }
-      .car-button {
+      /* Below the credits, which take two lines on a narrow screen. */
+      #minimap,
+      #view-button {
         position: fixed;
-        right: 16px;
+        top: calc(env(safe-area-inset-top, 0px) + 28px);
+      }
+      #minimap {
+        left: calc(env(safe-area-inset-left, 0px) + 12px);
+      }
+      #view-button {
+        right: calc(env(safe-area-inset-right, 0px) + 12px);
+      }
+      @media (max-width: 640px) {
+        #minimap,
+        #view-button {
+          top: calc(env(safe-area-inset-top, 0px) + 46px);
+        }
+      }
+      /* Under the resting stick. */
+      #perf {
+        position: fixed;
+        left: 0;
+        bottom: env(safe-area-inset-bottom, 0);
+      }
+      /* Under the right thumb. */
+      #car-button {
+        position: fixed;
+        right: calc(env(safe-area-inset-right, 0px) + 12px);
         bottom: calc(24px + env(safe-area-inset-bottom, 0px));
       }
       .stick {

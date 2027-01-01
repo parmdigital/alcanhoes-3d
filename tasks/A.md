@@ -25,8 +25,8 @@ Details of each task: `docs/en/02_PLAN.md`.
 | B1.2 | Third-person camera | B1.1 | Sonnet | done |
 | B1.3 | Touch controls | B1.1 | Sonnet | done |
 | B2.1 | Car | G1, A2.4 | Opus | done |
-| B2.2 | Minimap | G1 | Sonnet | todo |
-| B2.3 | Performance meter | G1 | Sonnet | todo |
+| B2.2 | Minimap | G1 | Sonnet | done |
+| B2.3 | Performance meter | G1 | Sonnet | done |
 | B2.4 | View from above, asked by the human | G1 | Opus | done |
 | B3.1 | Sun, sky, day and night | G2 | Sonnet | todo |
 | B3.2 | Sound | G2 | Sonnet | todo |
@@ -42,17 +42,17 @@ Details of each task: `docs/en/02_PLAN.md`.
 ### 2027-01-01, B2.1
 - Done: one car, parked near the start. E or a button gets in and out, the walking keys and the stick drive it, and the space bar brakes. Everything about how it feels is in `DRIVING` in `src/play/car.ts`. In the tests a driver goes along every street in both directions, and through every corner, except Beco do Forno.
 - Not done: no sound, no traffic, no driver to be seen in the car. People on foot are never in its way, because there are none yet. Nobody has felt it on a real phone.
-- Next step: B2.2 and B2.3 put the minimap, the meter and the view button on the page. The car button is at the bottom right (`.car-button` in `index.html`), so the view button needs another place. `createButton` in `src/ui/button.ts` is shared by both.
+- Next step: G2, with the human at the wheel, also on a phone. The car button is under the right thumb, in `index.html`. The minimap follows the car while the player drives.
+
+### 2027-01-01, B2.2 and B2.3
+- Done: the minimap with the street name, the button for the view from above and the performance meter are on the screen. P shows and hides the meter. `?perf` in the address shows it from the start, for phones. The places are in `index.html`.
+- Not done: the human has not seen them on a real phone. On a phone, the view from above still has no zoom. From above, the map goes on showing where the person stands.
+- Next step: B2.1, then G2.
 
 ### 2027-01-01, A2.4
 - Done: all 23 roads have a measured centre line and width, in `data/road-corrections.json`. `npm run map` applies them, and stops if the map has changed. `npm run buildings` cuts away the parts of outlines that are on a road (`tools/trim.ts`), because many outlines on the map reach over the street. 594 buildings now.
 - Not done: the car park and the squares are still grass. Each road has one width, so it can be narrower or wider in places. Two roads meet 3 m outside the area, so the game joins them on its edge, at -90, -249.9.
 - Next step: B2.1. A car with a radius of 1 m reaches everything except 33 m of Beco do Forno, which is about 2 m wide in reality.
-
-### 2027-01-01, B2.4
-- Done: V opens and closes a view from above. Drag turns it, the wheel zooms, and the walking keys move it while the person stands still.
-- Not done: no button for phones, and nothing on the screen tells the player about the key.
-- Next step: B2.2 can add the button next to the minimap.
 
 ### YYYY-MM-DD, task ID
 - Done:
