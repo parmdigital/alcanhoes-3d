@@ -18,6 +18,7 @@
     "missing": "node tools/convert-missing.ts",
     "buildings": "node tools/convert-buildings.ts",
     "walls": "node tools/convert-walls.ts",
+    "trees": "node tools/convert-trees.ts",
     "check": "npm run types && npm test && npm run build"
   },
   "dependencies": {

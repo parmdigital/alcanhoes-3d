@@ -11,9 +11,7 @@ import { createVillage } from "../../src/world/village";
 // A driver that follows the middle of every street of the real village.
 const load = (name: string) => JSON.parse(readFileSync(`public/data/${name}.json`, "utf8"));
 const village = createVillage(
-  load("roads"),
-  load("buildings"),
-  load("walls"),
+  { roads: load("roads"), buildings: load("buildings"), walls: load("walls"), trees: load("trees") },
   readTerrain(new Uint8Array(readFileSync("public/data/terrain.bin")).buffer),
 );
 const routes = createRoutes(village.roads);

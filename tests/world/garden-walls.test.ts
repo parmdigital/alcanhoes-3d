@@ -2,13 +2,14 @@ import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { expect, test } from "vitest";
 import type { Collider } from "../../src/contracts/world";
-import { type BuildingsFile, type RoadsFile, WALL_THICKNESS, type WallData, type WallsFile } from "../../src/world/map-file";
+import { type BuildingsFile, type RoadsFile, type TreesFile, TRUNK_PART, WALL_THICKNESS, type WallData, type WallsFile } from "../../src/world/map-file";
 import { drawGardenWalls, toPieces } from "../../src/world/garden-walls";
 import { drawFacades } from "../../src/world/facades";
 import { planOpenings } from "../../src/world/openings";
 import { distanceToSegment } from "../../src/world/roads";
 import { chooseStyles, chooseWallPaint, LANDMARK_BUILDINGS } from "../../src/world/styles";
 import { readTerrain } from "../../src/world/terrain";
+import { squareAround } from "../../src/world/trees";
 import { createVillage } from "../../src/world/village";
 import { createFinder, isInside, placeOn } from "../../src/world/walls";
 import { GARDEN_WALLS } from "../../tools/decisions";
@@ -18,10 +19,16 @@ const read = (name: string) => new Uint8Array(readFileSync(`public/data/${name}`
 const json = (name: string): unknown => JSON.parse(new TextDecoder().decode(read(name)));
 const buildings = json("buildings.json") as BuildingsFile;
 const { walls } = json("walls.json") as WallsFile;
+const { trees } = json("trees.json") as TreesFile;
 const terrain = readTerrain(read("terrain.bin").buffer);
-const village = createVillage(json("roads.json") as RoadsFile, buildings, json("walls.json") as WallsFile, terrain);
+const village = createVillage({
+  roads: json("roads.json") as RoadsFile,
+  buildings: buildings,
+  walls: json("walls.json") as WallsFile,
+  trees: json("trees.json") as TreesFile,
+}, terrain);
 const houses = village.colliders.slice(0, buildings.buildings.length);
-const solid = village.colliders.slice(buildings.buildings.length);
+const solid = village.colliders.filter(({ id }) => id.startsWith("w"));
 const mesh = village.object.getObjectByName("garden-walls") as THREE.Mesh;
 
 test("all walls that the human agreed to are there, close to where they were found", () => {
@@ -50,9 +57,14 @@ test("no garden wall is on a street or outside the area", () => {
   }
 });
 
-test("no door is right behind a garden wall, and no window is hidden by one", () => {
+test("no door is right behind a garden wall or a tree, and no window is hidden by one", () => {
   const finder = createFinder(houses, village.roads);
-  const isWalled = createFinder(solid, []).isBuilt;
+  const isGardenWall = createFinder(solid, []).isBuilt;
+  const besideTrunks = trees.map(([x, z, , radius]) => ({
+    ...solid[0]!,
+    footprint: squareAround({ x, z }, radius * TRUNK_PART + 0.35),
+  }));
+  const isWalled = createFinder([...solid, ...besideTrunks], []).isBuilt;
   const styles = chooseStyles(houses.map(({ id }) => id), (i) => finder.buildingsNear(i, 3));
   const planned = houses.map((collider, i) => ({
     style: styles[i]!,
@@ -70,7 +82,8 @@ test("no door is right behind a garden wall, and no window is hidden by one", ()
         for (let out = 0.05; out < room; out += 0.1) {
           const p = placeOn(o.wall, o.along + side * o.width, out);
           if (finder.isRoad(p)) break;
-          if (isWalled(p)) blocked.push(`${houses[i]!.id} ${o.kind} ${out.toFixed(1)}`);
+          const isBlocked = room === 2.5 ? isWalled(p) : isGardenWall(p);
+          if (isBlocked) blocked.push(`${houses[i]!.id} ${o.kind} ${out.toFixed(1)}`);
         }
       }
     }

@@ -45,6 +45,22 @@ const TILES = {
 
 const WINDOWS = { glass: [0, 3], shutters: [0, 3], blind: [0, 2] } as const;
 
+/**
+ * The data says how high and how wide a tree is, but not what it is. So these shapes and colours are
+ * invented: low trees look a little like olive trees. `pointed`: how much narrower the top is.
+ */
+export const TREES = {
+  low: { leaves: 0x8b9a6e, pointed: 0 },
+  middle: { leaves: 0x6c8a4b, pointed: 0.25 },
+  high: { leaves: 0x4b6a3f, pointed: 0.5 },
+} as const;
+export type TreeKind = keyof typeof TREES;
+export const TRUNK_COLOR = 0x6d5a47;
+
+export function treeKind(height: number): TreeKind {
+  return height < 5 ? "low" : height < 9 ? "middle" : "high";
+}
+
 type Choices = Readonly<Record<string, readonly [value: number, share: number]>>;
 
 export interface Style {

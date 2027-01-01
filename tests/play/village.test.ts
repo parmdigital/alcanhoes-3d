@@ -9,9 +9,7 @@ import { createVillage } from "../../src/world/village";
 // The movement and the camera in the real village, with its irregular buildings.
 const load = (name: string) => JSON.parse(readFileSync(`public/data/${name}.json`, "utf8"));
 const village = createVillage(
-  load("roads"),
-  load("buildings"),
-  load("walls"),
+  { roads: load("roads"), buildings: load("buildings"), walls: load("walls"), trees: load("trees") },
   readTerrain(new Uint8Array(readFileSync("public/data/terrain.bin")).buffer),
 );
 
@@ -46,13 +44,18 @@ function isCloser(c: Collider, p: Point, metres: number): boolean {
   return gap(c, p) < metres;
 }
 
+/** Trunks are small and all alike, so some of them are enough. */
+const isTree = ({ id }: Collider): boolean => id.startsWith("t");
+const trunks = village.colliders.filter(isTree).filter((_, i) => i % 12 === 0);
+const buildings = village.colliders.filter((c) => !isTree(c));
+
 /** Only the buildings close to a place, to keep the tests fast. */
 function around(p: Point, distance: number): World {
   return { ...village, colliders: village.colliders.filter((c) => isCloser(c, p, distance)) };
 }
 
 /** Free places at 1.5 m from each side of a building, with the heading towards it. */
-function approaches({ footprint }: Collider): (Point & { heading: number })[] {
+function approaches({ footprint }: Collider, solid = village.colliders): (Point & { heading: number })[] {
   const { minX, maxX, minZ, maxZ } = village.bounds;
   return footprint.flatMap((a, i) => {
     const b = footprint[(i + 1) % footprint.length]!;
@@ -62,7 +65,7 @@ function approaches({ footprint }: Collider): (Point & { heading: number })[] {
       const z = (side * (b.x - a.x)) / length;
       const p = { x: (a.x + b.x) / 2 + x * 1.5, z: (a.z + b.z) / 2 + z * 1.5 };
       if (p.x < minX + 1 || p.x > maxX - 1 || p.z < minZ + 1 || p.z > maxZ - 1) return [];
-      if (village.colliders.some((c) => isCloser(c, p, PERSON.radius + 0.01))) return [];
+      if (solid.some((c) => isCloser(c, p, PERSON.radius + 0.01))) return [];
       return [{ ...p, heading: Math.atan2(-x, z) }];
     });
   });
@@ -72,12 +75,14 @@ test("running at any of the buildings ends at its wall", () => {
   const entered: string[] = [];
   const notReached: string[] = [];
   let tested = 0;
-  for (const building of village.colliders) {
-    const starts = approaches(building);
+  for (const building of [...buildings, ...trunks]) {
+    // A tree in front of a house may stop a person first.
+    const solid = isTree(building) ? village.colliders : buildings;
+    const starts = approaches(building, solid);
     if (starts.length > 0) tested++;
     let touched = false;
     for (const start of starts) {
-      const world = around(start, 8);
+      const world = { ...village, colliders: solid.filter((c) => isCloser(c, start, 8)) };
       const walker = createWalker(world, start);
       let p: Point = start;
       for (let frame = 0; frame < 60; frame++) {
@@ -91,13 +96,13 @@ test("running at any of the buildings ends at its wall", () => {
   expect(entered).toEqual([]);
   expect(notReached).toEqual([]);
   // The others are closed in by their neighbours, or are on the edge of the area.
-  expect(village.colliders).toHaveLength(762);
-  expect(tested).toBe(732);
+  expect(buildings).toHaveLength(762);
+  expect(tested).toBe(827); // 95 of them are trunks
 });
 
 test("the camera is never in a building, with the back to any wall", () => {
   const problems: string[] = [];
-  for (const building of village.colliders) {
+  for (const building of [...buildings, ...trunks]) {
     for (const start of approaches(building)) {
       const person = { x: start.x, z: start.z, y: village.heightAt(start.x, start.z) };
       const world = around(start, 8);

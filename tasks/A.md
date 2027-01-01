@@ -17,7 +17,7 @@ Details of each task: `docs/en/02_PLAN.md`.
 | A3.1 | Facade materials | G2, H3 | Sonnet | done |
 | A3.2a | Roof tiles, eaves and calçada | A3.1 | Opus | done |
 | A3.2b | Garden walls | A3.2a | Opus | done |
-| A3.3 | Trees and vines | G2 | Sonnet | todo |
+| A3.3 | Trees | G2 | Opus | done |
 | A4.1 | First landmark, end to end | G3, H4 | Opus | todo |
 | A4.2 | Remaining landmarks | A4.1 | Sonnet | todo |
 | A5.1 | Compress models and textures | G4 | Sonnet | todo |
@@ -41,6 +41,11 @@ Details of each task: `docs/en/02_PLAN.md`.
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, A3.3
+- Done: 1131 trees with the place, height and width that the LiDAR and the aerial photo show. `npm run trees` writes `public/data/trees.json` from `data/tree-places.json` and keeps them clear of streets, houses and garden walls. Trunks are solid, leaves are not (`src/world/trees.ts`).
+- Not done: vines, because none are clear on the aerial photo; the human agreed to leave them out. Hedges, bushes and vegetable gardens. What kind a tree is, is invented from its height. The frame rate on a real phone is not known yet.
+- Next step: the human checks the frame rate on the phone. If it is too low, draw fewer trees far away. Then B3.1 (light) or A4.1 (first landmark, needs G3 and H4).
+
 ### 2027-01-01, A3.2b
 - Done: 27 garden walls, 310 m, in `public/data/walls.json`. `npm run walls` measures them from the list in `tools/decisions.ts`, which the human saw on a map. They are solid and follow the ground (`src/world/garden-walls.ts`). Houses get no door right behind one.
 - Not done: six places that were not clear (on the map they had the numbers 19, 33, 37, 39, 41 and 44), walls under trees or against houses, and gates. The thickness, 20 cm, and the colours are invented.
@@ -50,11 +55,6 @@ Details of each task: `docs/en/02_PLAN.md`.
 - Done: sloping roofs have clay tiles (`src/world/tiles.ts`) and eaves (`src/world/eaves.ts`). Streets that are 5 m wide or more have a strip of calçada on both sides, inside the measured width and level with the asphalt (`src/world/roads.ts`). The human saw the colours and the frame rate of A3.1 on the phone, and both were fine.
 - Not done: flat roofs are plain, because the data does not say what is on them. Which roof has which colour is invented. The human saw it on the phone: the frame rate and the look are fine.
 - Next step: A3.2b. In the LiDAR, 74 pieces of wall along the streets are clear, about 360 m. Compare them with the aerial photo, because hedges and cars look alike. Walls are solid, so the car has to be tested on every street again.
-
-### 2027-01-01, A3.1
-- Done: each house has its own wall colour, painted band, doors and windows. Everything about how they look is in `src/world/styles.ts`, and where doors and windows go is in `src/world/openings.ts`. The colours come from 21 photos on Mapillary, looked at by hand. Nothing was downloaded for the project.
-- Not done: the photos show only the main street, so the colours of the other streets are a guess. H3 is still open. The church and the market are plain until A4. Roofs and pavements are A3.2. The frame rate on a real phone is not known yet.
-- Next step: the human checks the colours and the frame rate on the phone, then A3.2.
 
 ### YYYY-MM-DD, task ID
 - Done:
