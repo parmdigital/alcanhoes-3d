@@ -3,6 +3,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { CarState } from "./car";
 import { createBlob, receiveShadows } from "./blob";
 import { CAR } from "./car-body";
+import { colored } from "./colored";
 
 const WHEEL = 0.3; // radius
 const FLOOR = 0.25; // above the ground
@@ -119,14 +120,4 @@ function createWheel(): THREE.BufferGeometry {
   // Not round, so that you can see it turn.
   const hub = new THREE.BoxGeometry(0.19, 0.26, 0.26);
   return mergeGeometries([colored(tyre, RUBBER), colored(hub, METAL)]);
-}
-
-/** The same shape with one colour, ready to be joined to others. */
-function colored(shape: THREE.BufferGeometry, color: number): THREE.BufferGeometry {
-  const geometry = shape.index ? shape.toNonIndexed() : shape;
-  geometry.deleteAttribute("uv"); // not every shape has them, and nothing uses them
-  const { r, g, b } = new THREE.Color(color);
-  const { count } = geometry.getAttribute("position");
-  const colors = Array.from({ length: count }, () => [r, g, b]).flat();
-  return geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
 }

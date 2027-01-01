@@ -1,6 +1,8 @@
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { World } from "../contracts/world";
 import { createBlob, layOnGround, receiveShadows } from "./blob";
+import { colored } from "./colored";
 import type { WalkState } from "./walk";
 
 const HIP_HEIGHT = 0.85;
@@ -8,27 +10,48 @@ const SHOULDER_HEIGHT = 1.4;
 const METRES_PER_CYCLE = 1.5; // one step with each leg
 const SWING = 0.6; // radians
 
+/** The colours of a person, and their size compared to the player. */
+export interface Look {
+  readonly shirt: number;
+  readonly trousers: number;
+  readonly skin: number;
+  readonly cap: number;
+  readonly size: number;
+}
+const PLAYER: Look = { shirt: 0x2f6f9f, trousers: 0x3a3a44, skin: 0xc98f6b, cap: 0x3a3a44, size: 1 };
+
 /** A simple stand-in made of basic shapes, 1.8 m tall and facing north. */
-export function createCharacter(heightAt: World["heightAt"]): { object: THREE.Object3D; show(state: WalkState): void } {
-  const shirt = new THREE.MeshStandardMaterial({ color: 0x2f6f9f });
-  const trousers = new THREE.MeshStandardMaterial({ color: 0x3a3a44 });
-  const skin = new THREE.MeshStandardMaterial({ color: 0xc98f6b });
+export function createCharacter(
+  heightAt: World["heightAt"],
+  look = PLAYER,
+): { object: THREE.Object3D; show(state: WalkState): void } {
+  const { shirt, trousers, skin } = look;
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true });
+  const body = new THREE.Mesh(
+    mergeGeometries([
+      colored(new THREE.BoxGeometry(0.42, 0.6, 0.24).translate(0, 1.15, 0), shirt),
+      colored(new THREE.SphereGeometry(0.16, 16, 12).translate(0, 1.64, 0), skin),
+      // Shows which way the person faces.
+      colored(new THREE.BoxGeometry(0.2, 0.04, 0.2).translate(0, 1.7, -0.16), look.cap),
+    ]),
+    material,
+  );
 
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.6, 0.24), shirt);
-  body.position.y = 1.15;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), skin);
-  head.position.y = 1.64;
-  // Shows which way the person faces.
-  const cap = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.04, 0.2), trousers);
-  cap.position.set(0, 1.7, -0.16);
-
+  const limb = (width: number, length: number, color: number, x: number, joint: number) => {
+    // It hangs from its joint, so that turning it swings it like a leg or an arm.
+    const shape = new THREE.BoxGeometry(width, length, width).translate(0, -length / 2, 0);
+    const mesh = new THREE.Mesh(colored(shape, color), material);
+    mesh.position.set(x, joint, 0);
+    return mesh;
+  };
   const leftLeg = limb(0.16, HIP_HEIGHT, trousers, -0.11, HIP_HEIGHT);
   const rightLeg = limb(0.16, HIP_HEIGHT, trousers, 0.11, HIP_HEIGHT);
   const leftArm = limb(0.11, 0.62, shirt, -0.28, SHOULDER_HEIGHT);
   const rightArm = limb(0.11, 0.62, shirt, 0.28, SHOULDER_HEIGHT);
 
   const object = new THREE.Group();
-  object.add(body, head, cap, leftLeg, rightLeg, leftArm, rightArm);
+  object.scale.setScalar(look.size);
+  object.add(body, leftLeg, rightLeg, leftArm, rightArm);
   receiveShadows(object);
   const blob = createBlob(1, 0.9);
   object.add(blob);
@@ -50,20 +73,4 @@ export function createCharacter(heightAt: World["heightAt"]): { object: THREE.Ob
       rightLeg.rotation.x = leftArm.rotation.x = -angle;
     },
   };
-}
-
-/** A box that hangs from a joint, so that turning it swings it like a leg or an arm. */
-function limb(
-  width: number,
-  length: number,
-  material: THREE.Material,
-  x: number,
-  jointHeight: number,
-): THREE.Object3D {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, length, width), material);
-  mesh.position.y = -length / 2;
-  const joint = new THREE.Group();
-  joint.position.set(x, jointHeight, 0);
-  joint.add(mesh);
-  return joint;
 }

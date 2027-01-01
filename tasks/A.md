@@ -37,7 +37,7 @@ Details of each task: `docs/en/02_PLAN.md`.
 | B4.1 | Mission system | G3 | Opus | todo |
 | B4.2 | Four missions | B4.1 | Sonnet | todo |
 | B4.3a | Cars in the streets | The human allowed it before G3 | Opus | done |
-| B4.3b | People walking | B4.3a, and the human for G3 | Sonnet | todo |
+| B4.3b | People walking | B4.3a. The human allowed it before G3 | Opus | done |
 | B5.1 | Phone and browser tests | A5.1 | Sonnet | todo |
 | B5.2 | Credits and privacy check | B5.1 | Opus | todo |
 
@@ -51,6 +51,11 @@ From the review of S23, S24 and S25. Details of each function: the handoff in `t
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-01, B4.3b
+- Done: eight people walk up and down, each on their own part of the calçada (`src/play/strolls.ts`, `src/play/people.ts`). They never meet, never cross a road and are never where a car drives. They stop for the player, and turn back after 4 s. The car of the player brakes by itself before a person, forwards, backwards and in bends (`slowForPeople` in `src/play/car.ts`). A person is 6 draw calls now, not 8. `?people=off` leaves them out. The human saw 30 fps or more on the phone with the cars of B4.3a.
+- Not done: no real phone has been tried with the people. The braking has only been tested by numbers, not watched in the browser. No talking, no children or animals, and not fewer people at night.
+- Next step: the human looks at the frame rate on the phone. A4.1 and B4.1 wait for G3 (a neighbour recognises the village) and A4.1 also for H4 (landmark photos).
+
 ### 2027-01-01, B4.3a
 - Done: four cars drive round on two loops (`src/play/loop.ts`, `src/play/traffic.ts`). They stop for the player, the car of the player and each other, and are solid. A simulated driver makes each loop when the game loads, because no car can follow the sharp corners of the lanes. Of all 114 ways round, these two fit and never meet, so nothing has to handle two cars that meet. A car that waits 20 s goes on somewhere else, if the player is over 120 m from both places. The body of a car is one shape now (6 draw calls, not 18). `?traffic=off` leaves the cars out. S25 was reviewed: fine.
 - Not done: no real phone has been tried. No lights at night, no engine sound of the other cars, and they are not on the minimap.
@@ -60,11 +65,6 @@ From the review of S23, S24 and S25. Details of each function: the handoff in `t
 - Done: three levels, chosen by the game (`src/play/detail.ts`, with the chooser of S7). They change the sharpness (2, 1.5 or 1) and the shadows (full, simple or off). Everyone starts on high, except devices with fewer than 4 cores or at most 2 GB. The last level is kept for a week. `?quality=low`, `medium` or `high` keeps one level, and the meter shows it. The human listened to the sounds of B3.2, and they were fine.
 - Not done: no real slow phone has been tried, only a slowed-down Chrome. Hiding far doors, windows and trees saves only about 5% of the triangles, so no level does it. If low is still too slow, simplify the ground (127,000 triangles).
 - Next step: phase 3 is done. G3: a neighbour recognises the village (human), and H4: the landmark list and photos (human). A4.1, B4.1 and B4.3 wait for G3.
-
-### 2027-01-01, B3.2
-- Done: footsteps, the engine of the car, birds by day, crickets at night and a bell at each hour from 7 to 22 (`src/play/sound.ts`, `ambience.ts`, `made-sounds.ts`). All are made from numbers. The button (or M) turns everything off, and the game remembers it. The human saw the frame rate with the shadows of B3.1b on the phone, and it was fine.
-- Not done: no person has listened to it yet, only measured. All sounds are provisional: the human may record real ones, and they can take the place of the buffers in `createSound`. The bell is invented and is the same everywhere, until the church is a landmark (A4.1).
-- Next step: the human listens on the phone. Then B3.3 (quality) or A4.1 (first landmark, needs G3 and H4).
 
 ### YYYY-MM-DD, task ID
 - Done:
