@@ -1,3 +1,5 @@
+import type { Heard } from "./bell";
+
 export type Ambient = "bird" | "cricket" | "bell";
 
 /** `volume` goes from 0 to 1, and `side` from -1 (left) to 1 (right). */
@@ -20,8 +22,8 @@ export function createAmbience(play: PlayAmbient, random: () => number = Math.ra
   let last: number | undefined;
   let isJumping = false;
   return {
-    /** Call for every picture, with the time on the clock of the village. */
-    frame(seconds: number, hour: number): void {
+    /** Call for every picture, with the time on the clock of the village, and how the bell would sound now. */
+    frame(seconds: number, hour: number, bell: Heard): void {
       const moved = last === undefined ? 0 : (hour - last + 24) % 24;
       const before = last;
       last = hour;
@@ -32,7 +34,7 @@ export function createAmbience(play: PlayAmbient, random: () => number = Math.ra
 
       if (before !== undefined && !hasJumped && Math.floor(hour) !== Math.floor(before)) {
         const strikes = Math.floor(hour);
-        if (strikes >= BELL.from && strikes <= BELL.to) play("bell", 1, 0);
+        if (strikes >= BELL.from && strikes <= BELL.to) play("bell", bell.volume, bell.side);
       }
       for (const { sound, from, to, every } of SINGERS) {
         if (hour < from || hour >= to) continue;

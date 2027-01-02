@@ -140,6 +140,16 @@ test("the text changes only when the name of the street changes", () => {
   expect(street.style.height).toBe("48px"); // the empty line keeps its place
 });
 
+test("next to a landmark its name is shown, and after that the street again", () => {
+  create([{ id: "igreja", name: "Igreja", x: 50, z: 6 }]);
+  let ms = 0;
+  const walk = (x: number): string => {
+    view.update((ms += 200), { x, z: 0, heading: 0 });
+    return street.textContent;
+  };
+  expect([20, 38, 41, 50, 59, 62].map(walk)).toEqual(["Rua A", "Rua A", "Igreja", "Igreja", "Igreja", "Rua A"]);
+});
+
 test("landmarks outside the circle move to its edge, in the same direction", () => {
   const landmark = (x: number, z: number): Landmark => ({ id: `${x}`, name: "Marco", x, z });
   create([landmark(30, 0), landmark(70, 60), landmark(-990, -1000)]);

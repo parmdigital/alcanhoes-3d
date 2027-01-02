@@ -18,7 +18,7 @@ Details of each task: `docs/en/02_PLAN.md`.
 | A3.2a | Roof tiles, eaves and calçada | A3.1 | Opus | done |
 | A3.2b | Garden walls | A3.2a | Opus | done |
 | A3.3 | Trees | G2 | Opus | done |
-| A4.1 | First landmark, end to end: Igreja de Santa Marta | G3, H4 | Opus | todo |
+| A4.1 | First landmark, end to end: Igreja de Santa Marta | G3, H4 (church only) | Opus | doing |
 | A3.4 | Make the map 150 m wider to the west | A4.1, the human to start it | Opus | todo |
 | A4.2a | Second landmark: Fonte de Santa Marta | A4.1, A3.4 | Opus | todo |
 | A4.2b | Remaining landmarks | A4.2a | Sonnet | todo |
@@ -56,9 +56,15 @@ The human chose the church first and the Fonte de Santa Marta second. The church
 
 **A4.1, the church.** On OpenStreetMap it is a building near x = -17, z = -10, without a name.
 - Its name is Igreja Matriz de Santa Marta, confirmed by the human on 2027-01-02. Show "Igreja de Santa Marta" in the game. Sources: https://pt.wikipedia.org/wiki/Alcanh%C3%B5es and https://gcatholic.org/churches/europe-south/105904, whose location is about 16 m from the middle of our building.
-- The only photo so far is a reflection in a round traffic mirror. It seems to show this church, and the human has not confirmed it: a white gable, a bell tower, stone corners, round trees, and a white wall with a blue band around it. A curved reflection is not enough to build from.
-- Missing (H4): photos of the front, both sides, the back, the tower and bells from near, the door and windows, the wall and the trees. An overcast day is best.
-- The size and height come from the outline and the LiDAR. The bell of B3.2 can then sound from the tower.
+- Part 1 is the church itself, in `src/world/church.ts`. Part 2 is the churchyard: the wall with the blue band, the calçada, the bushes and the pruned trees.
+- Still missing: photos of the north side and the back, and one real measure, such as the width of the main door. Nothing is drawn on the north side until then.
+
+**Recipe for a landmark**, from A4.1:
+1. Measure it on the LiDAR, in its own axes (u along it, v across it). Look where the height jumps, and draw the outline over the aerial photo to check it.
+2. Put the measures at the top of one file, and draw it with `src/world/solids.ts`: `panel`, `block` and `turned` on a `face`. One mesh, two draw calls.
+3. Take its id out of the plain buildings in `src/world/village.ts`, and add its colliders, mesh and `landmarks` entry. The place of that entry is where a person can stand.
+4. Compare it with the photos from the same place and angle. Count: in a photo, how many times does the door fit in the front?
+5. Copy the tests of `tests/world/church.test.ts`: heights against the LiDAR, no gap to look into, walls down to the ground, little that sticks out, triangles.
 
 **A3.4, the map.** Move `minX` of `AREA` (`src/world/map-file.ts`) from -250 to -400. The other three sides stay.
 - The LiDAR and the OpenStreetMap file in `data/raw/` already reach that far. Check that the aerial photo does too.
@@ -77,6 +83,12 @@ All photos stay outside Git, with faces and number plates covered before use. No
 
 ## Handoff (newest first, keep the last 3)
 
+### 2027-01-02, A4.1 part 1 (the church)
+- Done: the church has its real shape, from the LiDAR, the aerial photo and the photos of the human. About 7,000 triangles and 2 draw calls. Half of its heights are within 11 cm of the LiDAR. Near its door the map shows its name. The bell is louder near the tower and comes from its side.
+- G3 is done: the human showed the village to a neighbour, who recognised it.
+- Not checked: the frame rate on a phone, and how the bell sounds on real speakers.
+- Next step: part 2, the churchyard.
+
 ### 2027-01-01, B4.3b
 - Done: eight people walk up and down, each on their own part of the calçada (`src/play/strolls.ts`, `src/play/people.ts`). They never meet, never cross a road and are never where a car drives. They stop for the player, and turn back after 4 s. The car of the player brakes by itself before a person, forwards, backwards and in bends (`slowForPeople` in `src/play/car.ts`). A person is 6 draw calls now, not 8. `?people=off` leaves them out. The human saw 30 fps or more on the phone with the cars of B4.3a.
 - The human tried it on the phone with cars and people: 30 fps or more, and the car brakes before a person.
@@ -87,11 +99,6 @@ All photos stay outside Git, with faces and number plates covered before use. No
 - Done: four cars drive round on two loops (`src/play/loop.ts`, `src/play/traffic.ts`). They stop for the player, the car of the player and each other, and are solid. A simulated driver makes each loop when the game loads, because no car can follow the sharp corners of the lanes. Of all 114 ways round, these two fit and never meet, so nothing has to handle two cars that meet. A car that waits 20 s goes on somewhere else, if the player is over 120 m from both places. The body of a car is one shape now (6 draw calls, not 18). `?traffic=off` leaves the cars out. S25 was reviewed: fine.
 - Not done: no real phone has been tried. No lights at night, no engine sound of the other cars, and they are not on the minimap.
 - Next step: the human looks at the frame rate on the phone. Then B4.3b: eight people on the calçada of the streets of 5 m or more. 30 cm inside the edge, nobody touches a wall, in 2900 m measured.
-
-### 2027-01-01, B3.3
-- Done: three levels, chosen by the game (`src/play/detail.ts`, with the chooser of S7). They change the sharpness (2, 1.5 or 1) and the shadows (full, simple or off). Everyone starts on high, except devices with fewer than 4 cores or at most 2 GB. The last level is kept for a week. `?quality=low`, `medium` or `high` keeps one level, and the meter shows it. The human listened to the sounds of B3.2, and they were fine.
-- Not done: no real slow phone has been tried, only a slowed-down Chrome. Hiding far doors, windows and trees saves only about 5% of the triangles, so no level does it. If low is still too slow, simplify the ground (127,000 triangles).
-- Next step: phase 3 is done. G3: a neighbour recognises the village (human), and H4: the landmark list and photos (human). A4.1, B4.1 and B4.3 wait for G3.
 
 ### YYYY-MM-DD, task ID
 - Done:

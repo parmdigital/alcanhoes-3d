@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { expect, test } from "vitest";
 import type { Collider } from "../../src/contracts/world";
-import { type BuildingsFile, type RoadsFile, type TreesFile, TRUNK_PART, WALL_THICKNESS, type WallData, type WallsFile } from "../../src/world/map-file";
+import { type RoadsFile, type TreesFile, TRUNK_PART, WALL_THICKNESS, type WallData, type WallsFile } from "../../src/world/map-file";
 import { drawGardenWalls, toPieces } from "../../src/world/garden-walls";
 import { drawFacades } from "../../src/world/facades";
 import { planOpenings } from "../../src/world/openings";
@@ -14,10 +14,11 @@ import { createVillage } from "../../src/world/village";
 import { createFinder, isInside, placeOn } from "../../src/world/walls";
 import { GARDEN_WALLS } from "../../tools/decisions";
 import { measureHeight, moveOffRoads, reachHouses } from "../../tools/garden-walls";
+import { readHouses } from "./houses";
 
 const read = (name: string) => new Uint8Array(readFileSync(`public/data/${name}`));
 const json = (name: string): unknown => JSON.parse(new TextDecoder().decode(read(name)));
-const buildings = json("buildings.json") as BuildingsFile;
+const buildings = readHouses();
 const { walls } = json("walls.json") as WallsFile;
 const { trees } = json("trees.json") as TreesFile;
 const terrain = readTerrain(read("terrain.bin").buffer);
@@ -90,7 +91,7 @@ test("no door is right behind a garden wall or a tree, and no window is hidden b
   });
   expect(blocked).toEqual([]);
 
-  // The village draws these same doors, except on the church and the market, which are plain.
+  // The village draws these same doors, except on the market, which is plain.
   const isLandmark = ({ footprint }: Collider): boolean => LANDMARK_BUILDINGS.some((p) => isInside(p, footprint));
   const count = (meshes: readonly THREE.Object3D[]): number =>
     meshes.reduce((sum, m) => sum + (m as THREE.Mesh).geometry.getAttribute("position").count, 0);

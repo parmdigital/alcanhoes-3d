@@ -167,10 +167,9 @@ export function createRandom(text: string): () => number {
 }
 
 /**
- * Well-known places, which must not look like a house. They stay plain until A4.1 and A4.2. The
- * points are in the middle of the church and of the market on OpenStreetMap.
+ * Well-known places, which must not look like a house. They stay plain until A4.2. The point is in
+ * the middle of the market on OpenStreetMap. The church is in church.ts.
  */
 export const LANDMARK_BUILDINGS: readonly Point[] = [
-  { x: -17.9, z: -9.6 },
   { x: -209.9, z: -216.7 },
 ];

@@ -53,7 +53,7 @@ test("no trunk is on a street or in a house or a garden wall", () => {
 });
 
 test("leaves do not go into houses, and over a street there is room for a car", () => {
-  const houses = createFinder(village.colliders.slice(0, buildings.buildings.length), []);
+  const houses = createFinder(village.colliders.filter(({ id }) => /^(b|church)/.test(id)), []);
   const wrong: string[] = [];
   data.forEach(([x, z, height, radius], i) => {
     for (let n = 0; n < 12; n++) {

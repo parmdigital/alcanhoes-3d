@@ -1,9 +1,10 @@
 import type { Surface } from "../contracts/world";
 import { type Ambient, createAmbience } from "./ambience";
+import type { Heard } from "./bell";
 import { bellSound, birdSound, cricketSound, engineSound } from "./made-sounds";
 import { createStepPlayer } from "./step-player";
 
-const VOLUMES = { steps: 0.35, engine: 0.22, bird: 0.1, cricket: 0.04, bell: 0.3 };
+const VOLUMES = { steps: 0.35, engine: 0.22, bird: 0.1, cricket: 0.04, bell: 0.6 };
 /** The engine sounds this many times higher at FAST metres per second. */
 const HIGHEST = 2.8;
 const FAST = 14;
@@ -24,6 +25,8 @@ export interface SoundFrame {
   readonly step: Surface | undefined;
   /** Of the car, in metres per second. Nothing if it should not be heard. */
   readonly carSpeed: number | undefined;
+  /** How the bell would sound where the player is. */
+  readonly bell: Heard;
 }
 
 export interface Sound {
@@ -101,11 +104,11 @@ export function createSound(context: AudioContext, page: Document = document, st
       wake();
       setTimeout(rest, MUTE_MS); // when it is silent
     },
-    frame({ seconds, hour, step, carSpeed }) {
+    frame({ seconds, hour, step, carSpeed, bell }) {
       if (context.state !== "running") return;
       if (step) steps.play(step);
       engine.show(carSpeed);
-      ambience.frame(seconds, hour);
+      ambience.frame(seconds, hour, bell);
     },
   };
 }

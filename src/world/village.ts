@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { Collider, LoadWorld, Point, Road, World } from "../contracts/world";
 import { type Building, drawBuildings, roofPieces } from "./buildings";
+import { CHURCH, CHURCH_BUILDING, churchColliders, drawChurch } from "./church";
 import { drawEaves } from "./eaves";
 import { drawFacades } from "./facades";
 import { AREA, type BuildingsFile, type Corner, type RoadsFile, type TreesFile, TRUNK_PART, type WallsFile } from "./map-file";
@@ -20,7 +21,7 @@ const NEIGHBOUR_METRES = 3;
 const BESIDE_TRUNK = 0.35;
 
 /** The names of what is high enough. Doors and windows are flat, and hills are too wide to matter. */
-const CASTS_SHADOW = new Set(["buildings", "eaves", "garden-walls", "trees"]);
+const CASTS_SHADOW = new Set(["buildings", "church", "eaves", "garden-walls", "trees"]);
 
 /** The real village, from the files that the tools write (see map-file.ts). */
 export const loadVillage: LoadWorld = async (onProgress) => {
@@ -57,14 +58,15 @@ export function createVillage(files: VillageFiles, terrain: Terrain): World {
     width,
     points: points.map(toPoint),
   }));
-  const shapes = files.buildings.buildings.map(({ id, footprint: corners, roof }): Building => {
+  const plain = files.buildings.buildings.filter(({ id }) => id !== CHURCH_BUILDING);
+  const shapes = plain.map(({ id, footprint: corners, roof }): Building => {
     const footprint = corners.map(toPoint);
     const bottom = Math.min(...groundAlong(footprint, terrain)) - FOUNDATION;
     // The highest point of a roof is always at a corner of one of its pieces.
     const top = Math.max(...roofPieces(footprint, roof).flat().map((p) => roofHeight(roof, p)));
     return { collider: { id, footprint, bottom, top }, roof, tiles: chooseTiles(id) };
   });
-  const colliders: Collider[] = shapes.map((shape) => shape.collider);
+  const colliders: Collider[] = [...shapes.map((shape) => shape.collider), ...churchColliders()];
 
   const { heightAt } = terrain;
   const finder = createFinder(colliders, roads);
@@ -96,6 +98,7 @@ export function createVillage(files: VillageFiles, terrain: Terrain): World {
     drawGardenWalls(garden),
     ...drawTrees(trees),
     ...drawFacades(houses),
+    drawChurch(),
   );
   object.children.forEach((part) => {
     part.receiveShadow = true;
@@ -112,7 +115,7 @@ export function createVillage(files: VillageFiles, terrain: Terrain): World {
       // Parked on the right of the same street, a few steps ahead.
       { id: "car", kind: "car", x: 3.71, z: -16.4, heading: -0.536 },
     ],
-    landmarks: [], // A4.1 and A4.2
+    landmarks: [CHURCH], // more in A4.2
     roads,
     heightAt,
     surfaceAt: (x, z) => surfaceOn(roads, { x, z }),
