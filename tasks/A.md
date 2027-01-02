@@ -18,7 +18,8 @@ Details of each task: `docs/en/02_PLAN.md`.
 | A3.2a | Roof tiles, eaves and calçada | A3.1 | Opus | done |
 | A3.2b | Garden walls | A3.2a | Opus | done |
 | A3.3 | Trees | G2 | Opus | done |
-| A4.1 | First landmark, end to end | G3, H4 | Opus | todo |
+| A3.4 | Make the map 150 m wider to the west | A3.3, the human to start it | Opus | todo |
+| A4.1 | First landmark, end to end: Fonte de Santa Marta | G3, H4, A3.4 | Opus | todo |
 | A4.2 | Remaining landmarks | A4.1 | Sonnet | todo |
 | A5.1 | Compress models and textures | G4 | Sonnet | todo |
 | B0.1 | Review the world contract | A0.2 pull request open | Opus | done |
@@ -48,6 +49,23 @@ From the review of S23, S24 and S25. Details of each function: the handoff in `t
 2. Use only routes for which `touchedPlaces` returns an empty list. Choose a few while the game loads: each takes about 10 ms. Do not change roads or houses to make room: they come from measurements. The car touches a house in Rua de Santa Marta (x = -42, z = -23) and in Rua Primeiro de Dezembro (x = -147, z = -147), each in one direction only.
 3. Give `nextSpeed` all the bends in the next 15 m, and keep each one in the list, with 0 or less metres, until the car is round it.
 4. Start with few cars, on routes that share no narrow road, because nothing handles two cars that meet there.
+
+## Details for A3.4 and A4.1 (Fonte de Santa Marta)
+The human chose this fountain from their own photos. It is outside the map of today, which ends at x = -250.
+
+**A3.4, the map.** Move `minX` of `AREA` (`src/world/map-file.ts`) from -250 to -400. The other three sides stay.
+- The LiDAR and the OpenStreetMap file in `data/raw/` already reach that far. Check that the aerial photo does too.
+- Run all the converters again. Roads, missing buildings, walls and trees in the new part need the same corrections and review by the human as the rest. What is there now must not change by accident: compare the files before and after.
+- Look for code and tests that expect a square map or its centre at 0: minimap, view from above, fog, shadows, loops of the cars, lines of the people.
+- It is 30% more ground. Measure triangles and download size before and after, and the human looks at the frame rate on the phone before A4.1 starts.
+
+**A4.1, the fountain.** Measured by eye on the LiDAR relief, to about 1 m. Measure again before building.
+- Centre near x = -357, z = 82, beside a junction. About 14 m x 9 m, with the long side from north-west to south-east.
+- Corners near (-360, 75), (-348, 82), (-353, 90) and (-365, 82). Tall trees at the north-west end.
+- The coordinates that the human gave, 39.295532 N, 8.662211 W, are in the vineyard about 60 m away. The human has not confirmed the place on the relief yet: ask first.
+- From the photos: white walls with a blue band below, and a lower wall that divides the entrance. At the north-west end, a curved white front with a blue edge, a stone plate that says "Fonte de Santa Marta 1949", a small tile sign "Água não controlada", a spout, and a white block with a stone lid on a blue step. Beside it, a blue and white tile panel. A long tank with a pale stone edge and dark water. Grey paving blocks. A weeping willow hangs over the wall, with a taller tree behind it.
+- Missing: one real measure, such as the height of the wall or the width of the tank, and photos of the entrance, of the outside, and of the tile panel without branches in front.
+- The photos stay outside Git, with number plates and people covered before use.
 
 ## Handoff (newest first, keep the last 3)
 
