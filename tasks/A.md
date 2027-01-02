@@ -18,7 +18,7 @@ Details of each task: `docs/en/02_PLAN.md`.
 | A3.2a | Roof tiles, eaves and calçada | A3.1 | Opus | done |
 | A3.2b | Garden walls | A3.2a | Opus | done |
 | A3.3 | Trees | G2 | Opus | done |
-| A4.1 | First landmark, end to end: the church | G3, H4 | Opus | todo |
+| A4.1 | First landmark, end to end: Igreja de Santa Marta | G3, H4 | Opus | todo |
 | A3.4 | Make the map 150 m wider to the west | A4.1, the human to start it | Opus | todo |
 | A4.2a | Second landmark: Fonte de Santa Marta | A4.1, A3.4 | Opus | todo |
 | A4.2b | Remaining landmarks | A4.2a | Sonnet | todo |
@@ -54,7 +54,8 @@ From the review of S23, S24 and S25. Details of each function: the handoff in `t
 ## Details for A4.1, A3.4 and A4.2a (landmarks)
 The human chose the church first and the Fonte de Santa Marta second. The church is in the centre of the map of today. The fountain is outside it, because the map ends at x = -250.
 
-**A4.1, the church.** On OpenStreetMap it is a building near x = -17, z = -10, without a name. Ask the human for its name: do not invent it.
+**A4.1, the church.** On OpenStreetMap it is a building near x = -17, z = -10, without a name.
+- Its name is Igreja Matriz de Santa Marta, confirmed by the human on 2027-01-02. Show "Igreja de Santa Marta" in the game. Sources: https://pt.wikipedia.org/wiki/Alcanh%C3%B5es and https://gcatholic.org/churches/europe-south/105904, whose location is about 16 m from the middle of our building.
 - The only photo so far is a reflection in a round traffic mirror. It seems to show this church, and the human has not confirmed it: a white gable, a bell tower, stone corners, round trees, and a white wall with a blue band around it. A curved reflection is not enough to build from.
 - Missing (H4): photos of the front, both sides, the back, the tower and bells from near, the door and windows, the wall and the trees. An overcast day is best.
 - The size and height come from the outline and the LiDAR. The bell of B3.2 can then sound from the tower.
