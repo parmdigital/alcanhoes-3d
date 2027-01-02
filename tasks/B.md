@@ -52,8 +52,9 @@ S33, S34 and S35 are loose parts for the missions (B4.1 and B4.2). Do not design
 - Keep a small list in `data/reference/`, which is not in Git. It holds only each hash and the name of its copy. Never the name of the original, because that can hold a date or a place. Add to it after each copy, so that a run that stops halfway loses nothing that was finished.
 - A photo on the list is skipped, also when the human changed, renamed or deleted its copy. Print which ones were skipped, and how to get a new copy of one.
 - If there are copies named `photo-….jpg` but the list is missing or cannot be read, make no copies, and say clearly what the human can do. Do not guess.
+- This is the case today: the human's folder already has copies, some of them blurred, and no list. So add `node tools/clean-photos.ts --mark-as-copied`: it puts every photo that is now in `data/private/` on the list, and copies nothing. It first says how many there are, and that it is only right when all of them have been copied before. The message for a missing list names this command.
 - All the rest of S29 stays: originals never change, nothing is written over, a bad file does not stop the others, and the warning about faces and number plates is always the last line.
-- Done when: tests cover a second run, a new photo beside old ones, a renamed original, the same photo twice, a blurred copy that stays as it is, a deleted copy, a missing list and a broken list. Use made-up bytes in a folder from `mkdtemp`. Do not open `data/private/` or `data/reference/`.
+- Done when: tests cover a second run, a new photo beside old ones, a renamed original, the same photo twice, a blurred copy that stays as it is, a deleted copy, a missing list, a broken list, and `--mark-as-copied` followed by a run with one new photo. Use made-up bytes in a folder from `mkdtemp`. Do not open `data/private/` or `data/reference/`.
 
 ### S33: target on the minimap
 - Goal: a new kind of `Mark`, `"target"`, for the place where a mission sends the player. Marks that are far away already stay on the edge in the right direction: do not build that again.
