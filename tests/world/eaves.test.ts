@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { expect, test } from "vitest";
 import type { Point, Road } from "../../src/contracts/world";
 import { drawEaves, type Eave, planEaves, THICKNESS } from "../../src/world/eaves";
-import type { BuildingsFile, RoadsFile, TreesFile, RoofData, WallsFile } from "../../src/world/map-file";
+import type { RoadsFile, TreesFile, RoofData, WallsFile } from "../../src/world/map-file";
 import { planOpenings } from "../../src/world/openings";
 import { drawRoads, surfaceOn } from "../../src/world/roads";
 import { roofHeight } from "../../src/world/roofs";
@@ -12,10 +12,11 @@ import { createTerrain, readTerrain } from "../../src/world/terrain";
 import { tilesAt } from "../../src/world/tiles";
 import { createVillage } from "../../src/world/village";
 import { createFinder, isInside } from "../../src/world/walls";
+import { readHouses } from "./houses";
 
 const read = (name: string) => new Uint8Array(readFileSync(`public/data/${name}`));
 const json = (name: string): unknown => JSON.parse(new TextDecoder().decode(read(name)));
-const file = json("buildings.json") as BuildingsFile;
+const file = readHouses();
 const { colliders: solid, roads, heightAt } = createVillage({
   roads: json("roads.json") as RoadsFile,
   buildings: file,

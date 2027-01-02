@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { SpawnPoint } from "./contracts/world";
+import { hearBell } from "./play/bell";
 import { BIRD_PITCH, createBirdCamera, listenToKey, listenToWheel } from "./play/bird";
 import { BEHIND_CAR, createFollowCamera } from "./play/camera";
 import { createCar, driveIntent, PARKED } from "./play/car";
@@ -187,6 +188,8 @@ timeButton.element.id = "time-button";
 timeButton.element.title = "Tecla T";
 listenToKey("KeyT", clock.jump);
 const sound = createSound(new AudioContext());
+/** The church. The small invented world has none, and there the bell is at the centre. */
+const tower = world.landmarks.find(({ id }) => id === "igreja-santa-marta") ?? { x: 0, z: 0 };
 const footsteps = createFootsteps();
 const soundButton = createSoundButton(document.body, toggleSound);
 soundButton.element.id = "sound-button";
@@ -268,6 +271,7 @@ renderer.setAnimationLoop((timeMs) => {
     hour: clock.hour,
     step: footsteps.frame(person.walked, world.surfaceAt(person.x, person.z)),
     carSpeed: driving && isActive ? carState.speed : undefined,
+    bell: hearBell(tower, driving ? carState : person, (fromAbove ? birdLook : look).heading),
   });
   showCarButton();
   homeButton.setVisible(isAway());

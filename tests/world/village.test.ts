@@ -1,12 +1,13 @@
 import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { afterEach, expect, test, vi } from "vitest";
-import type { Point, Road } from "../../src/contracts/world";
+import type { Collider, Point, Road } from "../../src/contracts/world";
 import type { BuildingsFile, RoadsFile, TreesFile, WallsFile } from "../../src/world/map-file";
 import { drawRoads, surfaceOn } from "../../src/world/roads";
 import { roofHeight } from "../../src/world/roofs";
 import { createTerrain, readTerrain } from "../../src/world/terrain";
 import { createVillage, loadVillage } from "../../src/world/village";
+import { readHouses } from "./houses";
 
 const read = (name: string) => new Uint8Array(readFileSync(`public/data/${name}`));
 const json = (name: string): unknown => JSON.parse(new TextDecoder().decode(read(name)));
@@ -17,8 +18,9 @@ const village = createVillage({
   trees: json("trees.json") as TreesFile,
 }, readTerrain(read("terrain.bin").buffer));
 village.object.updateMatrixWorld(true);
-// Walls and trees come after the houses. They have their own tests.
-const houses = village.colliders.slice(0, (json("buildings.json") as BuildingsFile).buildings.length);
+// The church, walls and trees come after the houses. They have their own tests.
+const houses = village.colliders.slice(0, readHouses().buildings.length);
+const church = village.colliders.filter(({ id }) => id.startsWith("church"));
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -86,11 +88,13 @@ test("the village that is drawn is the village in the data, and lies on the grou
     // Spread evenly over the area, without a pattern that follows the squares of the ground.
     const x = (((i * 0.7548776662) % 1) - 0.5) * 499;
     const z = (((i * 0.5698402909) % 1) - 0.5) * 499;
-    const building = houses.some((c) => isInside({ x, z }, c.footprint));
+    const isIn = (c: Collider): boolean => isInside({ x, z }, c.footprint);
+    const building = houses.some(isIn) ? "buildings" : church.some(isIn) ? "church" : undefined;
     const surface = village.surfaceAt(x, z);
-    const expected = building ? "buildings" : surface === "grass" ? "ground" : `roads-${surface}`;
+    const expected = building ?? (surface === "grass" ? "ground" : `roads-${surface}`);
     const seen = seenFromAbove(x, z);
     count[expected] = (count[expected] ?? 0) + 1;
+    if (seen?.name === "church" && expected !== "buildings") continue; // its roof sticks out, see church.test.ts
     if (seen?.name !== expected) problems.push(`${x}, ${z}: ${seen?.name} instead of ${expected}`);
     else if (!building) {
       const above = seen.y - village.heightAt(x, z);
@@ -176,11 +180,11 @@ test("the camera can use the height of a building: no roof is higher than its to
 });
 
 test("the church is where OpenStreetMap has it", () => {
-  // The middle of the church in the street map. The buildings come from Microsoft, so if the two
+  // The middle of the church in the street map. The church comes from the LiDAR, so if the two
   // agree, the village is not mirrored or moved.
-  const church = { x: -16.7, z: -9.1 };
-  expect(houses.filter((c) => isInside(church, c.footprint))).toHaveLength(1);
-  expect(seenFromAbove(church.x, church.z)?.name).toBe("buildings");
+  const middle = { x: -16.7, z: -9.1 };
+  expect([...houses, ...church].filter((c) => isInside(middle, c.footprint))).toEqual([church[0]]);
+  expect(seenFromAbove(middle.x, middle.z)?.name).toBe("church");
 });
 
 /** Only the triangles around a place, because looking through all of them for every wall is slow. */
@@ -272,12 +276,12 @@ test("loading gives the same village, or an error if a file is missing", async (
   await expect(loadVillage()).rejects.toThrow("terrain.bin is damaged");
 });
 
-test("houses, eaves, walls and trees give shadows, and everything takes them", () => {
+test("houses, the church, eaves, walls and trees give shadows, and everything takes them", () => {
   const casts = new Map<string, boolean>();
   for (const part of village.object.children) {
     expect(part.receiveShadow, part.name).toBe(true);
     casts.set(part.name, part.castShadow);
   }
-  expect([...casts].filter(([, cast]) => cast).map(([name]) => name).sort()).toEqual(["buildings", "eaves", "garden-walls", "trees"]);
+  expect([...casts].filter(([, cast]) => cast).map(([name]) => name).sort()).toEqual(["buildings", "church", "eaves", "garden-walls", "trees"]);
   expect(casts.size).toBeGreaterThan(6);
 });

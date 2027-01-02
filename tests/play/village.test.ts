@@ -96,8 +96,8 @@ test("running at any of the buildings ends at its wall", () => {
   expect(entered).toEqual([]);
   expect(notReached).toEqual([]);
   // The others are closed in by their neighbours, or are on the edge of the area.
-  expect(buildings).toHaveLength(762);
-  expect(tested).toBe(827); // 95 of them are trunks
+  expect(buildings).toHaveLength(763);
+  expect(tested).toBe(828); // 95 of them are trunks
 });
 
 test("the camera is never in a building, with the back to any wall", () => {

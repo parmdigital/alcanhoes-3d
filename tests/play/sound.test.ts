@@ -51,7 +51,7 @@ function create(stored: string | null = null) {
     page.hidden = hidden;
     page.dispatchEvent(new Event("visibilitychange"));
   };
-  const frame = (more: object = {}) => sound.frame({ seconds: 0, hour: 15.5, step: undefined, carSpeed: undefined, ...more });
+  const frame = (more: object = {}) => sound.frame({ seconds: 0, hour: 15.5, step: undefined, carSpeed: undefined, bell: { volume: 1, side: 0 }, ...more });
   return { sound, context, page, store, hide, frame, sources, master: gains[0]!, engine: sources[0]! };
 }
 const wish = (page: EventTarget, type = "pointerup") => page.dispatchEvent(new Event(type));

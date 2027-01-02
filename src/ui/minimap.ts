@@ -11,6 +11,8 @@ const MAX_PIXEL_RATIO = 2;
 const LANDMARK_METRES = 0.45 * WIDTH_METRES;
 // Marks are larger.
 const MARK_METRES = 0.43 * WIDTH_METRES;
+/** This close to a landmark, its name is shown instead of that of the street. */
+const NAME_METRES = 12;
 
 export type MinimapPlayer = Point & { readonly heading: number };
 
@@ -21,7 +23,7 @@ export interface MinimapView {
   update(timeMs: number, player: MinimapPlayer, marks?: readonly Mark[]): void;
 }
 
-/** A round map with north up, and the name of the street below it. */
+/** A round map with north up, and the name of the street or the landmark below it. */
 export function createMinimap(
   parent: HTMLElement,
   { roads, landmarks }: Pick<World, "roads" | "landmarks">,
@@ -65,7 +67,9 @@ export function createMinimap(
           player,
         });
       }
-      const name = names.at(player) ?? "";
+      const landmark = landmarks.find((place) => Math.hypot(place.x - x, place.z - z) < NAME_METRES);
+      const streetName = names.at(player); // always, because it remembers the street
+      const name = landmark?.name ?? streetName ?? "";
       if (name !== shownName) street.textContent = shownName = name;
     },
   };

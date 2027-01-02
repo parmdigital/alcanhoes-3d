@@ -2,17 +2,18 @@ import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { expect, test } from "vitest";
 import { drawFacades } from "../../src/world/facades";
-import type { BuildingsFile, RoadsFile, TreesFile, WallsFile } from "../../src/world/map-file";
+import type { RoadsFile, TreesFile, WallsFile } from "../../src/world/map-file";
 import { type Opening, planOpenings } from "../../src/world/openings";
 import { roofHeight } from "../../src/world/roofs";
 import { chooseStyles, createRandom, differences } from "../../src/world/styles";
 import { readTerrain } from "../../src/world/terrain";
 import { createVillage } from "../../src/world/village";
 import { createFinder, isInside, placeOn, wallsOf } from "../../src/world/walls";
+import { readHouses } from "./houses";
 
 const read = (name: string) => new Uint8Array(readFileSync(`public/data/${name}`));
 const json = (name: string): unknown => JSON.parse(new TextDecoder().decode(read(name)));
-const file = json("buildings.json") as BuildingsFile;
+const file = readHouses();
 const village = createVillage({
   roads: json("roads.json") as RoadsFile,
   buildings: file,
@@ -144,9 +145,9 @@ test("a house that stands back from the road or behind another is not on the str
   expect(plan(box("a", 7), box("b", 3, 2)).some((o) => o.onStreet)).toBe(false);
 });
 
-test("the church and the market stay plain until they are built", () => {
+test("the market stays plain until it is built", () => {
   const meshes = village.object.children.filter(({ name }) => name === "facades") as THREE.Mesh[];
-  for (const place of [{ x: -17.9, z: -9.6 }, { x: -209.9, z: -216.7 }]) {
+  for (const place of [{ x: -209.9, z: -216.7 }]) {
     const building = colliders.find(({ footprint }) => isInside(place, footprint))!;
     const walls = wallsOf(building.footprint);
     const touches = meshes.some((mesh) => {

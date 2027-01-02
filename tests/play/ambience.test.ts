@@ -13,13 +13,15 @@ function createRandom(seed: number): () => number {
   };
 }
 
+const BELL = { volume: 0.7, side: -0.4 };
+
 function listen(from: number, hours: number, frame = 1 / 60) {
   const heard: { sound: Ambient; hour: number; volume: number; side: number }[] = [];
   let hour = from;
   const ambience = createAmbience((sound, volume, side) => heard.push({ sound, hour, volume, side }), createRandom(5));
   for (let i = 0; i <= Math.round((hours * 60) / frame); i++) {
     hour = (from + (i * frame) / 60) % 24;
-    ambience.frame(frame, hour);
+    ambience.frame(frame, hour, BELL);
   }
   const count = (sound: Ambient) => heard.filter((h) => h.sound === sound).length;
   return { heard, count };
@@ -29,7 +31,10 @@ test("in one day, the bell strikes once at each hour from 7 to 22", () => {
   const { heard } = listen(0.5, 24);
   const bells = heard.filter(({ sound }) => sound === "bell");
   expect(bells.map(({ hour }) => Math.floor(hour))).toEqual(Array.from({ length: 16 }, (_, i) => i + 7));
-  for (const { hour } of bells) expect(hour % 1).toBeLessThan(0.01);
+  for (const { hour, volume, side } of bells) {
+    expect(hour % 1).toBeLessThan(0.01);
+    expect({ volume, side }).toEqual(BELL); // as it sounds where the player is
+  }
 });
 
 test("birds sing by day, most in the morning, and crickets at night", () => {
@@ -67,18 +72,18 @@ test.each([30, 60, 144])("a jump to another hour is silent at %i pictures per se
   const ambience = createAmbience((sound) => heard.push(sound), () => 0);
   const clock = createClock(9.9);
   clock.update(0);
-  ambience.frame(0, clock.hour);
+  ambience.frame(0, clock.hour, BELL);
   for (let press = 0; press < 4; press++) {
     heard.length = 0;
     clock.jump();
     for (let i = 0; i < 1.95 * fps; i++) {
       clock.update(1 / fps);
-      ambience.frame(1 / fps, clock.hour);
+      ambience.frame(1 / fps, clock.hour, BELL);
     }
     expect(heard).toEqual([]);
     for (let i = 0; i < 0.1 * fps; i++) {
       clock.update(1 / fps);
-      ambience.frame(1 / fps, clock.hour);
+      ambience.frame(1 / fps, clock.hour, BELL);
     }
     expect(heard).not.toContain("bell");
   }
