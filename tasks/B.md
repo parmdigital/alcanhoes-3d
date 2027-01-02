@@ -35,36 +35,49 @@ Nothing in `tasks/A.md` may wait for a helper task.
 | S29 | Photos without GPS | `tools/photo.ts`, `tools/clean-photos.ts`, `tests/world/photo.test.ts` | `npx vitest run tests/world/photo.test.ts` | Sonnet | done |
 | S30 | Size and credits | `tools/publish-check.ts`, `tests/world/publish-check.test.ts` | `npx vitest run tests/world/publish-check.test.ts` | Sonnet | done |
 | S31 | How loud the other cars are | `src/play/car-noise.ts`, `tests/play/car-noise.test.ts` | `npx vitest run tests/play/car-noise.test.ts` | Sonnet | done |
+| S32 | Copy only the new photos | `tools/clean-photos.ts`, `tests/world/photo.test.ts` | `npx vitest run tests/world/photo.test.ts` | Sonnet | todo |
+| S33 | Target on the minimap | `src/ui/minimap-draw.ts`, `tests/play/minimap-draw.test.ts` | `npx vitest run tests/play/minimap-draw.test.ts` | Sonnet | todo |
+| S34 | Box for the mission | `src/ui/mission-panel.ts`, `tests/play/mission-panel.test.ts` | `npx vitest run tests/play/mission-panel.test.ts` | Sonnet | todo |
+| S35 | Stopwatch with the best time | `src/play/stopwatch.ts`, `tests/play/stopwatch.test.ts` | `npx vitest run tests/play/stopwatch.test.ts` | Sonnet | todo |
 
 One task at a time, in this order. Only the files in the table, no new library, no change to `src/main.ts`, `index.html` or `src/contracts/`. Account A connects them later.
 
 S27 (how a person walks) and S28 (clothes) were withdrawn: Account A had already built both for B4.3b. Their numbers are not used again.
 
-### S29: photos without GPS
-- Goal: a tool that copies the JPEG photos of `data/private/` to `data/reference/` without the hidden data: GPS, date, camera, comments and small previews. The human runs it with `node tools/clean-photos.ts`. It sends nothing anywhere.
-- `tools/photo.ts` has the pure part: bytes in, clean bytes out. Keep only what the picture needs, and leave out every other part, also one it does not know: so nothing hidden slips through. Leave out all that comes after the end of the picture too, because phones put more data there. The picture itself is copied byte for byte, not compressed again.
-- Keep the colour profile (ICC) and which side is up. Write that side in a new, small EXIF part with nothing else in it. Without it, many phone photos would lie on their side.
-- `tools/clean-photos.ts` never changes, moves or deletes an original, and never writes over a file that is already there. The copies get new names, `photo-001.jpg` and so on, because a file name can hold a date or a place. It prints which copy comes from which original.
-- A file that is not a JPEG (such as HEIC from an iPhone) or is damaged gets a clear message and no copy. The others go on.
-- At the end it always prints that faces and number plates are still there, and that the human must blur them before Claude looks at the copies.
-- Tests use small made-up bytes, and a folder from `mkdtemp` outside the repo. Never put a real photo in the repo, and do not open `data/private/`.
-- Done when: tests cover GPS, a comment, a preview, an unknown part, data after the end, each of the 8 sides in both byte orders, the colour profile, a broken file, a HEIC file, an original that stays the same, and a copy that already exists.
+S33, S34 and S35 are loose parts for the missions (B4.1 and B4.2). Do not design the missions, and do not invent names, places or history of the village: tests use obviously made-up text.
 
-### S30: size and credits
-- Goal: a check that fails when the game grows too big, or when a data file has no credit. It runs with the other tests, so CI does it for every pull request. Do not change CI or `package.json`.
-- Size: all files in `public/` together are at most 14 MB. The plan allows 15 MB for the first download, and the last one is for the program, which is about 0.65 MB today. Count the real bytes, not compressed. 1 MB is 1,000,000 bytes.
-- Credits: each file in `public/`, and each file directly in `data/`, has its full path in a row of the table in `CREDITS.md`. Leave out the folders `data/raw/`, `data/private/` and `data/reference/`: they are not in Git, and CI does not have them. A path in the text outside the table does not count.
-- Also fail when `CREDITS.md` names a file in `public/` or directly in `data/` that does not exist.
-- The messages say which file it is and what to do. If the real repo fails, do not change `CREDITS.md`: write it in the handoff.
-- Done when: tests with made-up lists cover a file that is too much, a missing row, a path that is only part of a longer path, a row without a file, and Windows paths with `\`. One more test checks the real repo.
+### S32: copy only the new photos
+- Goal: a second run of `node tools/clean-photos.ts` copies only photos that it has not copied before. Today it copies all of them again, so copies with faces appear next to the ones that the human has blurred. The photos of the church come soon.
+- Know a photo by its content (SHA-256 of the original, with `node:crypto`), not by its name: a photo that was renamed or moved is not new, and the same photo twice gives one copy.
+- Keep a small list in `data/reference/`, which is not in Git. It holds only each hash and the name of its copy. Never the name of the original, because that can hold a date or a place. Add to it after each copy, so that a run that stops halfway loses nothing that was finished.
+- A photo on the list is skipped, also when the human changed, renamed or deleted its copy. Print which ones were skipped, and how to get a new copy of one.
+- If there are copies named `photo-….jpg` but the list is missing or cannot be read, make no copies, and say clearly what the human can do. Do not guess.
+- This is the case today: the human's folder already has copies, some of them blurred, and no list. So add `node tools/clean-photos.ts --mark-as-copied`: it puts every photo that is now in `data/private/` on the list, and copies nothing. It first says how many there are, and that it is only right when all of them have been copied before. The message for a missing list names this command.
+- All the rest of S29 stays: originals never change, nothing is written over, a bad file does not stop the others, and the warning about faces and number plates is always the last line.
+- Done when: tests cover a second run, a new photo beside old ones, a renamed original, the same photo twice, a blurred copy that stays as it is, a deleted copy, a missing list, a broken list, and `--mark-as-copied` followed by a run with one new photo. Use made-up bytes in a folder from `mkdtemp`. Do not open `data/private/` or `data/reference/`.
 
-### S31: how loud the other cars are
-- Goal: a pure function for the sound of the four other cars. It receives where the ears are and which way they look, and for each car the place and the speed. It returns for each car the volume from 0 to 1, the side from -1 (left) to 1 (right) for a `StereoPannerNode`, and how high it sounds.
-- Near is louder. Further than about 60 m is exactly 0, and it gets there smoothly, without a step. A car that stands still is softer than one that drives, as `createEngine` in `src/play/sound.ts` does. Together, the cars are never louder than 1.
-- The side changes smoothly when a car passes close by or through the middle: no jump from left to right. A car straight ahead or behind is in the middle.
-- Headings are in radians, clockwise from north; x is east and z is south. All numbers are invented: keep them together at the top with a comment that says so.
-- Done when: tests cover each of these, a car exactly where the ears are, all four directions to look, and that no result is ever `NaN`.
-- Not done here: playing it. Account A connects it to `src/play/sound.ts`.
+### S33: target on the minimap
+- Goal: a new kind of `Mark`, `"target"`, for the place where a mission sends the player. Marks that are far away already stay on the edge in the right direction: do not build that again.
+- It has its own shape, such as a flag, and its own colour. It must be easy to tell from the house, the car, the landmarks, the player and the roads, also for people who do not see red and green well: so by its shape, not only by its colour.
+- It is as large as the other marks and stays inside the same circle, outline included.
+- Done when: tests cover the shape, the colour, its place near and far, and that the house and the car are drawn exactly as before. Look at it in a real browser at 120 px, on a page of your own outside the repo, and say in the handoff how it looks.
+
+### S34: box for the mission
+- Goal: `createMissionPanel(parent)` shows the title of the mission, what to do now, and how far it is. Follow `src/ui/perf-panel.ts`: it returns its `element`, which has no position of its own on the page, and is hidden until there is something to show.
+- The distance is optional and comes in metres. Below 1 km, show steps of 10 m ("120 m"), and from there "1,2 km". Very near is never "0 m". Something that is not a number is not shown.
+- A time is also optional. It comes as text that is ready to show, and its digits are all equally wide, so that the box does not shake.
+- Texts are in Portuguese and come from outside. Put them on the page with `textContent`, never as HTML.
+- It must be easy to read on a phone in the sun and at night, at most 280 px wide and also right on a screen of 320 px. Long words and titles wrap. It never catches a touch, because the player turns the view there.
+- Touch the page only when something changes. A screen reader hears a new title or a new thing to do, but not each change of the distance or the time.
+- Done when: tests cover each of these that can be tested without a browser, as `tests/play/perf-panel.test.ts` does. Look at it in a real browser at 320 px.
+
+### S35: stopwatch with the best time
+- Goal: a stopwatch for a time trial, without the page. It starts, pauses, goes on, stops and starts again from zero. It receives the seconds of each frame from outside and never reads the clock itself. So time does not pass while the game is paused or the tab is hidden.
+- Ignore a frame that is negative, `NaN` or endless. Calls in a strange order, such as stopping twice or going on without a pause, never break it or count time twice.
+- It keeps the best time of each course, under a name that comes from outside. On stopping it says the time, the best time and whether it is a new best. Equal is not new. A time of 0 never counts as a best. Giving up is not finishing, and keeps nothing.
+- Store it in the browser the way `src/play/detail.ts` does: the store comes as a parameter, and the game goes on when it is blocked, full, or holds something that is not a time. Nothing leaves the device.
+- One function writes a time as "1:23,4". It rounds down, so that the text never shows 60 seconds, and it also works above an hour.
+- Done when: tests cover each of these, and two courses that do not mix.
 
 ## Handoff (newest first, keep the last 3)
 
